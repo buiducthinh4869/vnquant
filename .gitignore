@@ -1,0 +1,19 @@
+# du lieu va bi mat: khong bao gio commit
+/data/
+*.duckdb
+*.duckdb.wal
+.env
+.env.*
+*.jsonl.gz
+*.parquet
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# tam
+site/_shots/
+_attic_dnse/
+# mau du lieu tho tu luc tham do API: giu tren may, khong commit
+docs/vci_probe_output.txt
+site/_old/

@@ -1,0 +1,10 @@
+group,basket,side,formed_on,model_version,horizon,status,abs,exc_market,exc_sector,pass,n_right,n_out80,sha256,commit
+trial,T-2026-12-t03,top,2026-12-03,0.9-dev,month,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,B-2026-12-t03,bottom,2026-12-03,0.9-dev,month,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,S-2026-12-t03,spread,2026-12-03,0.9-dev,month,pending,,,,,,,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,T-2026-12-t03,top,2026-12-03,0.9-dev,quarter,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,B-2026-12-t03,bottom,2026-12-03,0.9-dev,quarter,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,S-2026-12-t03,spread,2026-12-03,0.9-dev,quarter,pending,,,,,,,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,T-2026-12-t03,top,2026-12-03,0.9-dev,year,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,B-2026-12-t03,bottom,2026-12-03,0.9-dev,year,pending,,,,,0.0,0.0,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
+trial,S-2026-12-t03,spread,2026-12-03,0.9-dev,year,pending,,,,,,,f6413c6b85998d9255f472ce65283db518f7fd1772e344ca3050fd8b5c7ae92a,
