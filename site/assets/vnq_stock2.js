@@ -43,9 +43,12 @@
     var tEnd = fan.length ? fan[fan.length - 1].t : tN;
     var x = d3.scaleTime().domain([t0, tEnd]).range([m.l, W - m.r]);
     var vals = r.map(function (p) { return p[1]; }).concat(fan.map(function (p) { return p.lo; }), fan.map(function (p) { return p.hi; }), [100]);
-    var y = d3.scaleLog().domain(d3.extent(vals)).nice().range([H - m.b, m.t]);
+    var ext = d3.extent(vals), pad = Math.pow(ext[1] / ext[0], 0.06);
+    var y = d3.scaleLog().domain([ext[0] / pad, ext[1] * pad]).range([H - m.b, m.t]);
+    var yt = [5, 10, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000].filter(function (v) { return v >= y.domain()[0] && v <= y.domain()[1]; });
+    yt = yt.filter(function (v, i) { return i === 0 || y(yt[i - 1]) - y(v) >= 16 || v === 100; });
     var svg = d3.select(plot).append("svg").attr("viewBox", "0 0 " + W + " " + H).attr("height", H).attr("role", "img").attr("aria-label", d.symbol);
-    y.ticks(4).forEach(function (v) {
+    yt.forEach(function (v) {
       svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v === 100 ? VQ.C.ink : VQ.C.rule).attr("stroke-width", v === 100 ? 0.8 : 1);
       svg.append("text").attr("class", "vq-lab-m").attr("x", m.l - 5).attr("y", y(v)).attr("dy", "0.34em").attr("text-anchor", "end").text(VQ.num(v));
     });
@@ -58,9 +61,15 @@
         .attr("d", d3.area().x(function (p) { return x(p.t); }).y0(function (p) { return y(p.lo); }).y1(function (p) { return y(p.hi); }));
       svg.append("path").datum(pts).attr("fill", "none").attr("stroke", c).attr("stroke-dasharray", "3,3")
         .attr("d", d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.mu); }));
-      fan.forEach(function (p) {
+      var lastLab = null;
+      fan.slice().reverse().forEach(function (p) {
         svg.append("circle").attr("cx", x(p.t)).attr("cy", y(p.mu)).attr("r", 2.5).attr("fill", ok(p.h) ? VQ.col(p.mu - last, true) : VQ.C.none);
-        svg.append("text").attr("class", "vq-lab-m").attr("x", x(p.t) + 4).attr("y", y(p.mu)).attr("dy", "0.34em").style("font-size", "10px").text(VQ.t(p.h));
+        var lb = VQ.t(p.h) + " " + VQ.pct(p.mu / last - 1, 1), wl = VQ.textW(lb, 10);
+        var ly = y(p.mu) + (p === fan[fan.length - 1] ? 0 : (fan.length - fan.indexOf(p) - 1) * 12 + 12);
+        if (lastLab != null && Math.abs(ly - lastLab) < 12) ly = lastLab + 12;
+        lastLab = ly;
+        var lx = Math.min(x(p.t) + 4, W - wl - 2);
+        svg.append("text").attr("class", "vq-lab-m").attr("x", lx).attr("y", ly).attr("dy", "0.34em").style("font-size", "10px").text(lb);
       });
     }
     f.querySelector(".hs-take").textContent = fill(tx("rel"), { s: d.symbol, v: VQ.pct(last / r[0][1] - 1, 0) });

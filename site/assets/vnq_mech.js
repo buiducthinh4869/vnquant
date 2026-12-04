@@ -83,7 +83,7 @@
         .text(s.f.prior_sign < 0 ? tx("lowhigh") : s.f.prior_sign > 0 ? tx("highlow") : tx("nosign"));
       hiRuns.forEach(function (r) { g.append("rect").attr("x", x(dates[r[0]])).attr("width", Math.max(1, x(dates[r[1]]) - x(dates[r[0]]) + pw / dates.length)).attr("y", 0).attr("height", ph).attr("fill", "#f3f0e8"); });
       y.ticks(3).forEach(function (v) { g.append("line").attr("x1", 0).attr("x2", pw).attr("y1", y(v)).attr("y2", y(v)).attr("stroke", v === 0 ? VQ.C.ink : VQ.C.rule).attr("stroke-width", v === 0 ? 0.8 : 1); });
-      if (i % cols === 0) y.ticks(3).forEach(function (v) { if (v !== 0) g.append("text").attr("class", "vq-lab-m").attr("x", 2).attr("y", y(v) < 12 ? y(v) + 11 : y(v) - 3).style("font-size", "10px").text(VQ.pct(v, 0)); });
+      if (i % cols === 0) [y.domain()[1], y.domain()[0]].forEach(function (v) { if (v !== 0) g.append("text").attr("class", "vq-lab-m").attr("x", 2).attr("y", y(v) < 12 ? y(v) + 11 : y(v) - 3).style("font-size", "10px").text(VQ.pct(v, 0)); });
       ["valid", "holdout", "live"].forEach(function (k) {
         if (bx[k] > dates[dates.length - 1] && k !== "valid") return;
         var xv = x(bx[k]);
@@ -137,12 +137,12 @@
   /* this month: which signals paid, which cost (sorted; colour only for signals that passed their gate) */
   function bars(j) {
     var S = series().filter(function (s) { return s.m[j] != null; }).sort(function (a, b) { return b.m[j] - a.m[j]; });
-    var W = VQ.width(cbar), narrow = W < 560, lw = narrow ? 128 : 220, rh = 18, m = { t: 24, r: 46, b: 4 };
+    var W = VQ.width(cbar), narrow = W < 560, lw = narrow ? 128 : 220, rh = 18, m = { t: 44, r: 46, b: 4 };
     var H = m.t + S.length * rh + m.b, ext = d3.max(S, function (s) { return Math.abs(s.m[j]); }) || 0.01;
     var x = d3.scaleLinear().domain([-ext, ext]).range([lw + 44, W - m.r]);
     cbar.textContent = "";
     var svg = d3.select(cbar).append("svg").attr("viewBox", "0 0 " + W + " " + H).attr("height", H).attr("aria-hidden", "true");
-    svg.append("text").attr("class", "vq-lab").attr("x", 0).attr("y", 13).style("font-weight", 500).text(fill(tx("bars"), { m: mon(M.cum.dates[j]) }));
+    svg.append("text").attr("class", "vq-lab").attr("x", 0).attr("y", 26).style("font-size", "14px").style("font-weight", 500).text(fill(tx("bars"), { m: mon(M.cum.dates[j]) }));
     svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t - 2).attr("y2", H - m.b).attr("stroke", VQ.C.ink).attr("stroke-width", 0.8);
     S.forEach(function (s, i) {
       var v = s.m[j], yy = m.t + i * rh, c = VQ.col(v, ok(s.f));
