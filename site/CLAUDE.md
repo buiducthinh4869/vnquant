@@ -7,6 +7,7 @@ Design system: the one of Thinh's personal site (`buiducthinh4869.github.io`, it
 ## Files
 
 - `index.html`: the one page, "Stock atlas" / "Bản đồ cổ phiếu" (prompt v3, docs/PLAN_v3.md). Title, opening screen (`.vq-hero`: three numbers and a small copy of figure 3, `vnq_v3.js` + `vnq_miss.js`), status line, sticky bar, then:
+  0. `#top` (v4, docs/PLAN_v4.md, `vnq_top.js`): five stocks furthest above and five furthest below the market at a chosen horizon; term curves, stock × horizon matrix, small multiples; Play over the four horizons; past rankings (month, `past`); model pills synced with `VQ.st.m`. Colours fixed by PLAN_v4 (kept even where the gate fails, with a sentence; QUESTIONS_v4 Q4). Unnumbered, right after the status line.
   1. `#dots`: highest and lowest 12 per horizon (week, month, quarter, year) and model, with 80% range and P(beat); model pills default to `forecasts_v3.json` `default_model` (fm-0.9 while v1.0 loses, QUESTIONS_v3 Q8) (`vnq_v3.js`).
   2. `#icc`: ICC relative to the median against the 12-month return over the market, Play over quarter ends; not-due outcomes hollow on the axis (`vnq_icc.js`).
   3. `#miss`: estimate against outcome, cumulative fit with 90% band, Play by month, error decomposition below (`vnq_miss.js`).
@@ -60,6 +61,7 @@ Vietnamese wording: short sentences, no strong adjectives, no quotation marks fo
   - `miss.json`: month, `models` {model: {dates, points [[period index, estimate, outcome]] (1 in 2 stocks), fit [[a, b, Vaa, Vab, Vbb]] cumulative, clustered by date, decomp [[date, rms common, rms idiosyncratic]]}} (points).
   - `calib_v3.json`: {model: {hz: {reliability [[stated p, share beat, n]], outside80 [[date, share]], brier}}}.
   - `stock/{SYM}.json` key `v3`: `now` {model: {hz: [rank, n, mu, lo, hi, p]}}, `icc` [[date, ICC − median, sector median]], `fade` {date, omega, med, path [[years, ROE]]}, `roe` [[known_date, ROE]], `ab` [[date, A, B]], `past` [[date, estimate, outcome or null]] (points; validation run before 2023, v1.0 from 2023).
+- v4 (`vnq/publish_v4.py`, also `python -m vnq publish --top-only`): `top_bottom.json` {model, models, data_date, first_session, horizons, gate {model: [4]}, stocks [{s, n_vi, n_en, sec_vi, sec_en, bd, cap (VND bn), pe, pb, roe (%), m, p, lo, hi (%, 4 horizons), r, alt {other model: {m, p, r, lo, hi}}}], past {model, hz month, kind, dates (< data_date, ≤ 52), n, r, m}}.
 - `mechanisms.json`: `features`, `groups`, `cum` {dates, seg, hi_vol, lam, bounds}, `flows` {months, sessions, sectors, foreign, prop} (VND bn net buying per sector and month).
 - `track_record.json`: per horizon `ic` (no live dates), `ic_valid`, `ic_holdout`, `ic_year` [[year, mean, n, segment]], `calib` {valid, holdout: [[tenth, mean estimate, mean actual, n]]}; month also `portfolio` (valid and holdout only) and `dsr` {sr_month, dsr, n_trials, n_months}.
 

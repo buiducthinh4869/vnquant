@@ -47,3 +47,15 @@ def test_detector_catches_banned_words():
 def test_detector_catches_v3_words():
     assert hits("giá mục tiêu 30.000") == ["giá mục tiêu"]
     assert hits("its fair value is") == ["fair value"]
+
+
+def test_v4_section_wording():
+    """PLAN_v4: mục #top không dùng "tốt", "tăng mạnh", "giảm mạnh" (mô hình dự báo so với thị trường, không dự báo giá)."""
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    sec = html[html.index('id="top"'):html.index('id="icc"')]
+    texts = [sec, (SITE / "assets" / "vnq_top.js").read_text(encoding="utf-8")]
+    for t in texts:
+        low = t.lower()
+        assert not hits(t)
+        for w in ("tốt", "tăng mạnh", "giảm mạnh", "strong gain", "strong fall"):
+            assert w not in low, w

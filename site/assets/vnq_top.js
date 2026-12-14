@@ -15,16 +15,15 @@
           takep: "On {d}, the model ranked {a} highest at the month horizon ({x}) and {b} lowest ({y}), out of {n} stocks.",
           week: "At the week horizon the gaps between stocks are very small; the model can hardly tell them apart.",
           gate: "At this horizon the model has not passed its test: no clear difference yet.",
-          rebuilt: "Rebuilt with today's rules for that date, not a table published at the time. Only the month horizon is kept for past dates.",
+          rebuilt: "Rebuilt with today's rules for that date, among the stocks in today's list; not a table published at the time. Only the month horizon is kept for past dates.",
           frozen: "The table frozen on that date. Only the month horizon is kept for past dates.",
           slider: "Ranking date", heat: "Stock × horizon", heatn: "darker means further above or below the market",
           sm: "Each stock's curve", smn: "from week to year", est: "Estimate", estp: "Month estimate on {d}",
           rank: "Rank at the {h} horizon {r} of {n}", pbeat: "P(beats the market) {p}", prof: "P/E {pe} · P/B {pb} · ROE {roe}",
-          profnow: "today", cap: "market cap VND {c} bn", spark: "Month rank, last {k} rankings: {a} → {b}",
+          profnow: "today", cap: "market cap VND {c} bn", spark: "Month rank, last {k} month-ends: {a} → {b}",
           open: "Open the stock page", close: "Close",
           days: "{n} sessions", weeks: "about {n} weeks", months: "{n} months",
-          note: "Estimated return over the market from the open of {f}, model {m}, {n} liquid stocks. At the month horizon the 80% range of a typical stock runs from about {lo} to {hi}, far wider than the gaps between the lines.",
-          aria: "Term curves of the five stocks ranked highest and the five ranked lowest" },
+          note: "Estimated return over the market from the open of {f}, model {m}, {n} liquid stocks. At the month horizon the 80% range of a typical stock runs from about {lo} to {hi}, far wider than the gaps between the lines.", notep: "Month estimates of the model on past ranking dates, rebuilt with today's rules; P/E, P/B and ROE in the card are today's values." },
     vi: { hz0: "Tuần", hz1: "Tháng", hz2: "Quý", hz3: "Năm", h0: "tuần", h1: "tháng", h2: "quý", h3: "năm",
           rankby: "Xếp theo tầm", play: "▶ Chạy qua bốn tầm", pause: "❚❚ Tạm dừng", all: "Hiện cả {n} mã",
           cone: "Hiện khoảng 80%", past: "Xem các kỳ trước", now: "Về hôm nay", model: "Mô hình",
@@ -34,32 +33,32 @@
           takep: "Ngày {d}, mô hình xếp {a} cao nhất ở tầm tháng ({x}) và {b} thấp nhất ({y}), trong {n} mã.",
           week: "Ở tầm tuần, chênh lệch giữa các mã rất nhỏ; mô hình gần như không phân biệt được.",
           gate: "Ở tầm này mô hình chưa qua phép thử: chưa thấy khác biệt rõ.",
-          rebuilt: "Bảng dựng lại bằng quy tắc hiện tại cho ngày đó, không phải bảng đã công bố lúc ấy. Các kỳ trước chỉ có tầm tháng.",
+          rebuilt: "Bảng dựng lại bằng quy tắc hiện tại cho ngày đó, trong các mã có trong danh sách hôm nay; không phải bảng đã công bố lúc ấy. Các kỳ trước chỉ có tầm tháng.",
           frozen: "Bảng đã đóng băng vào ngày đó. Các kỳ trước chỉ có tầm tháng.",
           slider: "Ngày xếp hạng", heat: "Ma trận mã × tầm", heatn: "màu đậm là vượt hoặc kém thị trường nhiều",
           sm: "Đường kỳ hạn của từng mã", smn: "từ tuần đến năm", est: "Dự báo", estp: "Ước lượng tầm tháng ngày {d}",
           rank: "Hạng tầm {h} {r}/{n}", pbeat: "P(vượt thị trường) {p}", prof: "P/E {pe} · P/B {pb} · ROE {roe}",
-          profnow: "hiện tại", cap: "vốn hóa {c} tỷ đ", spark: "Hạng tầm tháng, {k} kỳ gần nhất: {a} → {b}",
+          profnow: "hiện tại", cap: "vốn hóa {c} tỷ đ", spark: "Hạng tầm tháng, {k} cuối tháng gần nhất: {a} → {b}",
           open: "Mở trang của mã", close: "Đóng",
           days: "{n} phiên", weeks: "khoảng {n} tuần", months: "{n} tháng",
-          note: "Lợi suất vượt thị trường kỳ vọng, tính từ phiên mở cửa {f}, mô hình {m}, {n} mã đủ thanh khoản. Ở tầm tháng, khoảng 80% của một mã điển hình rộng từ khoảng {lo} đến {hi}, lớn hơn nhiều so với chênh lệch giữa các đường.",
-          aria: "Đường kỳ hạn của năm mã xếp cao nhất và năm mã xếp thấp nhất" }
+          note: "Lợi suất vượt thị trường kỳ vọng, tính từ phiên mở cửa {f}, mô hình {m}, {n} mã đủ thanh khoản. Ở tầm tháng, khoảng 80% của một mã điển hình rộng từ khoảng {lo} đến {hi}, lớn hơn nhiều so với chênh lệch giữa các đường.", notep: "Ước lượng tầm tháng của mô hình ở các ngày xếp hạng trước, dựng lại bằng quy tắc hiện tại; P/E, P/B và ROE trong thẻ là giá trị hiện tại." }
   };
-  var t = function (k) { return VQ.tx(TX, k); };
+  var t = k => VQ.tx(TX, k);
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); };
   var UPS = ["#5a2c12", "#7a401d", "#9a5b2c", "#b77a4c", "#cf9b6f"], DNS = ["#1d3445", "#2e4a5c", "#4b6675", "#6b8796", "#93aab6"];
+  var txc = c => c === "#cf9b6f" || c === "#93aab6" ? d3.color(c).darker(0.9).formatHex() : c;
   var OTHER = "#b9b5ac", INK = "#23272b", DAYS = [0, 5, 21, 63, 252];
   var D, S = { hz: 1, model: "", all: false, wide: false, past: false, pi: 0 }, rows = [], ten = [], prevTen = {}, colOf = {};
   var hov = null, pin = null, fig, el = {}, L = {}, playing = null, drawn = false, cone = null;
-  var T = function (ms) { return VQ.reduced() ? 0 : ms; };
+  var T = ms => VQ.reduced() ? 0 : ms;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var small = function () { return L.W < 600; };
   var pc = function (v, d) { if (v == null) return "–"; var s = VQ.num(v, d); return (v > 0 && /[1-9]/.test(s) ? "+" : "") + s + "%"; };
-  var dp = function (h) { return h === 0 ? 2 : 1; };
+  var dp = h => h === 0 ? 2 : 1;
   var hzNow = function () { return S.past ? 1 : S.hz; };
-  var nm = function (o) { return VQ.lang() === "vi" ? o.n_vi : o.n_en; };
-  var mName = function (m) { return t(m === "fm-0.9" ? "m_fm" : "m_st"); };
-  var same = function (u) { return u; }, gone = function (x) { return x.classed("out", true).transition().duration(T(250)).attr("opacity", 0).remove(); };
+  var nm = o => VQ.lang() === "vi" ? o.n_vi : o.n_en;
+  var mName = m => t(m === "fm-0.9" ? "m_fm" : "m_st");
+  var byS = d => d.s, kX = k => L.X(DAYS[k + 1]), same = u => u, gone = x => x.classed("out", true).transition().duration(T(250)).attr("opacity", 0).remove();
   function mk(tag, cls, txt, parent) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -94,11 +93,11 @@
     top.forEach(function (r, i) { colOf[r.s] = UPS[i]; });
     bot.forEach(function (r, i) { colOf[r.s] = DNS[i]; });
     ten = top.concat(bot.slice().reverse());
-    if (hov) hov = ten.concat(rows).filter(function (r) { return r.s === hov.s; })[0] || null;
+    if (hov) hov = ten.concat(rows).filter(r => r.s === hov.s)[0] || null;
     cone = null;
     if (!S.past) {
-      var md = function (k, key) { return d3.median(rows, function (r) { return r[key] && r[key][k]; }); };
-      cone = [0, 1, 2, 3].map(function (k) { return [md(k, "lo"), md(k, "hi")]; });
+      var md = function (k, key) { return d3.median(rows, r => r[key] && r[key][k]); };
+      cone = [0, 1, 2, 3].map(k => [md(k, "lo"), md(k, "hi")]);
     }
   }
   function pts(r) {
@@ -128,7 +127,7 @@
     var g1 = mk("div", "vq-tb-grp", null, bar);
     g1.setAttribute("role", "group");
     mk("span", "vq-tb-lb", t("rankby"), g1);
-    [0, 1, 2, 3].forEach(function (h) { pill(g1, t("hz" + h), !S.past && S.hz === h, function () { stop(); go(h); }); });
+    [0, 1, 2, 3].forEach(function (h) { pill(g1, t("hz" + h), !S.past && S.hz === h, function () { stop(); S.past = false; go(h); }); });
     el.play = pill(g1, playing ? t("pause") : t("play"), !!playing, function () { playing ? stop() : play(); }, "vq-tb-play");
     var g2 = mk("div", "vq-tb-grp", null, bar);
     pill(g2, fill(t("all"), { n: VQ.num(rows.length) }), S.all, function () { S.all = !S.all; update(600); });
@@ -138,7 +137,7 @@
       var g3 = mk("div", "vq-tb-grp", null, bar);
       g3.setAttribute("role", "group");
       mk("span", "vq-tb-lb", t("model"), g3);
-      D.models.forEach(function (m) { pill(g3, mName(m), S.model === m, function () { if (S.model !== m) { S.model = m; if (!hasPast()) S.past = false; update(700); } }); });
+      D.models.forEach(function (m) { pill(g3, mName(m), S.model === m, function () { if (S.model !== m) { setModel(m); if (VQ.set) VQ.set({ m: m }); } }); });
     }
     if (fi >= 0) { var nb = bar.querySelectorAll("button")[fi]; if (nb) nb.focus(); }
     el.pastRow.hidden = !S.past;
@@ -149,6 +148,7 @@
       el.rng.setAttribute("aria-valuetext", VQ.date(D.past.dates[S.pi]));
     }
   }
+  function setModel(m) { if (!D || S.model === m || D.models.indexOf(m) < 0) return; S.model = m; if (!hasPast()) S.past = false; update(700); }
   function setPast(on) {
     stop();
     S.past = on && hasPast();
@@ -186,7 +186,7 @@
     mk("div", "vq-tb-ca", o.s + " · " + nm(o), box);
     mk("div", "vq-tb-cm", [VQ.lang() === "vi" ? o.sec_vi : o.sec_en, o.bd, o.cap == null ? null : fill(t("cap"), { c: VQ.num(o.cap) })].filter(Boolean).join(" · "), box);
     if (S.past) mk("div", null, fill(t("estp"), { d: VQ.date(D.past.dates[S.pi]) }) + ": " + pc(r.m[1], 2), box);
-    else mk("div", null, t("est") + ": " + [0, 1, 2, 3].map(function (k) { return t("hz" + k) + " " + pc(r.m[k], dp(k)); }).join(" · "), box);
+    else mk("div", null, t("est") + ": " + [0, 1, 2, 3].map(k => t("hz" + k) + " " + pc(r.m[k], dp(k))).join(" · "), box);
     var n = S.past ? D.past.n[S.pi] : rows.length;
     mk("div", null, fill(t("rank"), { h: t("h" + h), r: r.r[h], n: n }) + (S.past ? "" : " · " + fill(t("pbeat"), { p: VQ.num(r.p[h], 0) + "%" })), box);
     mk("div", "vq-tb-cm", fill(t("prof"), { pe: VQ.num(o.pe, 1), pb: VQ.num(o.pb, 2), roe: o.roe == null ? "–" : VQ.num(o.roe, 1) + "%" }) + (S.past ? " (" + t("profnow") + ")" : ""), box);
@@ -198,12 +198,12 @@
     var i = D.stocks.indexOf(o), end = S.past ? S.pi + 1 : D.past.dates.length, k0 = Math.max(0, end - 8);
     var v = [], n = [];
     for (var k = k0; k < end; k++) { v.push(D.past.r[k][i]); n.push(D.past.n[k]); }
-    var ok = v.filter(function (x) { return x != null; });
+    var ok = v.filter(x => x != null);
     if (ok.length < 2) return;
     var row = mk("div", "vq-tb-sp", null, box);
     var W = 88, H = 22, NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
     sv.setAttribute("width", W); sv.setAttribute("height", H); sv.setAttribute("aria-hidden", "true");
-    var xs = function (j) { return 3 + j * (W - 6) / Math.max(1, v.length - 1); }, ys = function (j) { return 3 + (v[j] - 1) / Math.max(1, n[j] - 1) * (H - 6); };
+    var xs = j => 3 + j * (W - 6) / Math.max(1, v.length - 1), ys = j => 3 + (v[j] - 1) / Math.max(1, n[j] - 1) * (H - 6);
     var d = "", c = colOf[o.s] || INK;
     v.forEach(function (x, j) { if (x != null) d += (d ? "L" : "M") + xs(j).toFixed(1) + "," + ys(j).toFixed(1); });
     var mid = document.createElementNS(NS, "line");
@@ -256,7 +256,7 @@
       .on("focus", function (e, d) { setHover(d.r || d, { target: this }); })
       .on("blur", function () { if (!pin) setHover(null); })
       .on("click", function (e, d) { var r = d.r || d; if (small() || coarse || e.pointerType === "touch") { setHover(r, e); showCard(r); } else openStock(r); })
-      .on("keydown", function (e, d) { if (e.key === "Enter") openStock(d.r || d); if (e.key === "Escape") { this.blur(); setHover(null); } });
+      .on("keydown", function (e, d) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStock(d.r || d); } if (e.key === "Escape") { pin = null; el.card.hidden = true; setHover(null); } });
   }
 
   /* main figure: term curves */
@@ -265,7 +265,7 @@
     L = { W: W, H: sm ? 320 : 420, mg: { l: sm ? 40 : 50, r: sm ? 46 : 124, t: 16, b: 30 } };
     var mg = L.mg, H = L.H;
     L.x = d3.scaleLinear().domain([0, Math.log(253)]).range([mg.l, W - mg.r]);
-    L.X = function (d) { return L.x(Math.log(1 + d)); };
+    L.X = d => L.x(Math.log(1 + d));
     L.y = d3.scaleLinear().range([H - mg.b, mg.t]);
     d3.select(el.main).selectAll("svg").remove();
     var M = L.M = d3.select(el.main).append("svg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H)
@@ -325,48 +325,48 @@
     var my = L.y(0);
     A.forEach(function (d) { if (Math.abs(d.yy - my) < 13) my = d.yy + (my > d.yy ? 14 : -14); });
     var fmt = function (d, v) { return sm ? d.r.s : d.r.s + " " + pc(v, Math.abs(v) < 1 ? 2 : 1); };
-    var sel = L.gLab.selectAll("text").data(A, function (d) { return d.r.s; })
-      .join(function (e) { return e.append("text").attr("x", L.W - mg.r + 8).attr("font-size", sm ? 11 : 12).attr("dominant-baseline", "middle").attr("y", function (d) { return d.yy; }).attr("opacity", 0); });
-    sel.attr("fill", function (d) { return colOf[d.r.s]; });
+    var sel = L.gLab.selectAll("text").data(A, d => d.r.s)
+      .join(function (e) { return e.append("text").attr("x", L.W - mg.r + 8).attr("font-size", sm ? 11 : 12).attr("dominant-baseline", "middle").attr("y", d => d.yy).attr("opacity", 0); });
+    sel.attr("fill", d => txc(colOf[d.r.s]));
     if (tr) {
-      sel.transition(tr).attr("opacity", 1).attr("y", function (d) { return d.yy; }).textTween(function (d) {
+      sel.transition(tr).attr("opacity", 1).attr("y", d => d.yy).textTween(function (d) {
         var p = this._v == null ? 0 : this._v, ip = d3.interpolateNumber(p, d.v);
         this._v = d.v;
-        return function (u) { return fmt(d, ip(u)); };
+        return u => fmt(d, ip(u));
       });
       L.mkT.transition(tr).attr("y", sm ? L.y(0) - 9 : my);
-    } else { sel.attr("opacity", 1).attr("y", function (d) { return d.yy; }).text(function (d) { this._v = d.v; return fmt(d, d.v); }); L.mkT.attr("y", sm ? L.y(0) - 9 : my); }
+    } else { sel.attr("opacity", 1).attr("y", d => d.yy).text(function (d) { this._v = d.v; return fmt(d, d.v); }); L.mkT.attr("y", sm ? L.y(0) - 9 : my); }
   }
   function drawMain(dur, instant) {
     var h = hzNow(), mg = L.mg, line = d3.line().curve(d3.curveMonotoneX);
-    var vis = S.all ? rows : ten, ex = d3.extent(vis.flatMap(function (r) { return r.m.filter(function (v) { return v != null; }); }).concat([0]));
+    var vis = S.all ? rows : ten, ex = d3.extent(vis.flatMap(function (r) { return r.m.filter(v => v != null); }).concat([0]));
     if (S.wide && cone) {
-      ex = [Math.min(ex[0], d3.min(cone, function (c) { return c[0]; })), Math.max(ex[1], d3.max(cone, function (c) { return c[1]; }))];
+      ex = [Math.min(ex[0], d3.min(cone, c => c[0])), Math.max(ex[1], d3.max(cone, c => c[1]))];
       L.y.domain([ex[0] * 1.05, ex[1] * 1.05]);
     } else L.y.domain([ex[0] * 1.12 || -0.1, ex[1] * 1.12 || 0.1]);
     var tr = L.M.transition().duration(T(dur)).ease(d3.easeCubicInOut);
-    L.M.attr("aria-label", t("aria"));
+    L.M.attr("aria-labelledby", "h-top");
     L.band.transition(tr).attr("x", L.X(DAYS[h + 1]) - 14);
     L.gGrid.selectAll("text.xl").text(function () { var i = +this.dataset.i; return i ? t((small() ? "s" : "x") + i) : t("today"); })
       .transition(tr).attr("fill", function () { return +this.dataset.i === h + 1 ? INK : "#6b6f72"; })
       .attr("font-weight", function () { return +this.dataset.i === h + 1 ? 500 : 400; });
     var span = L.y.domain()[1] - L.y.domain()[0], fd = span < 2 ? 2 : span < 12 ? 1 : 0;
-    L.gAx.transition(tr).call(d3.axisLeft(L.y).ticks(small() ? 5 : 6).tickFormat(function (v) { return pc(v, fd); }))
+    L.gAx.transition(tr).call(d3.axisLeft(L.y).ticks(small() ? 5 : 6).tickFormat(v => pc(v, fd)))
       .call(function (g) { g.select(".domain").remove(); g.selectAll("text").attr("fill", "#6b6f72").attr("font-size", 11); g.selectAll("line").attr("stroke", "#c9c4b8"); });
     if (cone) L.gCone.transition(tr).attr("opacity", S.wide ? 0.2 : 0).attr("d", d3.area().curve(d3.curveMonotoneX)
-      .x(function (d) { return d[0]; }).y0(function (d) { return d[1]; }).y1(function (d) { return d[2]; })(DAYS.map(function (d, i) {
+      .x(d => d[0]).y0(d => d[1]).y1(d => d[2])(DAYS.map(function (d, i) {
         return [L.X(d), L.y(i ? cone[i - 1][0] : 0), L.y(i ? cone[i - 1][1] : 0)]; })));
     else L.gCone.attr("opacity", 0);
     L.mk.transition(tr).attr("y1", L.y(0)).attr("y2", L.y(0));
     L.mkT.text(t("mkt"));
-    var others = S.all ? rows.filter(function (r) { return !colOf[r.s]; }) : [];
-    L.gAll.selectAll("path").data(others, function (d) { return d.s; }).join(
+    var others = S.all ? rows.filter(r => !colOf[r.s]) : [];
+    L.gAll.selectAll("path").data(others, byS).join(
       function (e) { return e.append("path").attr("fill", "none").attr("stroke", OTHER).attr("stroke-width", 0.7).attr("opacity", 0)
-        .attr("d", function () { return line(DAYS.map(function (d) { return [L.X(d), L.y(0)]; })); }); },
+        .attr("d", function () { return line(DAYS.map(d => [L.X(d), L.y(0)])); }); },
       same,
-      function (x) { return x.transition(tr).attr("opacity", 0).remove(); })
-      .transition(tr).delay(function (d, i) { return T(Math.min(i * 2, 300)); }).attr("opacity", 0.4).attr("d", function (r) { return line(pts(r)); });
-    L.gTen.selectAll("g.ln:not(.out)").data(ten, function (d) { return d.s; }).join(
+      x => x.transition(tr).attr("opacity", 0).remove())
+      .transition(tr).delay(function (d, i) { return T(Math.min(i * 2, 300)); }).attr("opacity", 0.4).attr("d", r => line(pts(r)));
+    L.gTen.selectAll("g.ln:not(.out)").data(ten, byS).join(
       function (e) {
         var g = e.append("g").attr("class", "ln");
         g.append("path").attr("fill", "none").attr("stroke-linecap", "round").attr("stroke-width", 1.9);
@@ -374,10 +374,10 @@
         return g;
       },
       same,
-      function (x) { return x.classed("out", true).transition(tr).attr("opacity", 0).remove(); })
+      x => x.classed("out", true).transition(tr).attr("opacity", 0).remove())
       .each(function (r, i) {
         var g = d3.select(this), c = colOf[r.s], fresh = !instant && !prevTen[r.s], p = g.select("path");
-        var ks = [0, 1, 2, 3].filter(function (k) { return r.m[k] != null; });
+        var ks = [0, 1, 2, 3].filter(k => r.m[k] != null);
         if (fresh) {
           p.interrupt().attr("stroke", c).attr("d", line(pts(r)));
           var len = p.node().getTotalLength();
@@ -385,11 +385,11 @@
             .transition().delay(T(dur * 0.4 + i * 70)).duration(T(900)).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0)
             .on("end", function () { d3.select(this).attr("stroke-dasharray", null); });
         } else p.attr("stroke-dasharray", null).transition(tr).attr("stroke", c).attr("d", line(pts(r)));
-        g.selectAll("circle.d").data(ks, function (k) { return k; }).join(function (e) { return e.append("circle").attr("class", "d").attr("r", 0)
-          .attr("cx", function (k) { return L.X(DAYS[k + 1]); }).attr("cy", L.y(0)); })
+        g.selectAll("circle.d").data(ks, k => k).join(e => e.append("circle").attr("class", "d").attr("r", 0)
+          .attr("cx", kX).attr("cy", L.y(0)))
           .attr("fill", c).transition(tr).delay(fresh ? T(dur * 0.4 + i * 70 + 700) : 0)
-          .attr("cx", function (k) { return L.X(DAYS[k + 1]); }).attr("cy", function (k) { return L.y(r.m[k]); })
-          .attr("r", function (k) { return k === h ? 4 : 2.4; });
+          .attr("cx", kX).attr("cy", k => L.y(r.m[k]))
+          .attr("r", k => k === h ? 4 : 2.4);
         var rg = g.select("circle.ring").attr("stroke", c).attr("cx", L.X(DAYS[h + 1])).attr("cy", L.y(r.m[h]));
         if (!VQ.reduced() && !instant) rg.interrupt().attr("r", 4).attr("opacity", 0.9).transition().delay(dur + i * 40).duration(900).ease(d3.easeCubicOut).attr("r", 13).attr("opacity", 0);
         else rg.interrupt().attr("opacity", 0);
@@ -400,7 +400,7 @@
   /* matrix: stock × horizon */
   function drawHeat(dur) {
     var box = el.heat, W = Math.max(260, box.clientWidth), rh = coarse || L.W < 600 ? 44 : 24, h = hzNow();
-    var mxv = [0, 1, 2, 3].map(function (k) { return d3.max(rows, function (r) { return r.m[k] == null ? 0 : Math.abs(r.m[k]); }) || 1; });
+    var mxv = [0, 1, 2, 3].map(function (k) { return d3.max(rows, r => r.m[k] == null ? 0 : Math.abs(r.m[k])) || 1; });
     var heat = function (v, k) {
       var q = Math.pow(Math.min(1, Math.abs(v) / mxv[k]), 0.8);
       return v >= 0 ? d3.interpolateRgb("#f4ede4", "#5a2c12")(q) : d3.interpolateRgb("#edf1f3", "#1d3445")(q);
@@ -408,10 +408,10 @@
     var H = 26 + 10 * rh + 8, sv = d3.select(box).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H);
     var cx = d3.scaleBand().domain([0, 1, 2, 3]).range([64, W - 2]).padding(0.07);
     sv.selectAll("text.hd").data([0, 1, 2, 3]).join("text").attr("class", "hd").attr("y", 14).attr("text-anchor", "middle").attr("font-size", 12)
-      .attr("x", function (k) { return cx(k) + cx.bandwidth() / 2; }).text(function (k) { return t("hz" + k); })
-      .attr("font-weight", function (k) { return k === h ? 500 : 400; }).attr("fill", function (k) { return k === h ? INK : "#6b6f72"; });
-    var Y = function (i) { return 22 + i * rh + (i >= 5 ? 8 : 0); };
-    var rowsSel = sv.selectAll("g.row:not(.out)").data(ten.map(function (r) { return { r: r, s: r.s }; }), function (d) { return d.s; }).join(
+      .attr("x", k => cx(k) + cx.bandwidth() / 2).text(k => t("hz" + k))
+      .attr("font-weight", k => k === h ? 500 : 400).attr("fill", k => k === h ? INK : "#6b6f72");
+    var Y = i => 22 + i * rh + (i >= 5 ? 8 : 0);
+    var rowsSel = sv.selectAll("g.row:not(.out)").data(ten.map(function (r) { return { r: r, s: r.s }; }), byS).join(
       function (e) {
         var g = e.append("g").attr("class", "row vq-tb-foc").attr("opacity", 0).attr("transform", function (d, i) { return "translate(0," + Y(i) + ")"; });
         g.append("rect").attr("class", "hit").attr("x", 0).attr("y", 0).attr("width", W).attr("height", rh).attr("fill", "transparent");
@@ -426,23 +426,23 @@
       same,
       gone);
     bindStock(rowsSel);
-    rowsSel.attr("aria-label", function (d) { return d.s + " " + [0, 1, 2, 3].map(function (k) { return t("hz" + k) + " " + pc(d.r.m[k], dp(k)); }).join(", "); });
+    rowsSel.attr("aria-label", function (d) { return d.s + " " + [0, 1, 2, 3].map(k => t("hz" + k) + " " + pc(d.r.m[k], dp(k))).join(", "); });
     rowsSel.select("rect.hit").attr("width", W).attr("height", rh);
     rowsSel.transition("pos").duration(T(dur)).attr("opacity", 1).attr("transform", function (d, i) { return "translate(0," + Y(i) + ")"; });
-    rowsSel.select("rect.sw").attr("fill", function (d) { return colOf[d.s]; });
-    rowsSel.select("text.nm").text(function (d) { return d.s; });
+    rowsSel.select("rect.sw").attr("fill", d => colOf[d.s]);
+    rowsSel.select("text.nm").text(byS);
     rowsSel.each(function (d, i) {
       var g = d3.select(this), r = d.r;
       [0, 1, 2, 3].forEach(function (k) {
         var v = r.m[k], q = v == null ? 0 : Math.abs(v) / mxv[k];
         g.select("rect.c" + k).attr("x", cx(k)).attr("width", cx.bandwidth()).attr("stroke", k === h ? INK : "none").attr("stroke-width", 1)
           .transition().delay(T(k * 90 + i * 25)).duration(T(450)).attr("fill", v == null ? "#f2efe8" : heat(v, k));
-        var tx = g.select("text.t" + k).attr("x", cx(k) + cx.bandwidth() / 2).attr("fill", q > 0.5 ? "#fff" : "#333"), n = tx.node();
+        var tx = g.select("text.t" + k).attr("x", cx(k) + cx.bandwidth() / 2).attr("fill", v != null && d3.hsl(heat(v, k)).l < 0.55 ? "#fff" : "#333"), n = tx.node();
         if (v == null) { tx.interrupt().text("–"); n._v = null; return; }
         var prev = n._v == null ? 0 : n._v;
         n._v = v;
         if (VQ.reduced() || !dur) tx.interrupt().text(pc(v, dp(k)));
-        else tx.transition().delay(T(k * 90 + i * 25)).duration(T(600)).textTween(function () { var ip = d3.interpolateNumber(prev, v); return function (u) { return pc(ip(u), dp(k)); }; });
+        else tx.transition().delay(T(k * 90 + i * 25)).duration(T(600)).textTween(function () { var ip = d3.interpolateNumber(prev, v); return u => pc(ip(u), dp(k)); });
       });
     });
   }
@@ -450,12 +450,12 @@
   /* small multiples: one curve per stock, 2 rows × 5 */
   function drawSmall(dur) {
     var box = el.sm, W = Math.max(260, box.clientWidth), h = hzNow(), gap = W < 400 ? 6 : 10, w = (W - 4 * gap) / 5, hh = 100;
-    var ext = d3.max(ten, function (r) { return d3.max(r.m, function (v) { return v == null ? 0 : Math.abs(v); }); }) || 1;
+    var ext = d3.max(ten, function (r) { return d3.max(r.m, v => v == null ? 0 : Math.abs(v)); }) || 1;
     var yy = d3.scaleLinear().domain([-ext, ext]).range([hh - 26, 8]), xx = d3.scalePoint().domain([-1, 0, 1, 2, 3]).range([4, w - 4]);
     var H = 2 * (hh + 22) + 14, sv = d3.select(box).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H);
     var line = d3.line().curve(d3.curveMonotoneX);
     var pos = function (d, i) { return "translate(" + ((i % 5) * (w + gap)) + "," + (i < 5 ? 4 : hh + 32) + ")"; };
-    var sm = sv.selectAll("g.sm:not(.out)").data(ten.map(function (r) { return { r: r, s: r.s }; }), function (d) { return d.s; }).join(
+    var sm = sv.selectAll("g.sm:not(.out)").data(ten.map(function (r) { return { r: r, s: r.s }; }), byS).join(
       function (e) {
         var s = e.append("g").attr("class", "sm vq-tb-foc").attr("opacity", 0).attr("transform", pos);
         s.append("rect").attr("class", "hit").attr("x", -3).attr("y", -3).attr("fill", "transparent");
@@ -468,29 +468,29 @@
       same,
       gone);
     bindStock(sm);
-    sm.attr("aria-label", function (d) { return d.s + " " + pc(d.r.m[h], dp(h)); });
+    sm.attr("aria-label", d => d.s + " " + pc(d.r.m[h], dp(h)));
     sm.transition("pos").duration(T(dur)).attr("opacity", 1).attr("transform", pos);
     sm.select("rect.hit").attr("width", w + 6).attr("height", hh + 22);
     sm.select("line.z").attr("x2", w).attr("y1", yy(0)).attr("y2", yy(0));
-    sm.select("text.nm").attr("x", w / 2).text(function (d) { return d.s; });
+    sm.select("text.nm").attr("x", w / 2).text(byS);
     sm.each(function (d) {
-      var s = d3.select(this), r = d.r, c = colOf[r.s], ks = [0, 1, 2, 3].filter(function (k) { return r.m[k] != null; });
-      s.select("path").attr("stroke", c).transition().duration(T(dur)).attr("d", line([[xx(-1), yy(0)]].concat(ks.map(function (k) { return [xx(k), yy(r.m[k])]; }))));
-      s.selectAll("circle").data(ks, function (k) { return k; }).join(function (e) { return e.append("circle").attr("cx", function (k) { return xx(k); }).attr("cy", yy(0)); })
-        .attr("fill", c).transition().duration(T(dur)).attr("cx", function (k) { return xx(k); }).attr("cy", function (k) { return yy(r.m[k]); })
-        .attr("r", function (k) { return k === h ? 3.6 : 1.8; });
-      var v = s.select("text.v").attr("x", w / 2).attr("fill", c), n = v.node(), prev = n._v == null ? 0 : n._v, to = r.m[h];
+      var s = d3.select(this), r = d.r, c = colOf[r.s], ks = [0, 1, 2, 3].filter(k => r.m[k] != null);
+      s.select("path").attr("stroke", c).transition().duration(T(dur)).attr("d", line([[xx(-1), yy(0)]].concat(ks.map(k => [xx(k), yy(r.m[k])]))));
+      s.selectAll("circle").data(ks, k => k).join(function (e) { return e.append("circle").attr("cx", k => xx(k)).attr("cy", yy(0)); })
+        .attr("fill", c).transition().duration(T(dur)).attr("cx", k => xx(k)).attr("cy", k => yy(r.m[k]))
+        .attr("r", k => k === h ? 3.6 : 1.8);
+      var v = s.select("text.v").attr("x", w / 2).attr("fill", txc(c)), n = v.node(), prev = n._v == null ? 0 : n._v, to = r.m[h];
       n._v = to;
       if (VQ.reduced() || !dur) v.interrupt().text(pc(to, dp(h)));
-      else v.transition().duration(T(dur)).textTween(function () { var ip = d3.interpolateNumber(prev, to); return function (u) { return pc(ip(u), dp(h)); }; });
+      else v.transition().duration(T(dur)).textTween(function () { var ip = d3.interpolateNumber(prev, to); return u => pc(ip(u), dp(h)); });
     });
   }
 
   /* text, legend, highlight */
   function texts() {
     var h = hzNow(), a = ten[0], b = ten[9];
-    if (S.past) el.take.textContent = fill(t("takep"), { d: VQ.date(D.past.dates[S.pi]), a: a.s, b: b.s, x: pc(a.m[1], 2), y: pc(b.m[1], 2), n: VQ.num(D.past.n[S.pi]) });
-    else el.take.textContent = fill(t("take"), { h: t("h" + h), m: S.model, a: a.s, b: b.s, x: pc(a.m[h], dp(h)), y: pc(b.m[h], dp(h)), g: VQ.num(a.m[h] - b.m[h], dp(h)) });
+    if (S.past) el.take.textContent = fill(t("takep"), { d: VQ.date(D.past.dates[S.pi]), a: a.s, b: b.s, x: pc(a.m[1], 1), y: pc(b.m[1], 1), n: VQ.num(D.past.n[S.pi]) });
+    else el.take.textContent = fill(t("take"), { h: t("h" + h), m: mName(S.model), a: a.s, b: b.s, x: pc(a.m[h], dp(h)), y: pc(b.m[h], dp(h)), g: VQ.num(a.m[h] - b.m[h], dp(h)) });
     var extra = [];
     if (!S.past && h === 0) extra.push(t("week"));
     else if (!S.past && !(D.gate[S.model] || [])[h]) extra.push(t("gate"));
@@ -499,9 +499,9 @@
     var part = function (label, arr) {
       lg.append("span").attr("class", "vq-tb-lgl").text(label);
       var b2 = lg.selectAll(null).data(arr.map(function (r) { return { r: r, s: r.s }; })).enter().append("span").attr("class", "vq-tb-key vq-tb-foc");
-      b2.append("i").style("background", function (d) { return colOf[d.s]; });
-      b2.append("b").text(function (d) { return d.s; });
-      b2.attr("aria-label", function (d) { return d.s + " " + pc(d.r.m[h], dp(h)); });
+      b2.append("i").style("background", d => colOf[d.s]);
+      b2.append("b").text(byS);
+      b2.attr("aria-label", d => d.s + " " + pc(d.r.m[h], dp(h)));
       bindStock(b2);
     };
     part(t("up"), ten.slice(0, 5));
@@ -510,20 +510,20 @@
     el.capE.lastChild.textContent = "· " + t("heatn");
     el.capF.firstChild.textContent = t("sm") + " ";
     el.capF.lastChild.textContent = "· " + t("smn");
-    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, function (e) { return e[k] && e[k][1]; }); };
-    el.note.textContent = fill(t("note"), { f: VQ.date(D.first_session), m: S.model, n: VQ.num(o.length), lo: pc(md("lo"), 0), hi: pc(md("hi"), 0) });
+    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, e => e[k] && e[k][1]); };
+    el.note.textContent = S.past ? t("notep") : fill(t("note"), { f: VQ.date(D.first_session), m: S.model, n: VQ.num(o.length), lo: pc(md("lo"), 0), hi: pc(md("hi"), 0) });
   }
   function paint() {
-    var on = function (d) { return !hov || hov.s === (d.s || (d.r && d.r.s)); };
+    var on = d => !hov || hov.s === (d.s || (d.r && d.r.s));
     L.gTen.selectAll("g.ln:not(.out)").each(function (r) {
       d3.select(this).interrupt("fade").transition("fade").duration(T(180)).attr("opacity", on(r) ? 1 : 0.15);
       d3.select(this).select("path").attr("stroke-width", hov && hov.s === r.s ? 3.2 : 1.9);
     });
-    L.gAll.selectAll("path").attr("opacity", function (d) { return hov && hov.s === d.s ? 1 : (hov ? 0.12 : 0.4); })
-      .attr("stroke", function (d) { return hov && hov.s === d.s ? INK : OTHER; }).attr("stroke-width", function (d) { return hov && hov.s === d.s ? 2 : 0.7; });
-    d3.select(el.heat).selectAll("g.row:not(.out)").transition("fade").duration(T(180)).attr("opacity", function (d) { return on(d) ? 1 : 0.28; });
-    d3.select(el.sm).selectAll("g.sm:not(.out)").transition("fade").duration(T(180)).attr("opacity", function (d) { return on(d) ? 1 : 0.28; });
-    d3.select(el.lg).selectAll(".vq-tb-key").classed("vq-tb-dim", function (r) { return !on(r); });
+    L.gAll.selectAll("path").attr("opacity", d => hov && hov.s === d.s ? 1 : (hov ? 0.12 : 0.4))
+      .attr("stroke", d => hov && hov.s === d.s ? INK : OTHER).attr("stroke-width", d => hov && hov.s === d.s ? 2 : 0.7);
+    d3.select(el.heat).selectAll("g.row:not(.out)").transition("fade").duration(T(180)).attr("opacity", d => on(d) ? 1 : 0.28);
+    d3.select(el.sm).selectAll("g.sm:not(.out)").transition("fade").duration(T(180)).attr("opacity", d => on(d) ? 1 : 0.28);
+    d3.select(el.lg).selectAll(".vq-tb-key").classed("vq-tb-dim", r => !on(r));
   }
 
   function update(dur, instant) {
@@ -535,7 +535,7 @@
     drawSmall(instant ? 0 : dur);
     texts();
     paint();
-    if (pin) { var p = rows.filter(function (r) { return r.s === pin.s; })[0]; if (p) showCard(p); else { pin = null; el.card.hidden = true; } }
+    if (pin) { var p = rows.filter(r => r.s === pin.s)[0]; if (p) showCard(p); else { pin = null; el.card.hidden = true; } }
   }
 
   function mount(f) {
@@ -576,7 +576,7 @@
         update(900);        
       };
       if ("IntersectionObserver" in window) {
-        var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); first(); } }, { threshold: 0 });
+        var io = new IntersectionObserver(function (es) { if (es.some(e => e.isIntersecting)) { io.disconnect(); first(); } }, { threshold: 0 });
         io.observe(f);
       } else first();
       if (window.ResizeObserver) new ResizeObserver(function () {
@@ -586,6 +586,7 @@
         layout();
         update(0, true);
       }).observe(el.main);
+      if (VQ.on) VQ.on("state", function (e) { if ((e.changed || []).indexOf("m") >= 0 && VQ.st.m) setModel(VQ.st.m); });
       VQ.onLang(function () { if (drawn) { layout(); update(0, true); } });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pin) { pin = null; el.card.hidden = true; setHover(null); } });
     }).catch(function (e) { VQ.fail(f, e); });

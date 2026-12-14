@@ -94,8 +94,10 @@ def top_bottom(data_dir: Path = SITE_DATA) -> dict:
     ps = fm.get("past") or {}
     if ps.get("dates") and fm.get("past_kind") and default == "fm-0.9":
         pos = {s: i for i, s in enumerate(ps["symbols"])}
-        dates = ps["dates"][-MAX_PAST:]
-        mus = ps["mu"][-MAX_PAST:]
+        # ngày xếp hạng trước: bỏ ngày ≥ data_date (bảng hôm nay đã có ở trên, không phải bảng dựng lại)
+        keep = [i for i, d in enumerate(ps["dates"]) if d < fc["data_date"]][-MAX_PAST:]
+        dates = [ps["dates"][i] for i in keep]
+        mus = [ps["mu"][i] for i in keep]
         R, M, N = [], [], []
         for mu in mus:
             rk = _rank_desc(mu)
