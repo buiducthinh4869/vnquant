@@ -88,7 +88,7 @@ def load(hz: str, vol: pd.DataFrame | None = None) -> pd.DataFrame:
     if vol is not None:
         d = d.merge(vol, on=["date", "symbol"], how="left")
         r = d.groupby("date")["vol60"].rank(pct=True)
-        d["vgrp"] = np.minimum((r * 5).fillna(0.5).astype(int), 4)
+        d["vgrp"] = np.minimum((r.fillna(0.5) * 5).astype(int), 4)
     # chuỗi: tháng của ngày lập (tầm chồng lấn)
     k = CHAINS[hz]
     d["chain"] = ((d["date"].dt.year * 12 + d["date"].dt.month) % k) if k > 1 else 0
@@ -186,27 +186,35 @@ def kalman_chain(obs: pd.DataFrame, m0, P0, Q, sb) -> list[tuple]:
     return rec
 
 
-def posterior_path(cs: pd.DataFrame, hz: str, pr: dict, dates, filter_from=None, filter_to=None) -> dict:
-    """Hậu nghiệm trung bình các chuỗi tại mỗi ngày trong `dates`. Trả {date: (m, P)} và bảng đường đi."""
+PERIOD_DAYS = {"week": 7.0, "month": 365.25 / 12, "quarter": 365.25 / 4, "year": 365.25}
+
+
+def posterior_path(cs: pd.DataFrame, hz: str, pr: dict, dates, after=None) -> dict:
+    """Hậu nghiệm trung bình các chuỗi tại mỗi ngày trong `dates`. Trả {date: (m, P)}.
+    after: prior tính đến ngày này; bộ lọc chỉ dùng các kỳ có end_date > after (không bỏ kỳ nào vắt qua mốc).
+    Giữa hai lần cập nhật, P tăng Q mỗi kỳ không chồng lấn đã trôi qua (bước ngẫu nhiên vẫn chạy khi chưa có kết quả).
+    Trung bình các chuỗi: m̄ = trung bình m_c; P̄ = trung bình P_c + hiệp phương sai của m_c giữa các chuỗi."""
     Q = q_of(pr, hz)
     m0, P0 = pr["mean"].copy(), np.diag(pr["var"])
     obs = cs.copy()
-    if filter_from is not None:
-        obs = obs[obs["date"] >= filter_from]
-    if filter_to is not None:
-        obs = obs[obs["end_date"] <= filter_to]
+    if after is not None:
+        obs = obs[obs["end_date"] > after]
+    t0 = np.datetime64(pd.Timestamp(after) if after is not None else pd.Timestamp(cs["end_date"].min()), "ns")
     recs = {ch: kalman_chain(obs[obs["chain"] == ch], m0, P0, Q, pr["sb"]) for ch in range(CHAINS[hz])}
     ends = {ch: np.array([r[0] for r in recs[ch]], dtype="datetime64[ns]") for ch in recs}
     out = {}
+    pdays = PERIOD_DAYS[hz]
     for t in dates:
+        tt = np.datetime64(t, "ns")
         ms, Ps = [], []
         for ch in recs:
-            i = np.searchsorted(ends[ch], np.datetime64(t, "ns"), side="right") - 1
-            if i >= 0:
-                ms.append(recs[ch][i][2]); Ps.append(recs[ch][i][3])
-            else:
-                ms.append(m0); Ps.append(P0)
-        out[t] = (np.mean(ms, axis=0), np.mean(Ps, axis=0))
+            i = np.searchsorted(ends[ch], tt, side="right") - 1
+            m, P, since = (recs[ch][i][2], recs[ch][i][3], ends[ch][i]) if i >= 0 else (m0, P0, t0)
+            k = max(0, int((tt - since) / np.timedelta64(1, "D") // pdays))
+            ms.append(m); Ps.append(P + k * Q)
+        M = np.array(ms)
+        spread = np.cov(M.T, bias=True) if len(ms) > 1 else np.zeros_like(Ps[0])
+        out[t] = (M.mean(axis=0), np.mean(Ps, axis=0) + spread)
     return out
 
 
@@ -288,13 +296,16 @@ def metrics(ev: pd.DataFrame, hz: str, col="mu") -> dict:
     x, y = ev[col].to_numpy(float), ev["exc_fwd"].to_numpy(float)
     xc = x - x.mean()
     slope = float(xc @ (y - y.mean()) / (xc @ xc))
+    xw = (ev[col] - ev.groupby("date")[col].transform("mean")).to_numpy(float)     # trong ngày: bỏ phần chung của kỳ
+    yw = (ev["exc_fwd"] - ev.groupby("date")["exc_fwd"].transform("mean")).to_numpy(float)
+    slope_w = float(xw @ yw / (xw @ xw)) if xw @ xw > 0 else float("nan")
     per = ev.groupby("date").apply(lambda g: np.polyfit(g[col], g["exc_fwd"], 1)[0] if g[col].std() > 0 else np.nan,
                                    include_groups=False).dropna()
     ms, ts, _ = nw_tstat(per, LAGS[hz])
     cov = ((ev["exc_fwd"] >= ev["lo80"]) & (ev["exc_fwd"] <= ev["hi80"])).where(ev["lo80"].notna()).mean()
     brier = ((ev["p_beat"] - (ev["exc_fwd"] > 0)) ** 2).where(ev["p_beat"].notna()).mean()
     return {"ic_mean": m_ic, "ic_t": t_ic, "n_periods": n, "q5_q1_net": m_sp, "q5_q1_net_t": t_sp,
-            "q5_q1_gross": float(sp["gross"].mean()), "calib_slope": slope,
+            "q5_q1_gross": float(sp["gross"].mean()), "calib_slope": slope, "slope_within": slope_w,
             "p_slope_pos": float(norm.cdf(ts)) if np.isfinite(ts) else np.nan,
             "cover80": float(cov), "brier": float(brier), "n_obs": len(ev)}
 
@@ -339,7 +350,7 @@ def run(horizons=None, live: bool = False):
                                  "beta": (PRIOR_START, VAL_FILTER_START - pd.Timedelta(days=1))})
         pv = fill_missing_prior(pv, hz)
         dates = sorted(d.loc[d["date"] >= VAL_FILTER_START, "date"].unique())
-        post_v = posterior_path(cs, hz, pv, dates, filter_from=VAL_FILTER_START)
+        post_v = posterior_path(cs, hz, pv, dates, after=VAL_FILTER_START - pd.Timedelta(days=1))
         if not live:
             pred = predict(d[d["date"] >= VAL_FILTER_START], hz, post_v)
             pred = calibrate(pred, pred, rolling=True)
@@ -356,10 +367,10 @@ def run(horizons=None, live: bool = False):
             win.update({"kappa": (ICC_START, lock.VALID_END), "d_miss": (ICC_START, lock.VALID_END)})
         pp = fill_missing_prior(prior_from(cs, hz, win), hz)
         live_dates = sorted(d.loc[d["date"] >= lock.HOLDOUT_START, "date"].unique())
-        post_p = posterior_path(cs, hz, pp, live_dates, filter_from=lock.HOLDOUT_START)
+        post_p = posterior_path(cs, hz, pp, live_dates, after=lock.VALID_END)
         pool = pred[(pred["end_date"] <= lock.VALID_END) & (pred["date"] >= VAL_FILTER_START)]
-        live = calibrate(predict(d[d["date"] >= lock.HOLDOUT_START], hz, post_p), pool, rolling=False)
-        live.to_parquet(OUT / f"bayes_live_{hz}.parquet", index=False)
+        lv = calibrate(predict(d[d["date"] >= lock.HOLDOUT_START], hz, post_p), pool, rolling=False)
+        lv.to_parquet(OUT / f"bayes_live_{hz}.parquet", index=False)
         mL, PL = post_p[live_dates[-1]]
         prod[hz] = {"names": nm, "prior_mean": pp["mean"].tolist(), "prior_sd": np.sqrt(pp["var"]).tolist(),
                     "prior_n_periods": pp["n"], "sigma_b": pp["sb"].tolist(), "Q_diag": np.diag(q_of(pp, hz)).tolist(),
@@ -379,6 +390,7 @@ def run(horizons=None, live: bool = False):
         ev1 = pred[(pred["date"] >= EVAL[0]) & (pred["date"] <= EVAL[1])]
         r1 = metrics(ev1, hz, "mu")
         ev0 = old_model(hz, vol)
+        ev0.to_parquet(OUT / f"fm09_oos_{hz}.parquet", index=False)
         r0 = metrics(ev0.rename(columns={"mu_cal": "pred"}), hz, "pred")
         r0["ic_mean"], r0["ic_t"] = metrics(ev0, hz, "mu")["ic_mean"], metrics(ev0, hz, "mu")["ic_t"]
         summary += [{"horizon": hz, "model": "struct-1.0", **r1}, {"horizon": hz, "model": "fm-0.9", **r0}]
@@ -422,21 +434,24 @@ def write_report():
          "## So sánh theo tầm", "",
          "IC: rank IC trung bình theo kỳ, t Newey–West (trễ 4/4/6/12). Q5−Q1 sau phí: chênh lệch lợi suất vượt thị trường "
          "trung bình nhóm cao nhất trừ nhóm thấp nhất mỗi kỳ, trừ phí 0,4% một vòng mua bán nhân tỷ lệ mã mới so với kỳ trước "
-         "cùng chuỗi, tính theo đơn vị của tầm. Dốc hiệu chỉnh: hệ số hồi quy gộp của thực tế lên dự báo đã hiệu chỉnh "
-         "(0.9: mu_cal; 1.0: trung bình hậu nghiệm). Phủ 80%: tỷ lệ thực tế nằm trong khoảng 80% (mục tiêu 0,80).", "",
-         "| Tầm | Mô hình | IC | t | Q5−Q1 sau phí | t | Dốc hiệu chỉnh | P(dốc > 0) | Phủ 80% | Brier | Số kỳ |",
-         "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "cùng chuỗi, tính theo đơn vị của tầm. Dốc gộp: hệ số hồi quy của thực tế lên dự báo trên mọi dòng, gồm cả "
+         "biến động theo thời gian của mức chung. Dốc trong kỳ: cùng hồi quy sau khi trừ trung bình theo ngày lập (chỉ so "
+         "các mã với nhau); P(dốc trong kỳ > 0) từ chuỗi dốc theo kỳ, t Newey–West. Dự báo: 0.9 dùng mu_cal, 1.0 dùng trung "
+         "bình hậu nghiệm. Phủ 80%: tỷ lệ thực tế nằm trong khoảng 80%; mục tiêu 0,80, cả hai mô hình đều thấp hơn mục tiêu "
+         "(khoảng hẹp hơn mức cần).", "",
+         "| Tầm | Mô hình | IC | t | Q5−Q1 sau phí | t | Dốc gộp | Dốc trong kỳ | P(dốc trong kỳ > 0) | Phủ 80% | Brier | Số kỳ |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for _, r in sm.iterrows():
         L.append(f"| {r['horizon']} | {r['model']} | {f(r['ic_mean'])} | {f(r['ic_t'],2)} | {f(r['q5_q1_net'])} | {f(r['q5_q1_net_t'],2)} | "
-                 f"{f(r['calib_slope'],3)} | {f(r['p_slope_pos'],3)} | {f(r['cover80'],3)} | {f(r['brier'],4)} | {int(r['n_periods'])} |")
+                 f"{f(r['calib_slope'],3)} | {f(r['slope_within'],3)} | {f(r['p_slope_pos'],3)} | {f(r['cover80'],3)} | {f(r['brier'],4)} | {int(r['n_periods'])} |")
     L += ["", "### Tầm v1.0 thua", ""]
     for hz, g in sm.groupby("horizon", sort=False):
         n, o = g[g.model == "struct-1.0"].iloc[0], g[g.model == "fm-0.9"].iloc[0]
         lose = [k for k, lab in (("ic_mean", "IC"), ("q5_q1_net", "Q5−Q1 sau phí")) if n[k] < o[k]]
         cov_worse = abs(n["cover80"] - 0.8) > abs(o["cover80"] - 0.8)
-        sl_worse = abs(n["calib_slope"] - 1) > abs(o["calib_slope"] - 1)
+        sl_worse = abs(n["slope_within"] - 1) > abs(o["slope_within"] - 1)
         items = ([{"ic_mean": "IC", "q5_q1_net": "Q5−Q1 sau phí"}[k] for k in lose] + (["phủ 80% xa 0,80 hơn"] if cov_worse else [])
-                 + (["dốc hiệu chỉnh xa 1 hơn"] if sl_worse else []))
+                 + (["dốc trong kỳ xa 1 hơn"] if sl_worse else []))
         L.append(f"- {hz}: " + ("v1.0 thua ở " + ", ".join(items) + "." if items else "v1.0 không thua ở chỉ số nào."))
     L += ["", "## Hệ số hậu nghiệm bản v1.0 (prior đến 2022, chưa có kỳ trực tiếp đến hạn)", "",
           "| Tầm | κ (TB) | κ (sd) | P(κ > 0) | β (TB) | β (sd) | P(β > 0) | Q chéo (κ, β) |", "|---|---|---|---|---|---|---|---|"]
@@ -453,11 +468,22 @@ def write_report():
         for lo, hi in (("month", "quarter"), ("quarter", "year"), ("month", "year")):
             (m1, v1), (m2, v2) = pk(lo), pk(hi)
             L.append(f"- P(κ_{hi} > κ_{lo}) = {norm.cdf((m2 - m1) / math.sqrt(v1 + v2)):.3f} (κ_{lo} {m1:.4f}, κ_{hi} {m2:.4f}; hậu nghiệm xem như độc lập giữa các tầm).")
+        mo = {"month": 1, "quarter": 3, "year": 12}
+        L.append("- Lưu ý: κ đo bằng lợi suất của cả tầm, nên tầm dài tự có κ lớn hơn. Quy về mỗi tháng: "
+                 + ", ".join(f"{h} {pk(h)[0] / mo[h]:.4f}" for h in ("month", "quarter", "year"))
+                 + ". Theo đơn vị mỗi tháng, chưa thấy κ tăng theo tầm.")
     L += ["", "Cuối đoạn kiểm định (bản giả ngoài mẫu, hậu nghiệm tại kỳ lập cuối năm 2022):", ""]
     last = pth[(pth["run"] == "validation") & (pth["date"] <= lock.VALID_END)].sort_values("date").groupby("horizon").tail(1)
     for _, r in last.iterrows():
         k = f"κ {r['kappa_mean']:.4f} (P>0 {r['p_kappa_pos']:.3f}), " if "kappa_mean" in r and pd.notna(r.get("kappa_mean")) else ""
         L.append(f"- {r['horizon']}: {k}β {r['beta_mean']:.4f} (P>0 {r['p_beta_pos']:.3f})")
+    L += ["", "## Ghi chú phương pháp", "",
+          "- Bộ lọc chỉ dùng các kỳ có end_date sau mốc prior (bản kiểm định: sau 2014-12-31; bản v1.0: sau 2022-12-31), nên không kỳ nào vắt qua mốc bị bỏ. Giữa hai lần cập nhật, phương sai hậu nghiệm tăng Q mỗi kỳ đã trôi qua.",
+          "- Hậu nghiệm của tầm chồng lấn là trung bình các chuỗi lệch pha; phương sai = trung bình phương sai các chuỗi cộng hiệp phương sai giữa trung bình các chuỗi. Trong một chuỗi, kỳ liền sau có thể chồng lên kỳ trước tối đa khoảng 3 tuần, vì tầm tính theo phiên còn ngày lập tính theo tháng.",
+          "- Khoảng 80% của bản v1.0 hiệu chỉnh bằng phần dư của bản kiểm định (≤ 2022), không phải của chính bản v1.0 (bản v1.0 chưa có kỳ ngoài mẫu đến hạn).",
+          "- Khối B: cấu hình chọn theo IC 2020–2022 trong 18 cấu hình rồi báo chính IC đó, nên IC của Khối B ở đây lạc quan (giống 0.9).",
+          "- ω cho các ngày 2019–2020 bằng prior (chưa có cặp quý nào trước 2020), nên ICC đầu kỳ dùng ω chưa học từ dữ liệu.",
+          ""]
     L += ["", "## Khối A", "", f"ω chung {hy['omega']:.3f} (90%: {hy['omega_lo90']:.3f}–{hy['omega_hi90']:.3f}), τ {hy['tau']:.3f}, "
           f"{hy['n_pairs']} cặp quý đến {hy['cutoff']}. Gibbs viết tay trên xấp xỉ chuẩn (không có PyMC).", "",
           "| Ngành ICB2 | ω | 90% | Số cặp |", "|---|---|---|---|"]

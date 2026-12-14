@@ -62,3 +62,16 @@ def test_asof_uses_only_known_rows():
     grid = pd.DataFrame({"date": pd.to_datetime(["2020-01-05", "2020-02-01", "2020-05-01", "2023-01-01"]), "symbol": "A"})
     m = V.asof(tab, grid, ["B"]).set_index("date")["B"]
     assert np.isnan(m.iloc[0]) and m.iloc[1] == 1.0 and m.iloc[2] == 2.0 and np.isnan(m.iloc[3])
+
+
+def test_forecast_rule_needs_two_of_three_years():
+    rows = []
+    for y, ml_err in ((2020, None), (2021, 0.01), (2022, 0.01)):
+        for i in range(40):
+            rows.append({"symbol": f"S{i}", "qid": y * 10 + i, "ROE": 0.1, "roe_t1": 0.1, "roe_t2": np.nan,
+                         "kd_t1": pd.Timestamp(f"{y}-06-30"), "kd_t2": pd.NaT, "b_roe1": 0.1 + 0.02, "b_roe2": np.nan,
+                         "ml_roe1": np.nan if ml_err is None else 0.1 + ml_err, "ml_roe2": np.nan})
+    ev, use_ml = V.forecast_eval(pd.DataFrame(rows))
+    assert use_ml                                    # ML thấp hơn ở 2021 và 2022
+    rows2 = [dict(r, ml_roe1=np.nan) if r["kd_t1"].year == 2022 else r for r in rows]
+    assert not V.forecast_eval(pd.DataFrame(rows2))[1]

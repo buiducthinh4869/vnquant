@@ -114,7 +114,9 @@
     VQ.setHash({ go: "" });
     var id = { stock: "stock", mech: "mech", track: "track", about: "about", rank: "rank" }[g];
     var el = id && document.getElementById(id);
+    if (g === "stock" && !el) { location.replace("stock.html" + (VQ.st.s ? "?s=" + encodeURIComponent(VQ.st.s) : "")); return; }
     if (!el) return;
+    var fd = el.closest && el.closest("details"); if (fd) fd.open = true;
     if (id === "about") { var d = el.querySelector("details"); if (d) d.open = true; }
     setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 60);
   }

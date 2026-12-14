@@ -545,6 +545,11 @@ def publish():
         lc = ROOT / "ledger" / "ledger.csv"
         if lc.exists():
             (SITE_DATA / "ledger.csv").write_bytes(lc.read_bytes())
+    from .publish_v3 import publish_v3
+    v3 = publish_v3(H, nm, cfg, st, data_date)
+    if v3:
+        mp = SITE_DATA / "meta.json"
+        write(mp, {**json.loads(mp.read_text(encoding="utf-8")), "v3": v3})
     print(f"publish ({stt}): data {data_date:%Y-%m-%d}, " + ", ".join(f"{hz} {h['T']:%Y-%m-%d} n={len(h['cur'])} mức {h['grade']['grade']}" for hz, h in H.items()))
 
 

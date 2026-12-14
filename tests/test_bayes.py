@@ -79,3 +79,25 @@ def test_calibrate_interval_contains_80pct_on_iid_noise():
     inside = ((out["exc_fwd"] >= out["lo80"]) & (out["exc_fwd"] <= out["hi80"])).mean()
     assert inside == pytest.approx(0.8, abs=0.02)
     assert out["p_beat"].mean() == pytest.approx(0.5, abs=0.03)
+
+
+def test_posterior_path_adds_q_for_elapsed_periods_and_chain_spread():
+    obs = pd.concat([_obs(1, np.array([0.1, 0.2]), 0.01, chain=0), _obs(1, np.array([0.3, 0.4]), 0.01, chain=1, start="2015-02-28")])
+    pr = {"mean": np.zeros(2), "var": np.ones(2), "sb": np.zeros(2), "rbar": np.full(2, 1e-4)}
+    Q = B.q_of(pr, "quarter")
+    t = pd.Timestamp("2016-06-30")
+    m, P = B.posterior_path(obs, "quarter", pr, [t], after=pd.Timestamp("2014-12-31"))[t]
+    # chuỗi 2 chưa có quan sát: prior + Q cho mỗi quý đã trôi qua kể từ mốc prior
+    assert P[0, 0] > 1.0 / 3
+    one = B.posterior_path(obs, "quarter", pr, [pd.Timestamp("2015-01-01")], after=pd.Timestamp("2014-12-31"))
+    assert np.allclose(one[pd.Timestamp("2015-01-01")][1], np.eye(2))
+
+
+def test_calibrate_rolling_uses_only_ended_residuals():
+    d = pd.DataFrame({"date": pd.to_datetime(["2016-01-31"] * 600 + ["2016-03-31"] * 600), "mu": 0.0, "v": 1e-8, "vgrp": 2})
+    d["end_date"] = d["date"] + pd.Timedelta(days=30)
+    d["exc_fwd"] = np.r_[np.full(600, -0.1), np.full(600, 0.1)]
+    out = B.calibrate(d, d, rolling=True, min_pool=500)
+    late = out[out["date"] == pd.Timestamp("2016-03-31")]
+    assert late["hi80"].max() == pytest.approx(-0.1, abs=1e-3)    # chỉ thấy phần dư của kỳ đầu
+    assert out[out["date"] == pd.Timestamp("2016-01-31")]["lo80"].isna().all()

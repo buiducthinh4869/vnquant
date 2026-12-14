@@ -27,6 +27,14 @@
 <main><div class="wrap atlas">
   <div class="at-head at-top">
     <h1 class="page-title"><span data-l="en">How does a research model rank Vietnamese stocks, and how often is it right?</span><span data-l="vi" lang="vi">Mô hình nghiên cứu xếp hạng cổ phiếu Việt Nam ra sao, và đúng đến đâu?</span></h1>
+  </div>
+  <div class="vq-hero">
+    <div class="vq-hero-nums" aria-live="polite"></div>
+    <figure class="hs-fig vq-hero-mini" data-vq="miss-mini">
+      <div class="hs-plot"></div>
+      <figcaption><p class="hs-note"><span data-l="en">Each dot is a past month estimate (across) and its outcome over the market (up). The line and band: how the two moved together. Section 3 has the full figure.</span><span data-l="vi" lang="vi">Mỗi chấm là một ước lượng tầm tháng trước đây (trục ngang) và kết quả vượt thị trường (trục đứng). Đường và dải: hai đại lượng đi cùng nhau ra sao. Hình đầy đủ ở mục 3.</span></p></figcaption>
+    </figure>
+  </div>
     <p class="page-lede"><span data-l="en">A research model ranks the liquid stocks on HOSE, HNX and UPCoM by their estimated return over the market for the next month, quarter and year. Each month it freezes two baskets of the same size, the 20 stocks ranked highest and the 20 ranked lowest, and scores both against the market. Every estimate and every result is kept here, including the ones where the model was wrong.</span><span data-l="vi" lang="vi">Một mô hình nghiên cứu xếp hạng các mã đủ thanh khoản trên HOSE, HNX và UPCoM theo ước lượng lợi nhuận vượt thị trường trong tháng, quý và năm tới. Mỗi tháng mô hình đóng băng hai rổ cùng kích thước, 20 mã xếp cao nhất và 20 mã xếp thấp nhất, rồi chấm cả hai so với thị trường. Mọi ước lượng và mọi kết quả được giữ ở đây, kể cả những lần mô hình sai.</span></p>
   </div>
   <div class="hs-meta">
@@ -51,10 +59,101 @@
     <p class="at-region se-text vq-fdate" aria-live="polite"></p>
   </div>
 
+  <section class="at-sec" id="dots" aria-labelledby="h-dots">
+    <div class="at-head">
+      <h2 id="h-dots"><span data-l="en">1. Which stocks does each model rank highest and lowest?</span><span data-l="vi" lang="vi">1. Mỗi mô hình xếp mã nào cao nhất, mã nào thấp nhất?</span></h2>
+      <p class="at-how"><span data-l="en">Each row is a stock: the dot is its estimated return over the market for the horizon, the line its 80% range, the number on the right the chance it beats the market. The 12 highest are above, the 12 lowest below. Grey: the model has not passed its test at this horizon. Click a row to open the stock.</span><span data-l="vi" lang="vi">Mỗi dòng là một mã: chấm là ước lượng lợi suất vượt thị trường ở tầm đang chọn, đoạn thẳng là khoảng 80%, số bên phải là xác suất vượt thị trường. 12 mã cao nhất ở trên, 12 mã thấp nhất ở dưới. Màu xám: ở tầm này mô hình chưa qua phép thử. Bấm một dòng để mở trang của mã.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="dots">
+      <div class="hs-bar"><div class="vq-hz4"></div><div class="vq-mp"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="icc" aria-labelledby="h-icc">
+    <div class="at-head">
+      <h2 id="h-icc"><span data-l="en">2. Is a stock that looks cheap on its book value followed by higher returns?</span><span data-l="vi" lang="vi">2. Mã có giá thấp so với giá trị sổ sách có đi kèm lợi suất cao hơn sau đó không?</span></h2>
+      <p class="at-how"><span data-l="en">ICC is the yearly return that makes the price equal to the book value plus the expected future excess profits, with the profit gap to the median fading at the sector rate ω. Across: a stock’s ICC above or below the median. Up: its return over the market in the next 12 months. Hollow points on the axis are not due yet. Play steps through the quarters.</span><span data-l="vi" lang="vi">ICC là lợi suất hằng năm làm giá bằng giá trị sổ sách cộng lợi nhuận thặng dư kỳ vọng, với khoảng cách lợi nhuận so với trung vị phai dần theo tốc độ ω của ngành. Trục ngang: ICC của mã cao hay thấp hơn trung vị. Trục đứng: lợi suất vượt thị trường 12 tháng sau. Điểm rỗng nằm trên trục là kết quả chưa đến hạn. Nút Chạy đi qua từng quý.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="icc">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="miss" aria-labelledby="h-miss">
+    <div class="at-head">
+      <h2 id="h-miss"><span data-l="en">3. How has the model been wrong?</span><span data-l="vi" lang="vi">3. Mô hình đã sai thế nào?</span></h2>
+      <p class="at-how"><span data-l="en">Each dot is one month estimate: across what the model said, up what happened. The line is fitted on all periods up to the date shown, with its 90% band; Play adds one month at a time. Below, the error of that month split into a part common to all stocks and a part specific to each.</span><span data-l="vi" lang="vi">Mỗi chấm là một ước lượng tầm tháng: trục ngang là điều mô hình nói, trục đứng là điều đã xảy ra. Đường được ước lượng trên mọi kỳ đến ngày đang hiển thị, kèm dải 90%; nút Chạy thêm từng tháng. Bên dưới là sai lệch của tháng đó, tách thành phần chung cho mọi mã và phần riêng của từng mã.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="miss">
+      <div class="hs-bar"><div class="vq-mp"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <div class="vq-dec-box"><p class="hs-tick vq-dec-h"></p><div class="vq-dec"></div><p class="small vq-dec-n"></p></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="learn" aria-labelledby="h-learn">
+    <div class="at-head">
+      <h2 id="h-learn"><span data-l="en">4. What has the model learned after each period?</span><span data-l="vi" lang="vi">4. Mô hình học được gì sau mỗi kỳ?</span></h2>
+      <p class="at-how"><span data-l="en">κ is the payoff to the value signal (ICC), β the payoff to the short-term signals (block B), each with its 90% band, per horizon. The band narrows as outcomes come due and widens a little each period, because the payoffs may drift. The dot at the right end is model v1.0 today. Below: how lasting excess profits are in each sector.</span><span data-l="vi" lang="vi">κ là phần bù của tín hiệu giá trị (ICC), β là phần bù của các tín hiệu ngắn hạn (khối B), kèm dải 90%, theo từng tầm. Dải hẹp lại khi có thêm kết quả đến hạn và rộng ra một chút mỗi kỳ, vì phần bù có thể thay đổi. Chấm ở đầu phải là mô hình v1.0 hiện nay. Bên dưới: lợi nhuận thặng dư bền đến đâu ở từng ngành.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="learn">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-legend"></p>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+    <figure class="hs-fig" data-vq="omega">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="trust" aria-labelledby="h-trust">
+    <div class="at-head">
+      <h2 id="h-trust"><span data-l="en">5. Is the stated confidence right?</span><span data-l="vi" lang="vi">5. Độ tin cậy mô hình nêu có đúng không?</span></h2>
+      <p class="at-how"><span data-l="en">Left: stocks grouped by the stated chance of beating the market; up, the share that did. On the diagonal the two match. Right: the share of outcomes outside the 80% range in each period; about 20% is expected.</span><span data-l="vi" lang="vi">Bên trái: các mã được nhóm theo xác suất vượt thị trường mô hình nêu; trục đứng là tỷ lệ thực tế đã vượt. Trên đường chéo hai con số bằng nhau. Bên phải: tỷ lệ kết quả nằm ngoài khoảng 80% theo từng kỳ; kỳ vọng khoảng 20%.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="trust">
+      <div class="hs-bar"><div class="vq-hz4"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-legend"></p>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="compare" aria-labelledby="h-compare">
+    <div class="at-head">
+      <h2 id="h-compare"><span data-l="en">6. How do the two models compare?</span><span data-l="vi" lang="vi">6. Hai mô hình so với nhau thế nào?</span></h2>
+      <p class="at-how"><span data-l="en">Model fm-0.9 is the benchmark that has run since 2026; struct-1.0 adds the value signal and learns its payoffs period by period. The lines grow 100 by the spread between the highest and lowest fifth, after costs, in 2020–2022, years used to choose the settings. Live results from frozen baskets follow below.</span><span data-l="vi" lang="vi">Mô hình fm-0.9 là mô hình đối chứng chạy từ 2026; struct-1.0 thêm tín hiệu giá trị và học phần bù qua từng kỳ. Các đường đi từ 100 theo chênh lệch giữa nhóm một phần năm cao nhất và thấp nhất, sau chi phí, trên 2020–2022, những năm đã dùng để chọn cấu hình. Kết quả trực tiếp của các rổ đóng băng ở ngay bên dưới.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="cmp">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <div class="vq-cmp-t"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
   <section class="at-sec" id="baskets" aria-labelledby="h-baskets">
     <div class="at-head">
-      <h2 id="h-baskets"><span data-l="en">1. The model's baskets</span><span data-l="vi" lang="vi">1. Rổ theo dõi của mô hình</span></h2>
-      <p class="at-how"><span data-l="en">Two baskets, same size, same rules: the 20 stocks the model ranks highest (top) and the 20 it ranks lowest (bottom), formed on the last Friday of the month and frozen before the next session. Each column is a horizon: the number is the estimated return over the market, the thin bar its 80% range, all on one scale per horizon. A stock stays in its basket while it ranks within the top or bottom 40. Grey means the model has not yet shown a clear edge at that horizon. Hover a row to see the stock in every figure; click to open it in section 6.</span><span data-l="vi" lang="vi">Hai rổ cùng kích thước, cùng quy tắc: 20 mã mô hình xếp cao nhất (rổ đỉnh) và 20 mã xếp thấp nhất (rổ đáy), hình thành phiên thứ Sáu cuối tháng và đóng băng trước phiên kế tiếp. Mỗi cột là một tầm: con số là ước lượng lợi nhuận vượt thị trường, thanh mảnh là khoảng 80%, cùng một thang cho mỗi tầm. Một mã được giữ trong rổ khi còn nằm trong 40 mã đầu hoặc cuối. Màu xám nghĩa là ở tầm đó mô hình chưa cho thấy lợi thế rõ. Rê chuột lên một dòng để thấy mã ở mọi hình; bấm để mở mã ở mục 6.</span></p>
+      <h2 id="h-baskets"><span data-l="en">The model's baskets</span><span data-l="vi" lang="vi">Rổ theo dõi của mô hình</span></h2>
+      <p class="at-how"><span data-l="en">Two baskets, same size, same rules: the 20 stocks the model ranks highest (top) and the 20 it ranks lowest (bottom), formed on the last Friday of the month and frozen before the next session. Each column is a horizon: the number is the estimated return over the market, the thin bar its 80% range, all on one scale per horizon. A stock stays in its basket while it ranks within the top or bottom 40. Grey means the model has not yet shown a clear edge at that horizon. Hover a row to see the stock in every figure; click to open its page.</span><span data-l="vi" lang="vi">Hai rổ cùng kích thước, cùng quy tắc: 20 mã mô hình xếp cao nhất (rổ đỉnh) và 20 mã xếp thấp nhất (rổ đáy), hình thành phiên thứ Sáu cuối tháng và đóng băng trước phiên kế tiếp. Mỗi cột là một tầm: con số là ước lượng lợi nhuận vượt thị trường, thanh mảnh là khoảng 80%, cùng một thang cho mỗi tầm. Một mã được giữ trong rổ khi còn nằm trong 40 mã đầu hoặc cuối. Màu xám nghĩa là ở tầm đó mô hình chưa cho thấy lợi thế rõ. Rê chuột lên một dòng để thấy mã ở mọi hình; bấm để mở trang của mã.</span></p>
     </div>
     <figure class="hs-fig" data-vq="baskets">
       <p class="hs-take"></p>
@@ -66,7 +165,7 @@
 
   <section class="at-sec" id="ledger" aria-labelledby="h-ledger">
     <div class="at-head">
-      <h2 id="h-ledger"><span data-l="en">2. Results so far</span><span data-l="vi" lang="vi">2. Kết quả đến nay</span></h2>
+      <h2 id="h-ledger"><span data-l="en">Results so far</span><span data-l="vi" lang="vi">Kết quả đến nay</span></h2>
       <p class="at-how"><span data-l="en">Every basket the model has frozen, newest first, with no selection. Each is scored at the month, quarter and year horizons: (1) absolute return, (2) over the cap-weighted market, (3) over the cap-weighted sector without the stock itself, after fees of 0.15% each way and the 0.1% sale tax, trading at the next open, with no purchase at the ceiling and no sale at the floor. The top basket passes if it beats the market; the bottom basket passes if it trails the market; the spread passes if the top beats the bottom. A basket is tracking until its horizon ends, then due, and its result no longer changes. Click a row to see its 40 stocks.</span><span data-l="vi" lang="vi">Mọi rổ mô hình đã đóng băng, mới nhất trước, không chọn lọc. Mỗi rổ được chấm ở tầm tháng, quý và năm: (1) lợi nhuận tuyệt đối, (2) so với thị trường theo vốn hóa, (3) so với ngành theo vốn hóa không tính chính mã đó, sau phí 0,15% mỗi chiều và thuế bán 0,1%, khớp giá mở cửa phiên sau, không mua khi giá trần, không bán khi giá sàn. Rổ đỉnh đạt nếu vượt thị trường; rổ đáy đạt nếu thua thị trường; chênh lệch đạt nếu rổ đỉnh hơn rổ đáy. Rổ ở trạng thái đang theo dõi cho tới hết tầm, sau đó là đã đến hạn và kết quả không đổi nữa. Bấm một dòng để xem 40 mã.</span></p>
     </div>
     <figure class="hs-fig" data-vq="ledger">
@@ -80,10 +179,47 @@
     </div>
   </section>
 
+  <section class="at-sec" id="track" aria-labelledby="h-track">
+    <div class="at-head">
+      <h2 id="h-track"><span data-l="en">7. Historical tests</span><span data-l="vi" lang="vi">7. Kiểm định lịch sử</span></h2>
+      <p class="at-how"><span data-l="en">These are historical tests, not live results, and they are not added to the ledger of section 6. The model was built on 2010–2019, tuned on 2020–2022, and then tested once on 2023 to November 2026, years it had not seen. Live results start with the first frozen basket and are only in section 6.</span><span data-l="vi" lang="vi">Đây là kiểm định lịch sử, không phải kết quả live, và không cộng vào sổ ghi ở mục 6. Mô hình được xây trên 2010–2019, chỉnh trên 2020–2022, rồi thử một lần trên 01/2023 đến 11/2026, những năm nó chưa thấy. Kết quả live bắt đầu từ rổ đóng băng đầu tiên và chỉ nằm ở mục 6.</span></p>
+    </div>
+    <div class="at-head at-sub">
+      <h3 id="h-t1"><span data-l="en">Did higher estimates go with higher outcomes?</span><span data-l="vi" lang="vi">Ước lượng cao hơn có đi kèm kết quả cao hơn không?</span></h3>
+      <p class="at-how"><span data-l="en">One panel per horizon. Each dot is a tenth of the ranking: across, the average estimate; up, the average actual return over the market. On the dashed diagonal the two match. Filled dots: tuning years 2020–2022; open dots: the one-time test 2023 to November 2026, shown once it was opened. Each estimate uses only what was known on its date.</span><span data-l="vi" lang="vi">Mỗi ô là một tầm. Mỗi chấm là một nhóm mười phần trăm của bảng xếp hạng: chiều ngang là ước lượng trung bình; chiều dọc là lợi nhuận vượt thị trường thực tế trung bình. Trên đường chéo nét đứt hai số bằng nhau. Chấm đặc: đoạn chọn cấu hình 2020–2022; chấm rỗng: lần thử một lần 01/2023 đến 11/2026, chỉ hiện sau khi đã mở. Mỗi ước lượng chỉ dùng thông tin đã biết vào ngày lập.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="calib"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p></figure>
+
+    <div class="at-head at-sub">
+      <h3 id="h-t1b"><span data-l="en">How well did the order match, year by year?</span><span data-l="vi" lang="vi">Thứ tự có khớp không, theo từng năm?</span></h3>
+      <p class="at-how"><span data-l="en">Rank IC: how well the order of the estimates matched the order of the actual returns over the market, from −1 (reversed) to +1 (the same), averaged over the forecast dates of each year, for the horizon in the bar. For single stocks, 0.05 is already a useful level. Paler bars are the one-time test years.</span><span data-l="vi" lang="vi">Rank IC: mức khớp giữa thứ tự của ước lượng và thứ tự lợi nhuận vượt thị trường thực tế, từ −1 (ngược hẳn) đến +1 (trùng khớp), trung bình trên các ngày lập của từng năm, cho tầm đang chọn ở thanh trên. Với từng mã riêng lẻ, 0,05 đã là mức có ích. Cột nhạt hơn là các năm của lần thử một lần.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="icy"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
+
+    <div class="at-head at-sub">
+      <h3 id="h-t2"><span data-l="en">What if one had held the top stocks?</span><span data-l="vi" lang="vi">Nếu nắm giữ các mã đứng đầu thì sao?</span></h3>
+      <p class="at-how"><span data-l="en">A test portfolio holds the stocks ranked highest each month, with trading costs and the price-limit rules of the exchanges. Both lines start at 100. The scale is logarithmic, so equal steps up mean equal percentage gains. This is a test of the ranking, not a strategy to follow.</span><span data-l="vi" lang="vi">Một danh mục thử nắm giữ các mã xếp hạng cao nhất mỗi tháng, có tính chi phí giao dịch và quy định biên độ giá của sàn. Cả hai đường bắt đầu từ 100. Thang đo là thang log, nên các bước lên bằng nhau nghĩa là mức tăng phần trăm bằng nhau. Đây là phép thử thứ hạng, không phải chiến lược để làm theo.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="port"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
+
+    <div class="at-head at-sub">
+      <h3 id="h-t3"><span data-l="en">How is each horizon graded?</span><span data-l="vi" lang="vi">Mỗi tầm dự báo được xếp mức thế nào?</span></h3>
+      <p class="at-how"><span data-l="en">Each horizon gets a grade from the agreement of its last 24 months with known outcomes. A: average above 0.05 and clearly above zero. B: average above 0.02. C: anything else. At grade C the forecasts are shown in grey.</span><span data-l="vi" lang="vi">Mỗi tầm dự báo được xếp mức theo mức khớp trong 24 tháng gần nhất đã biết kết quả. A: trung bình trên 0,05 và cao hơn 0 rõ. B: trung bình trên 0,02. C: các trường hợp còn lại. Ở mức C, dự báo hiển thị màu xám.</span></p>
+    </div>
+    <figure class="hs-fig vq-body" data-vq="grades">
+      <div class="vq-scroll"><table class="vq-table">
+        <thead><tr><th><span data-l="en">Horizon</span><span data-l="vi" lang="vi">Tầm</span></th><th><span data-l="en">Grade</span><span data-l="vi" lang="vi">Mức</span></th><th><span data-l="en">Agreement</span><span data-l="vi" lang="vi">Mức khớp</span></th><th>t</th><th><span data-l="en">Periods</span><span data-l="vi" lang="vi">Số kỳ</span></th></tr></thead>
+        <tbody></tbody></table></div>
+      <p class="hs-fail"></p>
+    </figure>
+
+  </section>
+  <details class="vq-methods vq-about-d vq-fm09" id="fm09">
+    <summary><h2 id="h-fm09"><span data-l="en">Model fm-0.9 in detail</span><span data-l="vi" lang="vi">Mô hình fm-0.9 chi tiết</span></h2></summary>
   <section class="at-sec" id="rank" aria-labelledby="h-rank">
     <div class="at-head">
-      <h2 id="h-rank"><span data-l="en">3. How does the model rank the stocks?</span><span data-l="vi" lang="vi">3. Mô hình xếp các mã ra sao?</span></h2>
-      <p class="at-how"><span data-l="en">Each dot is one ranked stock, placed by how much it is expected to beat (right) or trail (left) the market over the chosen horizon, from the next session's open. Bigger dots are bigger companies. Darker brown means a higher tenth of the ranking; grey means the model has not yet shown a clear difference at this horizon. Hover a dot to see the stock in every figure; click to open it in section 6. A dark outline marks the stocks of this month's top and bottom baskets; the five highest and five lowest carry their code. Play moves the dots through earlier weekly rankings.</span><span data-l="vi" lang="vi">Mỗi chấm là một mã được xếp hạng, đặt theo mức kỳ vọng vượt (bên phải) hoặc thua (bên trái) thị trường trong tầm đang chọn, tính từ giá mở cửa phiên kế tiếp. Chấm lớn là công ty lớn. Màu nâu đậm hơn là nhóm mười phần trăm xếp cao hơn; màu xám nghĩa là ở tầm này mô hình chưa cho thấy khác biệt rõ. Rê chuột lên một chấm để thấy mã đó ở mọi hình; bấm để mở mã ở mục 6. Viền đậm đánh dấu các mã của rổ đỉnh và rổ đáy tháng này; năm mã cao nhất và năm mã thấp nhất có ghi mã. Nút Chạy đưa các chấm qua các bảng xếp hạng tuần trước đó.</span></p>
+      <h2 id="h-rank"><span data-l="en">How does the model rank the stocks?</span><span data-l="vi" lang="vi">Mô hình xếp các mã ra sao?</span></h2>
+      <p class="at-how"><span data-l="en">Each dot is one ranked stock, placed by how much it is expected to beat (right) or trail (left) the market over the chosen horizon, from the next session's open. Bigger dots are bigger companies. Darker brown means a higher tenth of the ranking; grey means the model has not yet shown a clear difference at this horizon. Hover a dot to see the stock in every figure; click to open it in its page. A dark outline marks the stocks of this month's top and bottom baskets; the five highest and five lowest carry their code. Play moves the dots through earlier weekly rankings.</span><span data-l="vi" lang="vi">Mỗi chấm là một mã được xếp hạng, đặt theo mức kỳ vọng vượt (bên phải) hoặc thua (bên trái) thị trường trong tầm đang chọn, tính từ giá mở cửa phiên kế tiếp. Chấm lớn là công ty lớn. Màu nâu đậm hơn là nhóm mười phần trăm xếp cao hơn; màu xám nghĩa là ở tầm này mô hình chưa cho thấy khác biệt rõ. Rê chuột lên một chấm để thấy mã đó ở mọi hình; bấm để mở mã ở trang của mã. Viền đậm đánh dấu các mã của rổ đỉnh và rổ đáy tháng này; năm mã cao nhất và năm mã thấp nhất có ghi mã. Nút Chạy đưa các chấm qua các bảng xếp hạng tuần trước đó.</span></p>
     </div>
     <figure class="hs-fig" data-vq="rank">
       <p class="vq-tcount"><span class="hs-tyear"></span><span class="hs-tn"></span></p>
@@ -123,11 +259,10 @@
       </ul>
     </details>
   </section>
-
   <section class="at-sec" id="why" aria-labelledby="h-why">
     <div class="at-head">
-      <h2 id="h-why"><span data-l="en">4. Why?</span><span data-l="vi" lang="vi">4. Vì sao?</span></h2>
-      <p class="at-how"><span data-l="en">Each row is a sector, each column a group of signals. A cell is the average push of that group on the forecasts of the sector's ranked stocks: brown with + adds to the forecast, slate with − takes away. Rows are sorted by the sector's average forecast. Hover a cell for the stocks that push most; click a row to show only that sector in sections 3 and 5.</span><span data-l="vi" lang="vi">Mỗi dòng là một ngành, mỗi cột là một nhóm tín hiệu. Mỗi ô là mức đẩy trung bình của nhóm đó lên dự báo của các mã được xếp hạng trong ngành: màu nâu, dấu + là cộng thêm; màu xám xanh, dấu − là trừ đi. Các dòng xếp theo dự báo trung bình của ngành. Rê chuột lên một ô để xem các mã đẩy nhiều nhất; bấm một dòng để chỉ hiện ngành đó ở mục 3 và mục 5.</span></p>
+      <h2 id="h-why"><span data-l="en">Why?</span><span data-l="vi" lang="vi">Vì sao?</span></h2>
+      <p class="at-how"><span data-l="en">Each row is a sector, each column a group of signals. A cell is the average push of that group on the forecasts of the sector's ranked stocks: brown with + adds to the forecast, slate with − takes away. Rows are sorted by the sector's average forecast. Hover a cell for the stocks that push most; click a row to show only that sector in sections 3 and 5.</span><span data-l="vi" lang="vi">Mỗi dòng là một ngành, mỗi cột là một nhóm tín hiệu. Mỗi ô là mức đẩy trung bình của nhóm đó lên dự báo của các mã được xếp hạng trong ngành: màu nâu, dấu + là cộng thêm; màu xám xanh, dấu − là trừ đi. Các dòng xếp theo dự báo trung bình của ngành. Rê chuột lên một ô để xem các mã đẩy nhiều nhất; bấm một dòng để chỉ hiện ngành đó ở hình xếp hạng và hình cơ chế bên dưới.</span></p>
     </div>
     <figure class="hs-fig" data-vq="why">
       <p class="hs-take"></p>
@@ -137,10 +272,9 @@
       <figcaption><p class="hs-note"></p></figcaption>
     </figure>
   </section>
-
   <section class="at-sec" id="mech" aria-labelledby="h-mech">
     <div class="at-head">
-      <h2 id="h-mech"><span data-l="en">5. Which signals carry a payoff?</span><span data-l="vi" lang="vi">5. Cơ chế nào đang có phần bù?</span></h2>
+      <h2 id="h-mech"><span data-l="en">Which signals carry a payoff?</span><span data-l="vi" lang="vi">Cơ chế nào đang có phần bù?</span></h2>
       <p class="at-how"><span data-l="en">Each small chart is one signal. The line adds up, month by month, how much more the stocks on the side the idea bets on (named under each title) returned over the market than the stocks on the other side. A line that climbs means the signal has been paying; a line that falls means it has been costing. All charts share one scale. Pale bands mark months of high market swings; thin lines mark the years used to build the model, to check it, to test it once, and live forecasts. Grey lines did not pass their test in 2010–2019.</span><span data-l="vi" lang="vi">Mỗi hình nhỏ là một tín hiệu. Đường cộng dồn, tháng qua tháng, phần lợi nhuận so với thị trường mà các mã ở phía ý tưởng đặt cược (ghi dưới tên mỗi hình) có hơn các mã ở phía kia. Đường đi lên nghĩa là tín hiệu đang sinh lời; đường đi xuống nghĩa là đang mất. Các hình dùng chung một thang. Dải nhạt đánh dấu những tháng thị trường biến động mạnh; vạch mảnh đánh dấu các giai đoạn xây dựng, kiểm định, kiểm tra một lần và dự báo thực. Đường xám là tín hiệu chưa qua kiểm định trong 2010–2019.</span></p>
     </div>
     <figure class="hs-fig" data-vq="cum">
@@ -165,100 +299,8 @@
       <figcaption><p class="hs-note"></p></figcaption>
     </figure>
   </section>
+  </details>
 
-  <section class="at-sec" id="stock" aria-labelledby="h-stock">
-    <div class="at-head">
-      <h2 id="h-stock"><span data-l="en">6. One stock up close</span><span data-l="vi" lang="vi">6. Một mã cụ thể</span></h2>
-      <p class="at-how"><span data-l="en">Choose a stock in the bar at the top, or click it in section 3 or 4. The figures below follow it.</span><span data-l="vi" lang="vi">Chọn mã ở thanh phía trên, hoặc bấm vào mã đó ở mục 3 hay mục 4. Các hình bên dưới đi theo mã đang chọn.</span></p>
-    </div>
-    <p class="vq-stock-id"><strong class="vq-sym"></strong> <span class="vq-lede"></span></p>
-    <div class="at-head at-sub">
-      <h3 id="h-s1"><span data-l="en">What does the model expect?</span><span data-l="vi" lang="vi">Mô hình dự báo gì?</span></h3>
-      <p class="at-how"><span data-l="en">One row per horizon. The dot is the expected return over the market, from the next session's open. The pale line holds 8 in 10 past outcomes of forecasts like this one. Grey means the model has not yet shown a clear difference at that horizon.</span><span data-l="vi" lang="vi">Mỗi dòng là một tầm dự báo. Chấm là lợi nhuận kỳ vọng so với thị trường, tính từ giá mở cửa phiên kế tiếp. Đường nhạt chứa 8 trên 10 kết quả trước đây của các dự báo tương tự. Màu xám nghĩa là ở tầm đó mô hình chưa cho thấy khác biệt rõ.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="hz"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-s1b"><span data-l="en">How has it done against the market?</span><span data-l="vi" lang="vi">Mã này so với thị trường ra sao?</span></h3>
-      <p class="at-how"><span data-l="en">The line is the stock's return relative to the market over five years, as an index that starts at 100; above 100 it has beaten the market since then, below 100 it has trailed. It is not a price. The scale is logarithmic. At the right end, the fan shows the 80% range of the current estimates for the next month, quarter and year.</span><span data-l="vi" lang="vi">Đường là lợi nhuận của mã so với thị trường trong 5 năm, dưới dạng chỉ số bắt đầu từ 100; trên 100 là đã vượt thị trường kể từ đó, dưới 100 là đã thua. Đây không phải giá. Thang logarit. Ở đầu bên phải, hình quạt là khoảng 80% của ước lượng hiện tại cho tháng, quý và năm tới.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="rel"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-s1c"><span data-l="en">Which signals have pushed its estimate?</span><span data-l="vi" lang="vi">Tín hiệu nào đã đẩy ước lượng của mã?</span></h3>
-      <p class="at-how"><span data-l="en">Each month, the month estimate splits into the push of each signal group. Areas above zero add to the estimate, areas below take away. Light grey is the part common to all stocks; mid grey is the part from missing data.</span><span data-l="vi" lang="vi">Mỗi tháng, ước lượng tầm tháng tách thành phần đóng góp của từng nhóm tín hiệu. Phần trên đường 0 cộng vào ước lượng, phần dưới trừ đi. Màu xám nhạt là phần chung cho mọi mã; xám vừa là phần đến từ dữ liệu thiếu.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="contrib"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="vq-needs-data">
-    <div class="at-head at-sub">
-      <h3 id="h-p1"><span data-l="en">How is it valued and traded?</span><span data-l="vi" lang="vi">Mã này được định giá và giao dịch ra sao?</span></h3>
-      <p class="at-how"><span data-l="en">Each line runs from the lowest to the highest value among the listed stocks that traded in the last 20 sessions; the tick is the middle. The dot is this stock, with its value on the right. Ratios use the latest financial statements the market knew at the data date, summed over four quarters. Trading values are for the last 20 sessions. A high or low position is not good or bad by itself.</span><span data-l="vi" lang="vi">Mỗi đường đi từ giá trị thấp nhất đến cao nhất trong các mã niêm yết có giao dịch trong 20 phiên gần nhất; vạch ngắn là điểm giữa. Chấm là mã này, giá trị ghi bên phải. Các tỷ số dùng báo cáo tài chính mới nhất thị trường đã biết vào ngày dữ liệu, cộng bốn quý. Giá trị giao dịch tính trong 20 phiên gần nhất. Đứng cao hay thấp tự nó không tốt hay xấu.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="prof"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-p2"><span data-l="en">Any recent or coming corporate events?</span><span data-l="vi" lang="vi">Có sự kiện doanh nghiệp nào gần đây hoặc sắp tới?</span></h3>
-      <p class="at-how"><span data-l="en">Dividends, share issues and rights issues with an ex-date from 90 days ago onward, as announced before the data date. The ex-date is the first session in which a buyer no longer receives the dividend or right.</span><span data-l="vi" lang="vi">Cổ tức, phát hành thêm và quyền mua có ngày giao dịch không hưởng quyền từ 90 ngày trước trở đi, theo các thông báo trước ngày dữ liệu. Ngày giao dịch không hưởng quyền là phiên đầu tiên người mua không còn nhận cổ tức hay quyền.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="ev"><p class="hs-take"></p><ul class="vq-events"></ul><p class="hs-fail"></p></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-s2"><span data-l="en">Where does it stand on each signal?</span><span data-l="vi" lang="vi">Mã này đứng ở đâu trên từng tín hiệu?</span></h3>
-      <p class="at-how"><span data-l="en">Each line runs from the lowest to the highest of all ranked stocks today; the tick is the middle. The dot is this stock. Being high on a signal is not good or bad by itself; section 5 shows which way each one has paid.</span><span data-l="vi" lang="vi">Mỗi đường đi từ mã thấp nhất đến mã cao nhất trong các mã được xếp hạng hôm nay; vạch ngắn là điểm giữa. Chấm là mã này. Đứng cao ở một tín hiệu tự nó không tốt hay xấu; mục 5 cho biết mỗi tín hiệu từng sinh lời theo chiều nào.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="sig"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-s3"><span data-l="en">How did past forecasts turn out?</span><span data-l="vi" lang="vi">Các dự báo trước đây đã ra sao?</span></h3>
-      <p class="at-how"><span data-l="en">Each month has a bar for what happened (brown above zero, slate below) and a dark dot for what the model expected at the start of that month. Single stocks swing far more than any forecast, so most bars are much longer than the dots are far from zero.</span><span data-l="vi" lang="vi">Mỗi tháng có một thanh cho kết quả thực tế (nâu khi trên 0, xám xanh khi dưới 0) và một chấm đậm cho dự báo của mô hình ở đầu tháng đó. Một mã riêng lẻ dao động mạnh hơn nhiều so với dự báo, nên phần lớn các thanh dài hơn nhiều so với khoảng cách của chấm tới 0.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="hist"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-s4"><span data-l="en">When was it in a basket?</span><span data-l="vi" lang="vi">Mã này đã nằm trong rổ nào?</span></h3>
-      <p class="at-how"><span data-l="en">Every time the stock was in a frozen top or bottom basket, with the estimate at the time and the result. Trial baskets before the launch are included and marked by their status in section 2.</span><span data-l="vi" lang="vi">Mọi lần mã nằm trong một rổ đỉnh hoặc rổ đáy đã đóng băng, kèm ước lượng lúc đó và kết quả. Rổ thử trước ngày ra mắt cũng được liệt kê; trạng thái của chúng ghi ở mục 2.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="bk"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    </div>
-  </section>
-
-  <section class="at-sec" id="track" aria-labelledby="h-track">
-    <div class="at-head">
-      <h2 id="h-track"><span data-l="en">7. Historical tests</span><span data-l="vi" lang="vi">7. Kiểm định lịch sử</span></h2>
-      <p class="at-how"><span data-l="en">These are historical tests, not live results, and they are not added to section 2. The model was built on 2010–2019, tuned on 2020–2022, and then tested once on 2023 to November 2026, years it had not seen. Live results start with the first frozen basket and are only in section 2.</span><span data-l="vi" lang="vi">Đây là kiểm định lịch sử, không phải kết quả live, và không cộng vào mục 2. Mô hình được xây trên 2010–2019, chỉnh trên 2020–2022, rồi thử một lần trên 01/2023 đến 11/2026, những năm nó chưa thấy. Kết quả live bắt đầu từ rổ đóng băng đầu tiên và chỉ nằm ở mục 2.</span></p>
-    </div>
-    <div class="at-head at-sub">
-      <h3 id="h-t1"><span data-l="en">Did higher estimates go with higher outcomes?</span><span data-l="vi" lang="vi">Ước lượng cao hơn có đi kèm kết quả cao hơn không?</span></h3>
-      <p class="at-how"><span data-l="en">One panel per horizon. Each dot is a tenth of the ranking: across, the average estimate; up, the average actual return over the market. On the dashed diagonal the two match. Filled dots: tuning years 2020–2022; open dots: the one-time test 2023 to November 2026, shown once it was opened. Each estimate uses only what was known on its date.</span><span data-l="vi" lang="vi">Mỗi ô là một tầm. Mỗi chấm là một nhóm mười phần trăm của bảng xếp hạng: chiều ngang là ước lượng trung bình; chiều dọc là lợi nhuận vượt thị trường thực tế trung bình. Trên đường chéo nét đứt hai số bằng nhau. Chấm đặc: đoạn chọn cấu hình 2020–2022; chấm rỗng: lần thử một lần 01/2023 đến 11/2026, chỉ hiện sau khi đã mở. Mỗi ước lượng chỉ dùng thông tin đã biết vào ngày lập.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="calib"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-t1b"><span data-l="en">How well did the order match, year by year?</span><span data-l="vi" lang="vi">Thứ tự có khớp không, theo từng năm?</span></h3>
-      <p class="at-how"><span data-l="en">Rank IC: how well the order of the estimates matched the order of the actual returns over the market, from −1 (reversed) to +1 (the same), averaged over the forecast dates of each year, for the horizon in the bar. For single stocks, 0.05 is already a useful level. Paler bars are the one-time test years.</span><span data-l="vi" lang="vi">Rank IC: mức khớp giữa thứ tự của ước lượng và thứ tự lợi nhuận vượt thị trường thực tế, từ −1 (ngược hẳn) đến +1 (trùng khớp), trung bình trên các ngày lập của từng năm, cho tầm đang chọn ở thanh trên. Với từng mã riêng lẻ, 0,05 đã là mức có ích. Cột nhạt hơn là các năm của lần thử một lần.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="icy"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-t2"><span data-l="en">What if one had held the top stocks?</span><span data-l="vi" lang="vi">Nếu nắm giữ các mã đứng đầu thì sao?</span></h3>
-      <p class="at-how"><span data-l="en">A test portfolio holds the stocks ranked highest each month, with trading costs and the price-limit rules of the exchanges. Both lines start at 100. The scale is logarithmic, so equal steps up mean equal percentage gains. This is a test of the ranking, not a strategy to follow.</span><span data-l="vi" lang="vi">Một danh mục thử nắm giữ các mã xếp hạng cao nhất mỗi tháng, có tính chi phí giao dịch và quy định biên độ giá của sàn. Cả hai đường bắt đầu từ 100. Thang đo là thang log, nên các bước lên bằng nhau nghĩa là mức tăng phần trăm bằng nhau. Đây là phép thử thứ hạng, không phải chiến lược để làm theo.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="port"><p class="hs-take"></p><div class="hs-plot"></div><p class="hs-legend"></p><p class="hs-fail"></p><figcaption><p class="hs-note"></p></figcaption></figure>
-
-    <div class="at-head at-sub">
-      <h3 id="h-t3"><span data-l="en">How is each horizon graded?</span><span data-l="vi" lang="vi">Mỗi tầm dự báo được xếp mức thế nào?</span></h3>
-      <p class="at-how"><span data-l="en">Each horizon gets a grade from the agreement of its last 24 months with known outcomes. A: average above 0.05 and clearly above zero. B: average above 0.02. C: anything else. At grade C the forecasts are shown in grey.</span><span data-l="vi" lang="vi">Mỗi tầm dự báo được xếp mức theo mức khớp trong 24 tháng gần nhất đã biết kết quả. A: trung bình trên 0,05 và cao hơn 0 rõ. B: trung bình trên 0,02. C: các trường hợp còn lại. Ở mức C, dự báo hiển thị màu xám.</span></p>
-    </div>
-    <figure class="hs-fig vq-body" data-vq="grades">
-      <div class="vq-scroll"><table class="vq-table">
-        <thead><tr><th><span data-l="en">Horizon</span><span data-l="vi" lang="vi">Tầm</span></th><th><span data-l="en">Grade</span><span data-l="vi" lang="vi">Mức</span></th><th><span data-l="en">Agreement</span><span data-l="vi" lang="vi">Mức khớp</span></th><th>t</th><th><span data-l="en">Periods</span><span data-l="vi" lang="vi">Số kỳ</span></th></tr></thead>
-        <tbody></tbody></table></div>
-      <p class="hs-fail"></p>
-    </figure>
-
-  </section>
   </div>
 
   <section class="at-sec vq-about" id="about" aria-labelledby="h-about">
@@ -267,7 +309,7 @@
       <div class="prose">
       <p><span data-l="en">How the forecasts are made, what they can and cannot say, and where the data come from.</span><span data-l="vi" lang="vi">Cách lập dự báo, điều dự báo có thể và không thể nói, và dữ liệu lấy từ đâu.</span></p>
       <h3><span data-l="en">Data</span><span data-l="vi" lang="vi">Dữ liệu</span></h3>
-<div class="prose"><p><span data-l="en">Daily prices, trading values, foreign and broker trading, corporate events and financial statements for every stock listed on HOSE, HNX and UPCoM, including stocks that have since been delisted, so that failed companies are not left out. Source: Vietcap, used with permission for non-commercial research.</span><span data-l="vi" lang="vi">Giá, giá trị giao dịch, giao dịch của khối ngoại và tự doanh, sự kiện doanh nghiệp và báo cáo tài chính hằng ngày của mọi mã trên HOSE, HNX và UPCoM, kể cả mã đã hủy niêm yết, để các công ty thất bại không bị bỏ sót. Nguồn: Vietcap, dùng với sự cho phép cho nghiên cứu phi thương mại.</span></p><p><span data-l="en">Every number is used only from the day the market could know it. A quarterly report counts from the session after its publication date, not from the end of the quarter.</span><span data-l="vi" lang="vi">Mỗi con số chỉ được dùng từ ngày thị trường có thể biết nó. Một báo cáo quý được tính từ phiên sau ngày công bố, không phải từ ngày cuối quý.</span></p><p><span data-l="en">Only stocks with a median trading value of at least 1 billion VND a day over the last 20 sessions, and at least 120 sessions of history, are ranked.</span><span data-l="vi" lang="vi">Chỉ xếp hạng các mã có giá trị giao dịch trung vị từ 1 tỷ đồng mỗi phiên trong 20 phiên gần nhất và có ít nhất 120 phiên lịch sử.</span></p><p><span data-l="en">The full table in section 3 and section 6 also show ratios for every listed stock that traded in the last 20 sessions. P/E, P/B, ROE, ROA, net margin and growth come from the latest quarterly statements the market knew at the data date, summed over four quarters and compared with the same four quarters a year earlier. Trading value, foreign and broker net buying are totals or averages over the last 20 sessions. These are descriptions, not forecasts, and they are not used in the model beyond the signals listed below.</span><span data-l="vi" lang="vi">Bảng đầy đủ ở mục 3 và mục 6 còn hiện các tỷ số của mọi mã niêm yết có giao dịch trong 20 phiên gần nhất. P/E, P/B, ROE, ROA, biên lợi nhuận và tăng trưởng lấy từ báo cáo quý mới nhất thị trường đã biết vào ngày dữ liệu, cộng bốn quý và so với bốn quý cùng kỳ năm trước. Giá trị giao dịch, mua ròng của khối ngoại và tự doanh là tổng hoặc trung bình của 20 phiên gần nhất. Đây là số mô tả, không phải dự báo, và mô hình không dùng chúng ngoài các tín hiệu nêu bên dưới.</span></p></div>
+<div class="prose"><p><span data-l="en">Daily prices, trading values, foreign and broker trading, corporate events and financial statements for every stock listed on HOSE, HNX and UPCoM, including stocks that have since been delisted, so that failed companies are not left out. Source: Vietcap, used with permission for non-commercial research.</span><span data-l="vi" lang="vi">Giá, giá trị giao dịch, giao dịch của khối ngoại và tự doanh, sự kiện doanh nghiệp và báo cáo tài chính hằng ngày của mọi mã trên HOSE, HNX và UPCoM, kể cả mã đã hủy niêm yết, để các công ty thất bại không bị bỏ sót. Nguồn: Vietcap, dùng với sự cho phép cho nghiên cứu phi thương mại.</span></p><p><span data-l="en">Every number is used only from the day the market could know it. A quarterly report counts from the session after its publication date, not from the end of the quarter.</span><span data-l="vi" lang="vi">Mỗi con số chỉ được dùng từ ngày thị trường có thể biết nó. Một báo cáo quý được tính từ phiên sau ngày công bố, không phải từ ngày cuối quý.</span></p><p><span data-l="en">Only stocks with a median trading value of at least 1 billion VND a day over the last 20 sessions, and at least 120 sessions of history, are ranked.</span><span data-l="vi" lang="vi">Chỉ xếp hạng các mã có giá trị giao dịch trung vị từ 1 tỷ đồng mỗi phiên trong 20 phiên gần nhất và có ít nhất 120 phiên lịch sử.</span></p><p><span data-l="en">The full table under the fm-0.9 ranking and each stock page also show ratios for every listed stock that traded in the last 20 sessions. P/E, P/B, ROE, ROA, net margin and growth come from the latest quarterly statements the market knew at the data date, summed over four quarters and compared with the same four quarters a year earlier. Trading value, foreign and broker net buying are totals or averages over the last 20 sessions. These are descriptions, not forecasts, and they are not used in the model beyond the signals listed below.</span><span data-l="vi" lang="vi">Bảng đầy đủ dưới hình xếp hạng fm-0.9 và trang của từng mã còn hiện các tỷ số của mọi mã niêm yết có giao dịch trong 20 phiên gần nhất. P/E, P/B, ROE, ROA, biên lợi nhuận và tăng trưởng lấy từ báo cáo quý mới nhất thị trường đã biết vào ngày dữ liệu, cộng bốn quý và so với bốn quý cùng kỳ năm trước. Giá trị giao dịch, mua ròng của khối ngoại và tự doanh là tổng hoặc trung bình của 20 phiên gần nhất. Đây là số mô tả, không phải dự báo, và mô hình không dùng chúng ngoài các tín hiệu nêu bên dưới.</span></p></div>
 <h3><span data-l="en">The model</span><span data-l="vi" lang="vi">Mô hình</span></h3>
 <div class="prose"><p><span data-l="en">At the end of each month the model measures, across all ranked stocks, how much each of 16 signals was associated with returns over the market in the following month, quarter or year. It averages these payoffs over past years, giving more weight to recent ones, and pulls them toward a modest value set before looking at the data. A stock's forecast is the sum of its signals times these averages.</span><span data-l="vi" lang="vi">Cuối mỗi tháng, mô hình đo xem trên toàn bộ các mã được xếp hạng, mỗi tín hiệu trong 16 tín hiệu đi kèm với lợi nhuận vượt thị trường của tháng, quý hoặc năm sau đó ra sao. Nó lấy trung bình các mức sinh lời này qua những năm trước, nặng hơn cho năm gần, và kéo về một mức vừa phải đặt trước khi xem dữ liệu. Dự báo của một mã là tổng các tín hiệu của nó nhân với các mức trung bình này.</span></p><p><span data-l="en">A forecast uses only outcomes that were known on its date. The years were split before any test: 2010–2019 to build, 2020–2022 to choose settings, 2023 to November 2026 opened once as a final test, and forecasts from December 2026 published live.</span><span data-l="vi" lang="vi">Một dự báo chỉ dùng các kết quả đã biết vào ngày lập. Các năm được chia trước khi kiểm tra: 2010–2019 để xây, 2020–2022 để chọn cấu hình, 01/2023 đến 11/2026 mở một lần để thử cuối, và dự báo từ 12/2026 đăng trực tiếp.</span></p></div>
 <h3><span data-l="en">Ranges and grades</span><span data-l="vi" lang="vi">Khoảng dao động và mức tin cậy</span></h3>
@@ -289,7 +331,7 @@
       <p><span data-l="en">The model adds up 16 signals. Each comes from an idea about why some stocks may do better than others: slow reaction to news, the cost of holding hard-to-trade stocks, limits on foreign buying, or plain accounting numbers. Section 5 shows how each signal has paid off in the past.</span><span data-l="vi" lang="vi">Mô hình cộng 16 tín hiệu. Mỗi tín hiệu xuất phát từ một ý tưởng về lý do một số mã có thể tốt hơn mã khác: thị trường phản ứng chậm với thông tin, chi phí khi nắm giữ mã khó giao dịch, giới hạn sở hữu của nhà đầu tư nước ngoài, hoặc các con số kế toán. Mục 5 cho thấy mỗi tín hiệu đã sinh lời ra sao trong quá khứ.</span></p>
       </div>
       <details class="vq-methods vq-body">
-      <summary><span data-l="en">Numbers behind section 5</span><span data-l="vi" lang="vi">Số liệu của mục 5</span></summary>
+      <summary><span data-l="en">Numbers behind the mechanisms figure</span><span data-l="vi" lang="vi">Số liệu của hình cơ chế</span></summary>
       <p class="small"><span data-l="en">Fama–MacBeth slopes on signals ranked each month and scaled from −0.5 to +0.5, monthly, excess return over the market; t from Newey–West standard errors with 4 lags. Gate: |t| ≥ 2 in 2010–2019 (above 3 for the signals specific to Vietnam: price limits, foreign and broker flows, foreign room) and the sign set before estimation.</span><span data-l="vi" lang="vi">Hệ số Fama–MacBeth trên tín hiệu xếp hạng mỗi tháng và đưa về khoảng −0,5 đến +0,5, theo tháng, lợi nhuận vượt thị trường; t từ sai số chuẩn Newey–West 4 độ trễ. Cổng: |t| ≥ 2 trong 2010–2019 (trên 3 với các tín hiệu riêng của Việt Nam: biên độ giá, dòng tiền khối ngoại và tự doanh, room ngoại) và đúng dấu đặt trước khi ước lượng.</span></p>
       <div class="vq-scroll"><table class="vq-table vq-mech-table">
         <thead><tr><th><span data-l="en">Signal</span><span data-l="vi" lang="vi">Tín hiệu</span></th><th><span data-l="en">Expected sign</span><span data-l="vi" lang="vi">Dấu kỳ vọng</span></th><th>2010–2019</th><th>t</th><th>2020–2022</th><th>t</th><th><span data-l="en">Result</span><span data-l="vi" lang="vi">Kết quả</span></th></tr></thead>
@@ -332,6 +374,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
 <script src="assets/vnq_core.js" defer></script>
 <script src="assets/vnq_page.js" defer></script>
+<script src="assets/vnq_v3.js" defer></script>
+<script src="assets/vnq_icc.js" defer></script>
+<script src="assets/vnq_miss.js" defer></script>
+<script src="assets/vnq_learn.js" defer></script>
+<script src="assets/vnq_cmp.js" defer></script>
 <script src="assets/vnq_baskets.js" defer></script>
 <script src="assets/vnq_ledger.js" defer></script>
 <script src="assets/vnq_rank.js" defer></script>
@@ -339,8 +386,6 @@
 <script src="assets/vnq_why.js" defer></script>
 <script src="assets/vnq_mech.js" defer></script>
 <script src="assets/vnq_flows.js" defer></script>
-<script src="assets/vnq_stock.js" defer></script>
-<script src="assets/vnq_stock2.js" defer></script>
 <script src="assets/vnq_track.js" defer></script>
 <script src="assets/vnq_hist7.js" defer></script>
 </body>
