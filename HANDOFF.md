@@ -9,13 +9,11 @@ Nhánh `v3`. Kế hoạch: docs/PLAN_v3.md. Việc cần Thịnh quyết: docs/Q
 - Bước 3: vnq/model/bayes.py (`model bayes --hz ...`), results/v3/validation_v3.md, compare_v3.csv, posterior_v1.json, posterior_path.csv. v1.0 thua 0.9 ở mọi tầm (QUESTIONS Q8): web mặc định 0.9.
 - Bước 4: ledger hai mô hình (fm-0.9, struct-1.0), các mục (3) (4) (6) (7) (8) (10) có test; lệnh `model v3-live`, `model holdout-v3 --open-holdout` (chưa chạy).
 
-Còn lại (cập nhật 14/12/2026, sau commit a860237)
-- Reviewer mô hình: đã chạy; các mục N1, V1–V4, N2–N4, N10 đã sửa (commit 8d32c04). Ghi kết quả vào PROGRESS.md.
-- Bước 5 web: trang chủ v3 và stock.html đã xong, chụp 1440/375 EN/VI không lỗi console, không cuộn ngang. Reviewer web đang chạy (nền).
-- Sau reviewer web: sửa mục nghiêm trọng; docs/REPORT_v3.md + docs/screens/v3/; PROGRESS.md.
-- Sau review kỹ: gộp v3 vào main và push (Thịnh cho phép).
+Trạng thái (14/12/2026): v3 đã xong và đã gộp vào main (7253139), push, Pages triển khai thành công.
+- Hai vòng review (mô hình, web) và cách sửa: docs/PROGRESS.md. Báo cáo: docs/REPORT_v3.md, ảnh docs/screens/v3/.
+- Holdout 2023–11/2026 vẫn đóng. Task Scheduler chưa tạo (run_daily.ps1 đã có `model v3-live` ngày thứ Sáu).
 
-Lệnh làm tiếp
-- `cd site; python -m http.server 8765` (Python hệ thống có Playwright: `python scripts/shots.py http://127.0.0.1:8765/index.html v3idx`)
-- `python -m vnq publish` nếu đổi publish_v3.py
-- Gộp: `git checkout main; git merge --no-ff v3; git push origin main`
+Còn lại (nhỏ, xem cuối PROGRESS.md)
+- Vùng chạm < 44 px: thanh trượt tốc độ player, ô chọn ngành, nút EN/VI.
+- Nhãn "new" ở rổ đầu tiên; màu struct-1.0 trùng màu nhóm thanh khoản.
+- Việc cần Thịnh quyết: docs/QUESTIONS_v3.md (Q1–Q11), nhất là Q8 (v1.0 thua 0.9 theo IC) và Q10 (khi nào mở holdout).
