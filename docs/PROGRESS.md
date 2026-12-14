@@ -189,3 +189,11 @@ Còn treo, làm trước ngày ra mắt 25/12:
 - Test: 104 test trong tests/, 104 qua (pytest 34 giây). scripts/test_vci.py không thuộc bộ test.
 - Nhánh làm việc: v3 (tách từ main 5c9b6e6). Không push.
 - Môi trường: .venv có scipy 1.18.1 và lightgbm 4.7.0 (đã ghim). Không có PyMC: Khối A dùng Gibbs viết tay.
+
+## v3: review mô hình (sau Bước 3), 14/12/2026
+
+Reviewer (subagent, không viết code) đối chiếu value.py, blockB.py, bayes.py và results/v3/ với PLAN_v3 Bước 1–3.
+- Đạt: không nhìn trước tương lai (as-of, known_date, huấn luyện mở rộng, ω năm Y chỉ dùng dữ liệu đến 31/12/Y−1); công thức ICC, dạng đóng ω = 0, brentq có kiểm đổi dấu; Kalman với quan sát thiếu, Q theo nửa đời; khoảng 80% chỉ hiệu chỉnh trên dữ liệu ≤ 2022; quy tắc ML/baseline áp đúng; số trong validation_v3.md khớp CSV.
+- Nghiêm trọng N1: `bayes.run` ở commit fe15b5c lỗi do biến `live` bị ghi đè. Đã sửa (biến `lv`), chạy lại, commit 8d32c04.
+- Vừa, đã sửa: V1 báo thêm dốc trong kỳ (khử trung bình theo ngày); V2 cộng Q cho mỗi kỳ không cập nhật (P(κ tháng > 0) 0,874 → 0,858, P(κ năm > 0) 0,939 → 0,905); V4 bộ lọc dùng các kỳ có end_date sau mốc prior, không bỏ kỳ vắt qua mốc. Ghi chú trong validation_v3.md: V3 (κ theo đơn vị mỗi tháng gần như phẳng), V5 (khoảng 80% của v1.0 dùng phần dư bản kiểm định).
+- Nhỏ: N2 (nhóm biến động cho mã thiếu vol60) và N3 (phương sai giữa các chuỗi) đã sửa; N10 thêm test (Q theo thời gian, rolling calibration, quy tắc 2/3 năm). N4, N6, N8 ghi trong validation_v3.md. N5: điều kiện ML phủ ≥ 50% số dòng không đổi kết quả (vẫn 1/3 năm); giữ và ghi ở đây. N7: cả hai mô hình có độ phủ 80% chỉ 72–75%, nêu trên web mục 5 và trong REPORT_v3.
