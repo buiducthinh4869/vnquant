@@ -217,7 +217,8 @@ def rules():
 
 def cli(argv):
     ap = argparse.ArgumentParser(prog="vnq model")
-    ap.add_argument("cmd", choices=["prep", "fm", "grid", "grid_nm", "rules", "report", "survivorship", "gbm", "final", "holdout"])
+    ap.add_argument("cmd", choices=["prep", "fm", "grid", "grid_nm", "rules", "report", "survivorship", "gbm", "final", "holdout",
+                                    "blockA", "blockB", "blockB-report", "bayes", "v3-live", "holdout-v3"])
     ap.add_argument("--open-holdout", action="store_true")
     ap.add_argument("--hz", default="", help="chỉ các tầm này, cách nhau dấu phẩy (prep, fm, grid)")
     a = ap.parse_args(argv)
@@ -244,6 +245,31 @@ def cli(argv):
     elif a.cmd == "gbm":
         from .report import gbm_report
         gbm_report()
+    elif a.cmd == "blockA":
+        from .value import run as runA
+        runA()
+    elif a.cmd == "blockB":
+        from .blockB import run as runB
+        for h in (hzs or ("week", "month", "quarter", "year")):
+            runB(h)
+    elif a.cmd == "blockB-report":
+        from .blockB import report as repB
+        repB()
+    elif a.cmd == "bayes":
+        from .bayes import run as runC
+        runC(hzs)
+    elif a.cmd == "holdout-v3":
+        from .bayes import holdout_v3
+        holdout_v3(a.open_holdout)
+    elif a.cmd == "v3-live":
+        # hằng tuần: ICC, Khối B và dự báo v1.0 cho ngày mới; không đổi bản kiểm định
+        from .value import run as runA
+        from .blockB import live as liveB
+        from .bayes import run as runC
+        runA()
+        for h in (hzs or ("week", "month", "quarter", "year")):
+            liveB(h)
+        runC(hzs, live=True)
     elif a.cmd == "holdout":
         from .report import holdout
         holdout(a.open_holdout)

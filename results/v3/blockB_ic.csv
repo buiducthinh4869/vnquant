@@ -1,0 +1,5 @@
+horizon,h,w,interact,ic_mean,ic_t,n_periods,q5_q1,q5_q1_t,calib_slope,configs_tried,sample
+week,260,0.75,"{""ILLIQ"": [""sigma_z""], ""PROP"": [""sigma_z""], ""REV"": [""sigma_z""]}",0.009060826742090999,0.7369289779008881,155,0.001467665907695145,0.5721832941536116,0.0201336109415922,18,valid 2020-2022; lambdas from periods ending before each date; survivorship bias before 2022
+month,60,0.25,"{""MOM"": [""trend""]}",0.0177582630383325,0.7364074374406276,35,0.008845300349331309,0.8776360035015537,0.1814721551280055,18,valid 2020-2022; lambdas from periods ending before each date; survivorship bias before 2022
+quarter,60,0.75,{},-0.04112395240815849,-1.1792591620137647,33,-0.019056587370297515,-0.7153752775378087,-1.148513187053674,18,valid 2020-2022; lambdas from periods ending before each date; survivorship bias before 2022
+year,60,0.25,{},-0.03267486637123496,-1.3590814117055148,23,-0.05764809775178375,-1.2812936326167157,-1.0458787535513019,18,valid 2020-2022; lambdas from periods ending before each date; survivorship bias before 2022

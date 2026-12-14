@@ -46,6 +46,10 @@ N, M = 20, 40
 FEE, SELL_TAX = 0.0015, 0.001
 MAX_WAIT = 20  # phiên chờ bán khi mã ở giá sàn
 TRIAL_NOTE = "Bản thử trước ra mắt, không tính vào kết quả"
+LAUNCH = pd.Timestamp("2026-12-25")      # rổ đúng lịch từ ngày này phải là phiên bản chính thức (fm-0.9)
+MODELS = ("fm-0.9", "struct-1.0")        # v3: sổ ghi đóng băng cả hai mô hình, cùng quy tắc 20/40
+OPEN_CUTOFF = (9, 0)                     # không đóng băng từ 09:00 giờ Việt Nam của ngày làm việc sau ngày dữ liệu
+SIGNS = {"ICC": +1, "B": +1}             # dấu tiên nghiệm của hai khối (struct-1.0), dùng cho tiêu chí H4
 
 
 # ------------------------------------------------------------------ đóng băng
@@ -120,12 +124,15 @@ class Prices:
     present: pd.DataFrame
     cap: pd.DataFrame
     liquid: pd.DataFrame
+    delisted: frozenset = frozenset()   # mã có tên trong danh sách DELISTED của nguồn
 
     @classmethod
-    def from_panel(cls, pn) -> "Prices":
+    def from_panel(cls, pn, delisted=None) -> "Prices":
         L = np.log1p(pn.ret.fillna(0).clip(lower=-0.99)).cumsum()
         vc = np.exp(L)
-        gap = pn.open_adj / pn.close_adj.shift(1) - 1
+        # mẫu số: giá đóng cửa điều chỉnh của phiên có khớp gần nhất (không dùng giá của phiên không khớp)
+        lastc = pn.close_adj.where(~pn.no_trade & (pn.close_adj > 0)).ffill().shift(1)
+        gap = pn.open_adj / lastc - 1
         ok = np.isfinite(gap) & (pn.open_adj > 0) & ~pn.no_trade
         vo = vc.shift(1) * (1 + gap.where(ok, 0.0))
         vo.iloc[0] = vc.iloc[0]
@@ -133,7 +140,8 @@ class Prices:
         ce, fl, o = pn.ceiling, pn.floor, pn.open
         cb = traded & ~((o >= ce) & (ce > 0))
         cs = traded & ~((o <= fl) & (fl > 0))
-        return cls(pn.dates, vc, vo, cb.fillna(False), cs.fillna(False), pn.present, pn.cap, pn.liquid)
+        return cls(pn.dates, vc, vo, cb.fillna(False), cs.fillna(False), pn.present, pn.cap, pn.liquid,
+                   frozenset(delisted or ()))
 
 
 def _next(dates: pd.DatetimeIndex, t: pd.Timestamp, k: int = 1):
@@ -170,7 +178,7 @@ def stock_scores(px: Prices, t: pd.Timestamp, H: int, syms: list[str], sector: p
         last = px.present[s][px.present[s]].index.max() if s in px.present else None
         rows.append({"symbol": s, "abs": r, "mkt": mkt, "exc": r - mkt, "sec_peer": peer,
                      "exc_sec": r - peer if np.isfinite(peer) else np.nan, "end": e, "due": due,
-                     "delisted": bool(last is not None and last < e)})
+                     "delisted": bool(s in px.delisted and last is not None and last < e)})
     return pd.DataFrame(rows)
 
 
@@ -198,8 +206,10 @@ def basket_score(px: Prices, t: pd.Timestamp, H: int, members: list[str], sector
             for i in range(i0, min(i0 + MAX_WAIT + 1, len(px.dates))):
                 d = px.dates[i]
                 if not bool(px.present.at[d, s]):
-                    if px.present[s].loc[:d].any() and not px.present[s].loc[d:].any():
-                        xd, val = d, px.v_close.at[px.present[s][px.present[s]].index.max(), s]  # đã hủy niêm yết
+                    # hủy niêm yết: chỉ khi mã có trong danh sách DELISTED và không còn phiên nào từ d;
+                    # thiếu dòng mà chưa hủy niêm yết (ngừng giao dịch) thì chờ như không bán được
+                    if s in px.delisted and not px.present[s].loc[d:].any():
+                        xd, val = d, px.v_close.at[px.present[s][px.present[s]].index.max(), s]
                         delisted.append(s)
                         break
                     continue
@@ -418,14 +428,100 @@ def _commit(paths: list[Path], msg: str) -> str | None:
     r = subprocess.run(["git", "commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
                         "Claude-Session: https://claude.ai/code/session_01LEYdsX478qnchok2mECBf7", "--", *rel],
                        cwd=ROOT, capture_output=True, text=True)
-    return _git("rev-parse", "HEAD") if r.returncode == 0 else None
+    if r.returncode != 0:
+        if "nothing to commit" in (r.stdout + r.stderr) or "no changes added" in (r.stdout + r.stderr):
+            return None
+        raise RuntimeError(f"git commit thất bại ({r.returncode}): {r.stderr.strip() or r.stdout.strip()}")
+    return _git("rev-parse", "HEAD")
+
+
+def _git_original(p: Path) -> bytes | None:
+    """Nội dung file lúc được commit lần đầu (git show), nếu file nằm trong repo."""
+    try:
+        rel = p.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return None
+    h = _git("log", "--diff-filter=A", "--format=%H", "--", rel).splitlines()
+    if not h:
+        return None
+    r = subprocess.run(["git", "show", f"{h[-1]}:{rel}"], cwd=ROOT, capture_output=True)
+    return r.stdout if r.returncode == 0 else None
 
 
 def _baskets(root: Path) -> list[tuple[Path, dict]]:
+    """Danh sách rổ dựng từ manifest (không từ việc liệt kê thư mục). Mỗi rổ có _integrity:
+    intact (hash khớp); modified (file bị sửa: chấm theo bản commit đầu nếu hash bản đó khớp); missing (file mất:
+    giữ một dòng, chấm theo bản commit đầu nếu còn). File có trong thư mục nhưng không có trong manifest bị bỏ qua."""
+    man = root / "manifest.jsonl"
+    entries = [json.loads(l) for l in man.read_text(encoding="utf-8").splitlines() if l.strip()] if man.exists() else []
+    out, seen = [], set()
+    for e in entries:
+        f = e["file"]
+        if not f.startswith("frozen/baskets/") or f in seen:
+            continue
+        seen.add(f)
+        p = root / f
+        b, integ = None, "intact"
+        if p.exists():
+            raw = p.read_bytes()
+            if hashlib.sha256(raw).hexdigest() == e["sha256"]:
+                b = json.loads(raw)
+            else:
+                integ = "modified"
+        else:
+            integ = "missing"
+        if b is None:
+            raw = _git_original(p)
+            if raw is not None and hashlib.sha256(raw).hexdigest() == e["sha256"]:
+                b = json.loads(raw)
+        if b is None:
+            b = {"id": Path(f).name.removesuffix(".json"), "formed_on": None, "missing": True}
+        b["_integrity"] = integ
+        out.append((p, b))
     d = root / "frozen" / "baskets"
-    fs = sorted(d.glob("*.json")) if d.exists() else []
-    out = [(p, json.loads(p.read_text(encoding="utf-8"))) for p in fs]
-    return sorted(out, key=lambda x: (x[1]["formed_on"], x[1]["id"]))
+    for p in (sorted(d.glob("*.json")) if d.exists() else []):
+        if p.relative_to(root).as_posix() not in seen:
+            print(f"cảnh báo: {p.name} không có trong manifest, bỏ qua")
+    return sorted(out, key=lambda x: (x[1].get("formed_on") or "", x[1]["id"]))
+
+
+def formation_session(T: pd.Timestamp) -> pd.Timestamp:
+    """Ngày hình thành đúng lịch của tháng chứa T: thứ Sáu cuối tháng; nếu thứ Sáu đó nghỉ thì phiên gần nhất trước nó."""
+    end = T + pd.offsets.MonthEnd(0)
+    return end - pd.Timedelta(days=(end.weekday() - 4) % 7)
+
+
+def is_formation(T: pd.Timestamp, today: pd.Timestamp) -> bool:
+    """T (phiên dữ liệu mới nhất) là phiên hình thành: T = thứ Sáu cuối tháng, hoặc thứ Sáu đó nghỉ, hôm nay đã qua
+    thứ Sáu đó và T là phiên cuối trước nó (trong cùng tuần)."""
+    lf = formation_session(T)
+    if T == lf:
+        return True
+    return T < lf and (lf - T).days < 7 and pd.Timestamp(today).normalize() >= lf
+
+
+def check_freeze_window(T: pd.Timestamp, now=None):
+    """Mục (8): không đóng băng từ 09:00 (giờ Việt Nam) của ngày làm việc kế tiếp sau ngày dữ liệu, vì phiên áp dụng
+    có thể đã mở cửa. Ngày làm việc kế tiếp lấy theo thứ Hai–Sáu (sớm hơn hoặc bằng phiên thật khi có ngày nghỉ)."""
+    now = pd.Timestamp(now or now_vn())
+    if now.tzinfo is not None:
+        now = now.tz_localize(None)
+    nxt = (T + pd.offsets.BDay(1)).normalize() + pd.Timedelta(hours=OPEN_CUTOFF[0], minutes=OPEN_CUTOFF[1])
+    if now >= nxt:
+        raise RuntimeError(f"Không đóng băng: đã quá {nxt:%Y-%m-%d %H:%M} (phiên sau ngày dữ liệu {T:%Y-%m-%d} có thể đã mở cửa)")
+
+
+def missing_months(ids: list[str], data_date: pd.Timestamp) -> list[str]:
+    """Tháng không có rổ đúng lịch, từ rổ đúng lịch đầu tiên tới tháng có phiên hình thành đã qua."""
+    sched = sorted(i for i in ids if "-t" not in i)
+    if not sched:
+        return []
+    first = pd.Period(sched[0][:7], "M")
+    last = pd.Period(data_date, "M")
+    if data_date < formation_session(data_date):
+        last -= 1
+    have = {i[:7] for i in sched}
+    return [str(p) for p in pd.period_range(first, last, freq="M") if str(p) not in have]
 
 
 def build_basket(est: dict, formed_on: pd.Timestamp, data_date: pd.Timestamp, prev: dict | None, bid: str) -> dict:
@@ -440,62 +536,144 @@ def build_basket(est: dict, formed_on: pd.Timestamp, data_date: pd.Timestamp, pr
             "horizons": est["horizons"], **sel}
 
 
-def form_baskets(force: bool = False, commit: bool = True, root: Path = LEDGER) -> Path | None:
-    """Rổ đỉnh và rổ đáy (phiên thứ Sáu cuối tháng). --force: lập rổ thử ngoài lịch (mã có hậu tố -t<ngày>)."""
+def struct_version() -> str:
+    """struct-1.0 là chính thức khi results/v3/final_config_v3.json có "confirmed": true và đã commit."""
+    fc = RESULTS / "v3" / "final_config_v3.json"
+    if fc.exists():
+        rel = fc.relative_to(ROOT).as_posix()
+        clean = _git("ls-files", rel) == rel and _git("status", "--porcelain", "--", rel) == ""
+        if clean and json.loads(fc.read_text(encoding="utf-8")).get("confirmed") is True:
+            return "1.0"
+    return "1.0-dev"
+
+
+def struct_estimates(T: pd.Timestamp, hzs=("week", "month", "quarter", "year")) -> dict | None:
+    """Ước lượng của struct-1.0 tại ngày T (results/v3/bayes_live_{tầm}.parquet), kèm θ hậu nghiệm và hash của omega.csv.
+    None nếu chưa có dự báo cho ngày T ở tầm tháng."""
+    v3 = RESULTS / "v3"
+    pj = v3 / "posterior_v1.json"
+    if not pj.exists():
+        return None
+    post = json.loads(pj.read_text(encoding="utf-8"))
+    out = {"status": {}, "version": struct_version(), "model_id": "struct-1.0",
+           "omega_sha256": sha256_file(v3 / "omega.csv") if (v3 / "omega.csv").exists() else None, "horizons": {}}
+    for hz in hzs:
+        f = v3 / f"bayes_live_{hz}.parquet"
+        if not f.exists() or hz not in post:
+            continue
+        d = pd.read_parquet(f)
+        d = d[d["date"] == T].sort_values("mu", ascending=False, kind="mergesort").reset_index(drop=True)
+        if d.empty:
+            continue
+        p = post[hz]
+        nm, mean = p["names"], p["mean"]
+        g = dict(zip(nm, mean))
+        lam = {"const": g["a"], "z_B": g["beta"]}
+        if "kappa" in g:
+            lam.update({"z_ICC": g["kappa"], "miss_ICC": g["d_miss"]})
+        rows = []
+        for i, r in enumerate(d.itertuples(), 1):
+            miss = bool(getattr(r, "miss", 1.0) >= 0.5) if hz != "week" else False
+            z = {"B": _r(r.z_B)}
+            if hz != "week" and not miss:
+                z["ICC"] = _r(r.z_icc)
+            rows.append({"s": r.symbol, "rank": i, "mu": _r(r.mu), "lo": _r(r.lo80), "hi": _r(r.hi80), "p": _r(r.p_beat),
+                         "z": z, "miss": ["ICC"] if (hz != "week" and miss) else []})
+        out["horizons"][hz] = {"forecast_date": f"{T:%Y-%m-%d}", "slope": 1.0, "lambda_used": lam,
+                               "theta": {"names": nm, "mean": mean, "cov": p["cov"], "as_of": p.get("as_of")},
+                               "rows": rows}
+    return out if "month" in out["horizons"] else None
+
+
+def _basket_path(root: Path, bid: str, mid: str) -> Path:
+    return root / "frozen" / "baskets" / (f"{bid}.json" if mid == "fm-0.9" else f"{bid}.{mid}.json")
+
+
+def form_baskets(force: bool = False, commit: bool = True, root: Path = LEDGER, today=None, now=None,
+                 models=MODELS) -> list[Path]:
+    """Rổ đỉnh và rổ đáy của từng mô hình, ngày hình thành đúng lịch (thứ Sáu cuối tháng, hoặc phiên trước đó nếu nghỉ).
+    --force: lập rổ thử ngoài lịch (mã có hậu tố -t<ngày>)."""
     p = pd.read_parquet(PARQUET / "prices_daily.parquet", columns=["date"])
     T = p["date"].max()
-    if not last_friday_of_month(T) and not force:
-        print(f"{T:%Y-%m-%d} không phải phiên thứ Sáu cuối tháng: không lập rổ")
-        return None
-    bid = f"{T:%Y-%m}" if last_friday_of_month(T) else f"{T:%Y-%m}-t{T:%d}"
-    path = root / "frozen" / "baskets" / f"{bid}.json"
-    if path.exists():
-        print(f"{bid} đã đóng băng")
-        return path
-    sched = [b for _, b in _baskets(root) if "-t" not in b["id"]]
-    prev = sched[-1] if sched else None
-    est = current_estimates()
-    if not last_friday_of_month(T):
-        est["version"] = est["version"] if "dev" in est["version"] else est["version"] + "-offcycle"
-    body = build_basket(est, T, T, prev, bid)
-    h = freeze(path, body, root / "manifest.jsonl")
-    print(f"đóng băng {path.name}: {h}")
-    if commit and root == LEDGER:
-        print("commit", _commit([path, root / "manifest.jsonl"], f"ledger: rổ {bid} (đóng băng)"))
-    return path
+    today = pd.Timestamp(today or now_vn().date())
+    sched = is_formation(T, today)
+    if not sched and not force:
+        print(f"{T:%Y-%m-%d} không phải phiên hình thành: không lập rổ")
+        return []
+    check_freeze_window(T, now)
+    bid = f"{T:%Y-%m}" if sched else f"{T:%Y-%m}-t{T:%d}"
+    done = []
+    for mid in models:
+        path = _basket_path(root, bid, mid)
+        if path.exists():
+            print(f"{path.name} đã đóng băng")
+            continue
+        mine = [b for _, b in _baskets(root) if b.get("model_id", "fm-0.9") == mid and not b.get("missing")]
+        prev = ([b for b in mine if "-t" not in b["id"]] or [None])[-1]
+        est = current_estimates() if mid == "fm-0.9" else struct_estimates(T)
+        if est is None:
+            print(f"{mid}: chưa có dự báo cho {T:%Y-%m-%d}, bỏ qua")
+            continue
+        if sched and T >= LAUNCH and mid == "fm-0.9" and not is_official(est["version"]):
+            raise RuntimeError(f"Rổ đúng lịch {bid} sau ngày ra mắt nhưng phiên bản {est['version']} chưa chính thức")
+        if not sched and "dev" not in est["version"]:
+            est["version"] += "-offcycle"
+        body = build_basket(est, T, T, prev, bid)
+        body["model_id"] = mid
+        if mid != "fm-0.9":
+            body["omega_sha256"] = est.get("omega_sha256")
+        h = freeze(path, body, root / "manifest.jsonl")
+        print(f"đóng băng {path.name}: {h}")
+        done.append(path)
+    if done and commit and root == LEDGER:
+        print("commit", _commit([*done, root / "manifest.jsonl"], f"ledger: rổ {bid} (đóng băng)"))
+    return done
 
 
-def rank_weekly(commit: bool = True, root: Path = LEDGER) -> Path | None:
-    """Bảng xếp hạng tầm tháng của tuần (tối thứ Sáu): mọi mã được xếp hạng, đóng băng."""
+def rank_weekly(commit: bool = True, root: Path = LEDGER) -> list[Path]:
+    """Bảng xếp hạng của tuần (tối thứ Sáu), đóng băng: fm-0.9 tầm tháng; struct-1.0 tầm tuần và tầm tháng."""
     from . import publish as P
     stt, cfg = P.status()
     st = pd.read_parquet(PARQUET / "state.parquet")
     h = P.horizon("month", cfg, P.names(), st)
     T = h["T"]
+    done = []
     path = root / "frozen" / "weekly" / f"{T:%Y-%m-%d}.json"
-    if path.exists():
-        print(f"{path.name} đã đóng băng")
-        return path
-    v = model_version()
-    body = {"kind": "weekly", "id": f"W-{T:%Y-%m-%d}", "formed_on": f"{T:%Y-%m-%d}", "data_date": f"{T:%Y-%m-%d}",
-            "model_version": v, "status": "official" if (is_official(v) and T.weekday() == 4) else "trial", "horizon": "month",
-            "slope": _r(h["cal"].slope, 4), "grade": h["grade"]["grade"],
-            "rows": [{"s": r.symbol, "rank": int(r.rank), "mu": _r(r.mu_cal), "lo": _r(r.lo80), "hi": _r(r.hi80), "p": _r(r.p_beat)}
-                     for r in h["cur"].itertuples()]}
-    hh = freeze(path, body, root / "manifest.jsonl")
-    print(f"đóng băng {path.name}: {hh}")
-    if commit and root == LEDGER:
-        print("commit", _commit([path, root / "manifest.jsonl"], f"ledger: xếp hạng tuần {T:%Y-%m-%d} (đóng băng)"))
-    return path
+    if not path.exists():
+        v = model_version()
+        body = {"kind": "weekly", "id": f"W-{T:%Y-%m-%d}", "model_id": "fm-0.9", "formed_on": f"{T:%Y-%m-%d}",
+                "data_date": f"{T:%Y-%m-%d}", "model_version": v,
+                "status": "official" if (is_official(v) and T.weekday() == 4) else "trial", "horizon": "month",
+                "slope": _r(h["cal"].slope, 4), "grade": h["grade"]["grade"],
+                "rows": [{"s": r.symbol, "rank": int(r.rank), "mu": _r(r.mu_cal), "lo": _r(r.lo80), "hi": _r(r.hi80), "p": _r(r.p_beat)}
+                         for r in h["cur"].itertuples()]}
+        print(f"đóng băng {path.name}: {freeze(path, body, root / 'manifest.jsonl')}")
+        done.append(path)
+    se = struct_estimates(T, ("week", "month"))
+    for hz in (("week", "month") if se else ()):
+        if hz not in se["horizons"]:
+            continue
+        path = root / "frozen" / "weekly" / f"{T:%Y-%m-%d}.struct-1.0.{hz}.json"
+        if path.exists():
+            continue
+        e = se["horizons"][hz]
+        body = {"kind": "weekly", "id": f"W-{T:%Y-%m-%d}-S{hz[0].upper()}", "model_id": "struct-1.0", "formed_on": f"{T:%Y-%m-%d}",
+                "data_date": f"{T:%Y-%m-%d}", "model_version": se["version"],
+                "status": "official" if (is_official(se["version"]) and T.weekday() == 4) else "trial", "horizon": hz,
+                "slope": 1.0, "rows": [{k: r[k] for k in ("s", "rank", "mu", "lo", "hi", "p")} for r in e["rows"]]}
+        print(f"đóng băng {path.name}: {freeze(path, body, root / 'manifest.jsonl')}")
+        done.append(path)
+    if done and commit and root == LEDGER:
+        print("commit", _commit([*done, root / "manifest.jsonl"], f"ledger: xếp hạng tuần {T:%Y-%m-%d} (đóng băng)"))
+    return done
 
 
 # ------------------------------------------------------------------ chấm toàn sổ
 def realized_lambdas(rows: list[dict], exc: pd.Series) -> dict:
     """λ thực tế của kỳ: hồi quy mặt cắt lợi nhuận vượt thực tế lên [1, z, chỉ báo thiếu] của các mã đã đóng băng."""
-    from .features import FEATURES
-    keys = ["const"] + [f"z_{k}" for k in FEATURES] + [f"miss_{k}" for k in FEATURES]
-    X = pd.DataFrame([{**{"const": 1.0}, **{f"z_{k}": (r["z"].get(k) or 0.0) for k in FEATURES},
-                       **{f"miss_{k}": float(k in r["miss"]) for k in FEATURES}} for r in rows], index=[r["s"] for r in rows])
+    feats = sorted({k for r in rows for k in r["z"]} | {k for r in rows for k in r["miss"]})
+    X = pd.DataFrame([{**{"const": 1.0}, **{f"z_{k}": (r["z"].get(k) or 0.0) for k in feats},
+                       **{f"miss_{k}": float(k in r["miss"]) for k in feats}} for r in rows], index=[r["s"] for r in rows])
     y = exc.reindex(X.index)
     ok = y.notna()
     X, y = X[ok], y[ok]
@@ -567,8 +745,11 @@ def _final(root: Path, bid: str, hz: str, res: dict) -> dict:
     last = mine[-1]["new"] if mine else old
     diff = any(abs((last[k].get("exc") or 0) - (res[k].get("exc") or 0)) > 1e-6 for k in keys if k in last and k in res)
     if diff:
+        lines = cor_path.read_text(encoding="utf-8").splitlines() if cor_path.exists() else []
+        prev_h = hashlib.sha256(lines[-1].encode("utf-8")).hexdigest() if lines else ""
         c = {"id": bid, "horizon": hz, "at": now_vn().isoformat(timespec="seconds"),
-             "reason": "dữ liệu nguồn thay đổi (điều chỉnh giá hồi tố hoặc sửa lỗi dữ liệu)", "old": last, "new": res}
+             "reason": "dữ liệu nguồn thay đổi (điều chỉnh giá hồi tố hoặc sửa lỗi dữ liệu)", "old": last, "new": res,
+             "prev_sha256": prev_h}
         with cor_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(c, ensure_ascii=False, default=_num) + "\n")
         mine.append(c)
@@ -577,7 +758,29 @@ def _final(root: Path, bid: str, hz: str, res: dict) -> dict:
                                     "new_spread": c["new"]["spread"]["exc"]} for c in mine]}
 
 
-def score(root: Path = LEDGER, pn=None, write_site: bool = True) -> dict:
+def verify_corrections(root: Path = LEDGER) -> list[int]:
+    """Số dòng (từ 1) của corrections.jsonl có prev_sha256 không khớp dòng trước (chuỗi hash bị sửa)."""
+    p = root / "corrections.jsonl"
+    if not p.exists():
+        return []
+    lines = p.read_text(encoding="utf-8").splitlines()
+    bad = []
+    for i, l in enumerate(lines):
+        want = hashlib.sha256(lines[i - 1].encode("utf-8")).hexdigest() if i else ""
+        if json.loads(l).get("prev_sha256", want) != want:
+            bad.append(i + 1)
+    return bad
+
+
+def _delisted() -> set:
+    f = PARQUET / "instruments.parquet"
+    if not f.exists():
+        return set()
+    ins = pd.read_parquet(f, columns=["symbol", "board"])
+    return set(ins.loc[ins["board"] == "DELISTED", "symbol"])
+
+
+def score(root: Path = LEDGER, pn=None, write_site: bool = True, commit: bool = False) -> dict:
     """Chấm mọi rổ và bảng tuần, lũy kế, Sổ sai lệch, tiêu chí H; ghi ledger.json và ledger.csv (mới nhất trước)."""
     from .features import Panel
     from . import publish as P
@@ -585,8 +788,10 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True) -> dict:
         p = pd.read_parquet(PARQUET / "prices_daily.parquet")
         prop = pd.read_parquet(PARQUET / "prop.parquet") if (PARQUET / "prop.parquet").exists() else None
         pn = Panel(p, prop)
-    px = Prices.from_panel(pn)
+    px = Prices.from_panel(pn, _delisted())
     sector = P.names()["sector"]
+    fin_dir = root / "final"
+    fin_before = {p.name for p in fin_dir.glob("*.json")} if fin_dir.exists() else set()
     tabs = {}
     for k, f in (("events", "events_pit"), ("insider", "insider_pit"), ("fs", "fs_quarterly_pit")):
         fp = PARQUET / f"{f}.parquet"
@@ -602,15 +807,21 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True) -> dict:
             e = json.loads(line)
             man[e["file"]] = e["sha256"]
     bad = verify(root)
-    groups = {"official": [], "trial": []}
+    models = {m: {"official": [], "trial": []} for m in MODELS}
     stock_hist: dict[str, list] = {}
+    missing_files = []
     for path, b in _baskets(root):
-        t = pd.Timestamp(b["formed_on"])
         rel = path.relative_to(root).as_posix()
-        commit = _git("log", "-1", "--format=%H", "--", path.relative_to(ROOT).as_posix()) if root == LEDGER else ""
-        rec = {"id": b["id"], "top_id": f"T-{b['id']}", "bottom_id": f"B-{b['id']}", "formed_on": b["formed_on"],
+        if b.get("missing"):
+            missing_files.append({"id": b["id"], "file": rel, "integrity": b["_integrity"]})
+            continue
+        t = pd.Timestamp(b["formed_on"])
+        mid = b.get("model_id", "fm-0.9")
+        gcommit = _git("log", "--diff-filter=A", "--format=%H", "--", path.relative_to(ROOT).as_posix()) if root == LEDGER else ""
+        rec = {"id": b["id"], "model_id": mid, "top_id": f"T-{b['id']}", "bottom_id": f"B-{b['id']}", "formed_on": b["formed_on"],
                "model_version": b["model_version"], "status": b["status"], "file": rel, "sha256": man.get(rel),
-               "intact": rel not in bad, "commit": commit or None, "top": b["top"], "bottom": b["bottom"],
+               "intact": b.get("_integrity", "intact") == "intact", "integrity": b.get("_integrity", "intact"),
+               "commit": (gcommit.splitlines() or [None])[-1], "top": b["top"], "bottom": b["bottom"],
                "top_new": b.get("top_new", []), "top_out": b.get("top_out", []), "bottom_new": b.get("bottom_new", []),
                "bottom_out": b.get("bottom_out", []), "horizons": {}}
         for hz, H in HZ_SESSIONS.items():
@@ -654,51 +865,72 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True) -> dict:
             rec["horizons"][hz] = res
             for side in ("top", "bottom"):
                 for s in res[side]["stocks"]:
-                    stock_hist.setdefault(s["s"], []).append({"id": b["id"], "side": side, "horizon": hz, "status": st_,
-                                                              "mu": s["mu"], "exc": s["exc"], "right": s["right"], "out80": s["out80"]})
-        groups[b["status"] if b["status"] in groups else "trial"].append(rec)
+                    stock_hist.setdefault(s["s"], []).append({"id": b["id"], "model_id": mid, "side": side, "horizon": hz,
+                                                              "status": st_, "mu": s["mu"], "exc": s["exc"], "right": s["right"],
+                                                              "out80": s["out80"]})
+        grp = models.setdefault(mid, {"official": [], "trial": []})
+        grp[b["status"] if b["status"] in grp else "trial"].append(rec)
     out = {"generated_at": now_vn().isoformat(timespec="seconds"), "data_date": f"{px.dates[-1]:%Y-%m-%d}",
-           "integrity": {"tampered": bad}, "trial_note": TRIAL_NOTE}
-    for g, recs in groups.items():
-        launch = _next(px.dates, pd.Timestamp(recs[0]["formed_on"]), 1) if recs else None
-        ch = chain(px, [{"formed_on": r["formed_on"], "top": r["top"], "bottom": r["bottom"]} for r in recs])
-        counts = {}
-        for hz in HZ_SESSIONS:
-            due = [r["horizons"][hz] for r in recs if hz in r["horizons"] and r["horizons"][hz]["status"] == "due"]
-            c = {"due": len(due), **{f"{side}_pass": sum(1 for d in due if d[side]["pass"]) for side in ("top", "bottom", "spread")}}
-            if len(due) >= 24:
-                c["binom_p"] = {side: binom_p(c[f"{side}_pass"], len(due)) for side in ("top", "bottom", "spread")}
-            obs = [s["out80"] for d in due for side in ("top", "bottom") for s in d[side]["stocks"] if s["out80"] is not None]
-            c["outside80"] = {"n": len(obs), "rate": (sum(obs) / len(obs)) if obs else None, "expected": 0.2}
-            counts[hz] = c
-        # tiêu chí H
-        mdue = [r["horizons"]["month"] for r in sorted(recs, key=lambda r: r["formed_on"]) if r["horizons"].get("month", {}).get("status") == "due"]
-        outside = [s["out80"] for d in mdue for side in ("top", "bottom") for s in d[side]["stocks"] if s["out80"] is not None]
-        pairs = [(s["mu"], s["exc"]) for d in mdue for side in ("top", "bottom") for s in d[side]["stocks"]
-                 if s["mu"] is not None and s["exc"] is not None]
-        slope = None
-        if len(pairs) >= 3:
-            x, y = np.array(pairs).T
-            xc = x - x.mean()
-            b_ = float(xc @ (y - y.mean()) / (xc @ xc)) if xc @ xc > 0 else float("nan")
-            res_ = y - y.mean() - b_ * xc
-            se = float(np.sqrt(res_ @ res_ / max(len(x) - 2, 1) / (xc @ xc))) if xc @ xc > 0 else float("nan")
-            slope = (b_, (b_ - 1) / se if se > 0 else float("nan"), len(x))
-        from .features import SPEC
-        lam_hist = [d.get("lambda_actual", {}) for d in mdue][-12:]
-        premia = {}
-        if len(lam_hist) >= 12:
-            for k, (_, sg) in SPEC.items():
-                v = np.array([sg * l.get(f"z_{k}", np.nan) for l in lam_hist], float)
-                v = v[np.isfinite(v)]
-                if sg != 0 and len(v) >= 12:
-                    premia[k] = (sg, float(v.mean()), float(v.mean() / (v.std(ddof=1) / np.sqrt(len(v)))) if v.std(ddof=1) > 0 else 0.0)
-        crit = criteria(outside, slope, [d["spread"]["exc"] for d in mdue], premia)
-        out[g] = {"launch": f"{launch:%Y-%m-%d}" if launch is not None else None,
-                  "baskets": sorted(recs, key=lambda r: r["formed_on"], reverse=True),
-                  "cumulative": [[f"{r.date:%Y-%m-%d}", round(r.top, 4), round(r.bottom, 4), round(r.spread, 4), round(r.market, 4)]
-                                 for r in ch.itertuples()],
-                  "counts": counts, "criteria": [{k: _num(v) if not isinstance(v, list) else v for k, v in c.items()} for c in crit]}
+           "integrity": {"tampered": bad, "missing": missing_files, "corrections_chain_broken": verify_corrections(root)},
+           "trial_note": TRIAL_NOTE, "models": {}}
+    for mid, groups in models.items():
+      out["models"][mid] = mo = {}
+      ids = [r["id"] for g in groups.values() for r in g]
+      mo["missing_months"] = missing_months(ids, px.dates[-1])
+      for g, recs in groups.items():
+          launch = _next(px.dates, pd.Timestamp(recs[0]["formed_on"]), 1) if recs else None
+          ch = chain(px, [{"formed_on": r["formed_on"], "top": r["top"], "bottom": r["bottom"]} for r in recs])
+          counts = {}
+          for hz in HZ_SESSIONS:
+              due = [r["horizons"][hz] for r in recs if hz in r["horizons"] and r["horizons"][hz]["status"] == "due"]
+              c = {"due": len(due), **{f"{side}_pass": sum(1 for d in due if d[side]["pass"]) for side in ("top", "bottom", "spread")}}
+              if len(due) >= 24:
+                  c["binom_p"] = {side: binom_p(c[f"{side}_pass"], len(due)) for side in ("top", "bottom", "spread")}
+              obs = [s["out80"] for d in due for side in ("top", "bottom") for s in d[side]["stocks"] if s["out80"] is not None]
+              c["outside80"] = {"n": len(obs), "rate": (sum(obs) / len(obs)) if obs else None, "expected": 0.2}
+              counts[hz] = c
+          # tiêu chí H
+          mdue = [r["horizons"]["month"] for r in sorted(recs, key=lambda r: r["formed_on"]) if r["horizons"].get("month", {}).get("status") == "due"]
+          outside = [s["out80"] for d in mdue for side in ("top", "bottom") for s in d[side]["stocks"] if s["out80"] is not None]
+          pairs = [(s["mu"], s["exc"]) for d in mdue for side in ("top", "bottom") for s in d[side]["stocks"]
+                   if s["mu"] is not None and s["exc"] is not None]
+          slope = None
+          if len(pairs) >= 3:
+              x, y = np.array(pairs).T
+              xc = x - x.mean()
+              b_ = float(xc @ (y - y.mean()) / (xc @ xc)) if xc @ xc > 0 else float("nan")
+              res_ = y - y.mean() - b_ * xc
+              se = float(np.sqrt(res_ @ res_ / max(len(x) - 2, 1) / (xc @ xc))) if xc @ xc > 0 else float("nan")
+              slope = (b_, (b_ - 1) / se if se > 0 else float("nan"), len(x))
+          from .features import SPEC
+          lam_hist = [d.get("lambda_actual", {}) for d in mdue][-12:]
+          premia = {}
+          if len(lam_hist) >= 12:
+              for k, (_, sg) in SPEC.items():
+                  v = np.array([sg * l.get(f"z_{k}", np.nan) for l in lam_hist], float)
+                  v = v[np.isfinite(v)]
+                  if sg != 0 and len(v) >= 12:
+                      premia[k] = (sg, float(v.mean()), float(v.mean() / (v.std(ddof=1) / np.sqrt(len(v)))) if v.std(ddof=1) > 0 else 0.0)
+          crit = criteria(outside, slope, [d["spread"]["exc"] for d in mdue], premia)
+          mo[g] = {"launch": f"{launch:%Y-%m-%d}" if launch is not None else None,
+                    "baskets": sorted(recs, key=lambda r: r["formed_on"], reverse=True),
+                    "cumulative": [[f"{r.date:%Y-%m-%d}", round(r.top, 4), round(r.bottom, 4), round(r.spread, 4), round(r.market, 4)]
+                                   for r in ch.itertuples()],
+                    "counts": counts, "criteria": [{k: _num(v) if not isinstance(v, list) else v for k, v in c.items()} for c in crit]}
+    out["official"], out["trial"] = out["models"]["fm-0.9"]["official"], out["models"]["fm-0.9"]["trial"]
+    # bảng so hai mô hình (mục Bước 4 của v3): rổ đã đến hạn của nhóm chính thức, và nhóm thử
+    cmp = []
+    for mid, mo in out["models"].items():
+        for g in ("official", "trial"):
+            for hz in HZ_SESSIONS:
+                due = [r["horizons"][hz] for r in mo[g]["baskets"] if r["horizons"].get(hz, {}).get("status") == "due"]
+                sp = [d["spread"]["exc"] for d in due if d["spread"]["exc"] is not None]
+                cum = mo[g]["cumulative"]
+                cmp.append({"model_id": mid, "group": g, "horizon": hz, "n_baskets": len(mo[g]["baskets"]), "due": len(due),
+                            "spread_mean": float(np.mean(sp)) if sp else None, "spread_pass": sum(1 for d in due if d["spread"]["pass"]),
+                            "top_pass": sum(1 for d in due if d["top"]["pass"]), "bottom_pass": sum(1 for d in due if d["bottom"]["pass"]),
+                            "cum_spread": cum[-1][3] if (cum and hz == "month") else None})
+    out["compare"] = cmp
     # bảng xếp hạng tuần
     wk = []
     wdir = root / "frozen" / "weekly"
@@ -706,35 +938,47 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True) -> dict:
         w = json.loads(path.read_text(encoding="utf-8"))
         rel = path.relative_to(root).as_posix()
         t = pd.Timestamp(w["formed_on"])
-        sc = stock_scores(px, t, HZ_SESSIONS["month"], [r["s"] for r in w["rows"]], sector)
+        whz = w.get("horizon", "month")
+        sc = stock_scores(px, t, {"week": 5, **HZ_SESSIONS}[whz], [r["s"] for r in w["rows"]], sector)
         due = bool(len(sc) and sc["due"].iloc[0])
-        ic = None
+        ic = top_exc = bot_exc = None
         if due:
             mu = pd.Series({r["s"]: r["mu"] for r in w["rows"]})
             ex = sc.set_index("symbol")["exc"]
             ic = _num(mu.rank().corr(ex.reindex(mu.index).rank()))
-        wk.append({"id": w["id"], "formed_on": w["formed_on"], "status": w["status"], "model_version": w["model_version"],
+            order = [r["s"] for r in w["rows"]]
+            top_exc, bot_exc = _num(ex.reindex(order[:N]).mean()), _num(ex.reindex(order[-N:]).mean())
+        rt = 2 * FEE + SELL_TAX
+        wk.append({"id": w["id"], "model_id": w.get("model_id", "fm-0.9"), "horizon": whz, "formed_on": w["formed_on"],
+                   "status": w["status"], "model_version": w["model_version"],
                    "file": rel, "sha256": man.get(rel), "intact": rel not in bad, "n": len(w["rows"]),
                    "top5": [r["s"] for r in w["rows"][:5]], "bottom5": [r["s"] for r in w["rows"][-5:]],
-                   "due": due, "rank_ic": ic})
+                   "due": due, "rank_ic": ic, "top20_exc": top_exc, "bottom20_exc": bot_exc,
+                   "top20_exc_net": _num(top_exc - rt) if top_exc is not None else None, "round_trip_cost": rt})
     out["weekly"] = wk
     out["stocks"] = stock_hist
     root.mkdir(parents=True, exist_ok=True)
     (root / "ledger.json").write_text(json.dumps(out, ensure_ascii=False, default=_num, allow_nan=False), encoding="utf-8")
     rows = []
-    for g in ("official", "trial"):
-        for r in out[g]["baskets"]:
+    for mid, mo in out["models"].items():
+      for g in ("official", "trial"):
+        for r in mo[g]["baskets"]:
             for hz, res in r["horizons"].items():
                 for side in ("top", "bottom", "spread"):
                     x = res[side]
-                    rows.append({"group": g, "basket": r[f"{side}_id"] if side != "spread" else f"S-{r['id']}", "side": side,
+                    rows.append({"model_id": mid, "group": g, "basket": r[f"{side}_id"] if side != "spread" else f"S-{r['id']}", "side": side,
                                  "formed_on": r["formed_on"], "model_version": r["model_version"], "horizon": hz,
                                  "status": res["status"], "abs": x.get("net"), "exc_market": x.get("exc"),
                                  "exc_sector": x.get("exc_sec"), "pass": x.get("pass"), "n_right": x.get("n_right"),
                                  "n_out80": x.get("n_out80"), "sha256": r["sha256"], "commit": r["commit"]})
     pd.DataFrame(rows).to_csv(root / "ledger.csv", index=False, encoding="utf-8")
-    print(f"sổ ghi: {sum(len(out[g]['baskets']) for g in groups)} rổ ({len(out['official']['baskets'])} chính thức), "
-          f"{len(wk)} bảng tuần, file bị sửa: {bad or 'không'}")
+    nb = sum(len(mo[g]["baskets"]) for mo in out["models"].values() for g in ("official", "trial"))
+    print(f"sổ ghi: {nb} rổ ({len(out['official']['baskets'])} chính thức của fm-0.9), "
+          f"{len(wk)} bảng tuần, file bị sửa: {bad or 'không'}, file mất: {[m['id'] for m in missing_files] or 'không'}")
+    fin_new = sorted(p for p in fin_dir.glob("*.json") if p.name not in fin_before) if fin_dir.exists() else []
+    if commit and root == LEDGER and fin_new:
+        extra = [x for x in (root / "corrections.jsonl", root / "manifest.jsonl") if x.exists()]
+        print("commit", _commit([*fin_new, *extra], f"ledger: kết quả đến hạn ({len(fin_new)} file)"))
     return out
 
 
@@ -749,4 +993,4 @@ def cli(cmd: str, argv):
     elif cmd == "rank-weekly":
         rank_weekly(not a.no_commit)
     elif cmd == "score":
-        score()
+        score(commit=not a.no_commit)

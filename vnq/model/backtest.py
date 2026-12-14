@@ -31,8 +31,9 @@ class BTConfig:
 def open_to_open(pn: Panel, dates: pd.DatetimeIndex) -> pd.DataFrame:
     """Lợi nhuận của mỗi mã từ mở cửa sau ngày dates[i] tới mở cửa sau ngày dates[i+1]."""
     L = np.log1p(pn.ret.fillna(0).clip(lower=-0.99)).cumsum()
-    gap = (pn.open_adj.shift(-1) / pn.close_adj - 1)
-    ok = np.isfinite(gap) & (pn.open_adj.shift(-1) > 0) & (pn.close_adj > 0) & ~pn.no_trade.shift(-1, fill_value=True)
+    lc = pn.close_adj.where(~pn.no_trade & (pn.close_adj > 0)).ffill()   # đóng cửa có khớp gần nhất
+    gap = (pn.open_adj.shift(-1) / lc - 1)
+    ok = np.isfinite(gap) & (pn.open_adj.shift(-1) > 0) & (lc > 0) & ~pn.no_trade.shift(-1, fill_value=True)
     lg = np.log1p(gap.where(ok, 0.0))
     # log giá mở cửa phiên t+1 (đơn vị tương đối) = L_t + log(1+gap_t)
     lo = (L + lg).loc[dates]
