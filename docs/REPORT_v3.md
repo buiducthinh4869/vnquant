@@ -37,7 +37,7 @@ v1.0 có IC thấp hơn 0.9 ở cả bốn tầm, nên điểm dừng Q8 xảy r
 ## Kết quả review
 
 - Reviewer mô hình: không thấy nhìn trước tương lai; ICC, Kalman, quy tắc ML/baseline đúng; số trong validation_v3.md khớp CSV. Đã sửa: lỗi `bayes.run` ở commit cũ (N1); báo thêm dốc trong kỳ (V1); cộng Q cho thời gian không cập nhật (V2, làm P(κ tháng > 0) giảm từ 0,874 xuống 0,858); bộ lọc lấy các kỳ kết thúc sau mốc prior (V4); phương sai giữa các chuỗi (N3); nhóm biến động cho mã thiếu (N2); thêm test (N10). Ghi chú trong validation_v3.md: κ theo đơn vị mỗi tháng (V3), phần dư hiệu chỉnh của bản kiểm định (V5), Khối B lạc quan (N8), ω 2019–2020 bằng prior (N6).
-- Reviewer web: xem PROGRESS.md.
+- Reviewer web: 19/20 số khớp JSON; không từ cấm, không giá bằng tiền. Năm lỗi nghiêm trọng đã sửa: thẻ `</div>` thừa làm vỡ bố cục, header trang mã, ω sau giới hạn ở câu ROE, câu kết luận mục 5 che lỗi hiệu chỉnh (fm-0.9 tầm tháng có dốc −0,37), và P(vượt) dưới 50% với ước lượng dương (đã giải thích trên trang). Các mục vừa phần lớn đã sửa; chi tiết và các mục còn lại ở PROGRESS.md.
 
 ## Ảnh
 

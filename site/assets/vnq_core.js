@@ -25,6 +25,20 @@
           dev: "Bản thử. Cấu hình mô hình chưa chốt; các con số chỉ dùng để kiểm tra trang." }
   };
 
+  /* d3 time axes in the page language (month names) */
+  var LOC = {
+    en: null,
+    vi: { dateTime: "%d/%m/%Y %H:%M", date: "%d/%m/%Y", time: "%H:%M", periods: ["SA", "CH"],
+          days: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"], shortDays: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+          months: ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"],
+          shortMonths: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"] }
+  };
+  var EN_LOC = { dateTime: "%x, %X", date: "%-m/%-d/%Y", time: "%-I:%M:%S %p", periods: ["AM", "PM"],
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], shortDays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    shortMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] };
+  VQ.applyLocale = function () { if (window.d3 && d3.timeFormatDefaultLocale) d3.timeFormatDefaultLocale(VQ.lang() === "vi" ? LOC.vi : EN_LOC); };
+  document.addEventListener("langchange", function () { VQ.applyLocale(); });
   VQ.lang = function () { return document.documentElement.getAttribute("data-lang") === "vi" ? "vi" : "en"; };
   VQ.tx = function (table, key) { var l = VQ.lang(); return (table[l] && table[l][key]) || (table.en && table.en[key]) || key; };
   VQ.t = function (key) { return VQ.tx(TX, key); };
@@ -302,6 +316,7 @@
     VQ.onLang(function () { var a = st.a, b = st.b; opts(); s0.value = a; s1.value = b; labels(); });
     function reset() { stop(); st.ended = false; st.i = null; st.a = 0; st.b = Math.max(0, o.n() - 1); opts(); labels(); }
     reset();
+    if (o.start != null && o.start >= 0) { st.i = o.start; labels(); }
     return { reset: reset, stop: function () { stop(); labels(); }, at: function () { return st.i; }, bars: [bar, bar2] };
   };
 
@@ -347,4 +362,5 @@
   VQ.onLang(status);
 
   window.VQ = VQ;
+  VQ.applyLocale();
 })();

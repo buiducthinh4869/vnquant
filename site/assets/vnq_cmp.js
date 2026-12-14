@@ -5,11 +5,11 @@
   "use strict";
   var VQ = window.VQ;
   var TX = {
-    en: { mkt: "market (no spread)", take: "Over 2020–2022, the highest fifth minus the lowest fifth, after costs, grew 100 to {a} for {ma} and to {b} for {mb} (month horizon, validation).",
+    en: { mkt: "zero spread", take: "Over 2020–2022, the highest fifth minus the lowest fifth, after costs, grew 100 to {a} for {ma} and to {b} for {mb} (month horizon, validation).",
           hz: "Horizon", model: "Model", ic: "Rank agreement (IC)", sp: "Top − bottom fifth, after costs", sl: "Slope within period", cov: "Inside 80% range",
           lose: "lower than fm-0.9", more: "struct-1.0 orders stocks less well (lower IC) at {a} of 4 horizons; its spread after costs is larger at {b} of 4.", live: "Live ledger: {n} baskets of v1.0 and {k} of fm-0.9 so far, {d} periods due.",
           nolive: "Live ledger: no basket is due yet for either model.", week: "Week", month: "Month", quarter: "Quarter", year: "Year" },
-    vi: { mkt: "thị trường (không chênh lệch)", take: "Trên 2020–2022, nhóm một phần năm cao nhất trừ nhóm thấp nhất, sau chi phí, đi từ 100 lên {a} với {ma} và {b} với {mb} (tầm tháng, kiểm định).",
+    vi: { mkt: "chênh lệch bằng 0", take: "Trên 2020–2022, nhóm một phần năm cao nhất trừ nhóm thấp nhất, sau chi phí, đi từ 100 lên {a} với {ma} và {b} với {mb} (tầm tháng, kiểm định).",
           hz: "Tầm", model: "Mô hình", ic: "Mức khớp thứ tự (IC)", sp: "Nhóm đỉnh − nhóm đáy, sau chi phí", sl: "Dốc trong kỳ", cov: "Trong khoảng 80%",
           lose: "thấp hơn fm-0.9", more: "struct-1.0 xếp thứ tự kém hơn (IC thấp hơn) ở {a} trên 4 tầm; chênh lệch sau chi phí lớn hơn ở {b} trên 4 tầm.", live: "Sổ ghi trực tiếp: đến nay có {n} rổ của v1.0 và {k} rổ của fm-0.9, {d} kỳ đã đến hạn.",
           nolive: "Sổ ghi trực tiếp: chưa có rổ nào đến hạn ở cả hai mô hình.", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm" }

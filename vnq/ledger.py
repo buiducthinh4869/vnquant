@@ -872,7 +872,7 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True, commit: bool = 
         grp[b["status"] if b["status"] in grp else "trial"].append(rec)
     out = {"generated_at": now_vn().isoformat(timespec="seconds"), "data_date": f"{px.dates[-1]:%Y-%m-%d}",
            "integrity": {"tampered": bad, "missing": missing_files, "corrections_chain_broken": verify_corrections(root)},
-           "trial_note": TRIAL_NOTE, "models": {}}
+           "trial_note": TRIAL_NOTE, "launch_planned": f"{pd.Timestamp(LAUNCH):%Y-%m-%d}", "models": {}}
     for mid, groups in models.items():
       out["models"][mid] = mo = {}
       ids = [r["id"] for g in groups.values() for r in g]

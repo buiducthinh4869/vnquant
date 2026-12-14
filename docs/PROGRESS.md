@@ -197,3 +197,16 @@ Reviewer (subagent, không viết code) đối chiếu value.py, blockB.py, baye
 - Nghiêm trọng N1: `bayes.run` ở commit fe15b5c lỗi do biến `live` bị ghi đè. Đã sửa (biến `lv`), chạy lại, commit 8d32c04.
 - Vừa, đã sửa: V1 báo thêm dốc trong kỳ (khử trung bình theo ngày); V2 cộng Q cho mỗi kỳ không cập nhật (P(κ tháng > 0) 0,874 → 0,858, P(κ năm > 0) 0,939 → 0,905); V4 bộ lọc dùng các kỳ có end_date sau mốc prior, không bỏ kỳ vắt qua mốc. Ghi chú trong validation_v3.md: V3 (κ theo đơn vị mỗi tháng gần như phẳng), V5 (khoảng 80% của v1.0 dùng phần dư bản kiểm định).
 - Nhỏ: N2 (nhóm biến động cho mã thiếu vol60) và N3 (phương sai giữa các chuỗi) đã sửa; N10 thêm test (Q theo thời gian, rolling calibration, quy tắc 2/3 năm). N4, N6, N8 ghi trong validation_v3.md. N5: điều kiện ML phủ ≥ 50% số dòng không đổi kết quả (vẫn 1/3 năm); giữ và ghi ở đây. N7: cả hai mô hình có độ phủ 80% chỉ 72–75%, nêu trên web mục 5 và trong REPORT_v3.
+
+## v3: review web (sau Bước 5), 14/12/2026
+
+Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5, ảnh chụp và JSON; chạy Playwright 1440/375, EN/VI. 19/20 số lấy mẫu khớp JSON; không từ cấm, không giá bằng tiền, không chuỗi giá thô, không lỗi console.
+- Nghiêm trọng, đã sửa:
+  1. index.html thừa một `</div>` làm các mục dính mép màn hình: dựng lại khối đầu trang.
+  2. Header stock.html hỏng, không có tên mã ở đầu trang: dựng lại header, thêm h1 "mã · tên", dòng ngành và sàn, tiêu đề tab theo mã.
+  3. Câu ROE của VCB ghi ω 0,97 nhưng tỷ lệ thu hẹp tính với 0,94: trang dùng ω sau giới hạn 0,94 và nêu ω ước lượng.
+  4. Câu kết luận mục 5 chỉ lấy nhóm đông nhất: thay bằng độ dốc hiệu chỉnh có trọng số; nói thẳng khi dốc ≤ 0 (fm-0.9 tầm tháng −0,37); thêm ghi chú nguồn 2020–2022.
+  5. P(vượt) dưới 50% dù ước lượng dương: thêm câu giải thích (ước lượng là trung bình, lợi suất lệch nên kết quả điển hình thấp hơn).
+- Vừa, đã sửa: câu "chưa thấy khác biệt rõ" ở mục 1 đổi thành mô tả khoảng 80%; mục 3 thêm trung bình theo nhóm mười phần trăm, ẩn dải khi chưa đủ kỳ, ghi chú điểm bị kẹp, ẩn nhãn ở màn hẹp; mục 2 đổi câu hỏi theo plan, mở ở quý cuối có kết quả và player bắt đầu từ đó, Enter mở trang mã, ghi chú IC 2019–2021 (0,15, t 3,2) từ blockA_ic; mục 4 tô nền 2023–2026, ghi chú bản kiểm định so với v1.0, câu so κ sinh từ dữ liệu; trang mã thêm phần biến chỉ báo thiếu ICC (publish thêm M và hằng số vào `ab`), ghi ngày của ICC, nói rõ 47 kỳ là của bản kiểm định; cuộn ngang 375 px trang mã; tên tháng tiếng Việt trên trục thời gian; khối tiêu chí thất bại không còn lặp và không còn khoảng trống; nhãn "chênh lệch bằng 0"; bỏ số "1." ở rổ; ngày ra mắt lấy từ ledger.json (`launch_planned`); 86% kèm "dưới ngưỡng 90%: chưa rõ"; đếm kỳ đã chấm chỉ tầm tháng của mô hình đang xem; tham chiếu mục cũ; đoạn mở đầu ngắn lại.
+- Giữ nguyên, có lý do: màu hai đường ở mục 6 và dải κ/β ở mục 4 là màu nhận diện mô hình và tham số, không phải màu kết quả; trạng thái qua hay chưa qua nêu trong câu. Màu struct-1.0 trùng màu nhóm thanh khoản (hai nhóm không xuất hiện cùng một hình).
+- Còn lại (nhỏ): thanh trượt tốc độ của player 16 px, ô chọn ngành 40 px và nút EN/VI nhỏ hơn 44 px trên cảm ứng (có từ trước, dùng chung với website cá nhân); nhãn "new" ở rổ đầu tiên; nhãn đường ở trang mã dùng chú giải thay vì VQ.place.

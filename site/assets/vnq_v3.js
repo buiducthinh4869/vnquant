@@ -8,7 +8,9 @@
           pkn: "P(κ month > 0), model v1.0", launch: "first official basket planned for {d}",
           m_fm: "fm-0.9 (benchmark)", m_st: "struct-1.0 (new)", model: "Model",
           take: "At the {h} horizon, {m} ranks {a} highest ({x}) and {b} lowest ({y}).",
-          zero: "The 80% range of every stock shown contains zero: no clear difference yet.",
+          zero: "The 80% range of every stock shown contains zero: a single stock's outcome varies far more than the estimates differ.",
+          pnote: "P(beat) can be below 50% for a positive estimate: the estimate is a mean, and returns over the market are skewed, with a few large gains, so the typical outcome is below the mean.",
+          pkno: "below the 90% threshold: not yet clear",
           some: "{n} of the {k} stocks shown have an 80% range that excludes zero.",
           grey: "Grey: at this horizon the model has not passed its test yet.",
           why: "The page opens on {m}: in 2020–2022 the new model v1.0 ranked stocks less well than the benchmark at every horizon (validation table in section 6).",
@@ -18,7 +20,9 @@
           pkn: "P(κ tháng > 0), mô hình v1.0", launch: "rổ chính thức đầu tiên dự kiến ngày {d}",
           m_fm: "fm-0.9 (đối chứng)", m_st: "struct-1.0 (mới)", model: "Mô hình",
           take: "Ở tầm {h}, {m} xếp {a} cao nhất ({x}) và {b} thấp nhất ({y}).",
-          zero: "Khoảng 80% của mọi mã trong hình đều chứa 0: chưa thấy khác biệt rõ.",
+          zero: "Khoảng 80% của mọi mã trong hình đều chứa 0: kết quả của từng mã dao động lớn hơn nhiều so với chênh lệch giữa các ước lượng.",
+          pnote: "P(vượt) có thể dưới 50% dù ước lượng dương: ước lượng là trung bình, còn lợi suất vượt thị trường bị lệch, có một số mức tăng lớn, nên kết quả điển hình thấp hơn trung bình.",
+          pkno: "dưới ngưỡng 90%: chưa rõ",
           some: "{n} trong {k} mã trong hình có khoảng 80% không chứa 0.",
           grey: "Màu xám: ở tầm này mô hình chưa qua phép thử.",
           why: "Trang mở với {m}: trên 2020–2022, mô hình mới v1.0 xếp thứ tự kém hơn mô hình đối chứng ở mọi tầm (bảng kiểm định ở mục 6).",
@@ -51,13 +55,13 @@
     if (!box) return;
     var L = D.ledger || {}, mo = (L.models || {})[VQ.model()] || {}, off = mo.official || {};
     var due = 0;
-    (L.compare || []).forEach(function (r) { if (r.group === "official") due += r.due || 0; });
+    (L.compare || []).forEach(function (r) { if (r.group === "official" && r.horizon === "month" && r.model_id === VQ.model()) due += r.due || 0; });
     var cum = off.cumulative || [], sp = cum.length ? cum[cum.length - 1][3] / 100 - 1 : null;
     var pk = D.post && D.post.v1 && D.post.v1.month && D.post.v1.month.kappa ? D.post.v1.month.kappa[2] : null;
     var items = [
-      [VQ.num(due, 0), t("scored"), due ? "" : fill(t("launch"), { d: VQ.date("2026-12-25") })],
+      [VQ.num(due, 0), t("scored"), due ? "" : (L.launch_planned ? fill(t("launch"), { d: VQ.date(L.launch_planned) }) : "")],
       [sp == null || !due ? "–" : VQ.pct(sp, 1), t("spread"), sp == null || !due ? t("nodue") : ""],
-      [pk == null ? "–" : VQ.num(pk * 100, 0) + "%", t("pk"), t("pkn")]];
+      [pk == null ? "–" : VQ.num(pk * 100, 0) + "%", t("pk"), t("pkn") + (pk != null && pk < 0.9 ? "; " + t("pkno") : "")]];
     box.textContent = "";
     items.forEach(function (it) {
       var d = document.createElement("div"); d.className = "vq-big";
@@ -86,7 +90,7 @@
     var y = function (i) { return top + i * rh + (i >= K ? gap : 0) + rh / 2; };
     var col = function (r) { return F.gate ? (r[2] >= 0 ? VQ.C.up : VQ.C.down) : VQ.C.none; };
     var svg = d3.select(plot).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H)
-      .attr("role", "img").attr("aria-label", take.textContent);
+      .attr("role", "img");
     var tk = VQ.pctTicks(x, narrow ? 4 : 6);
     var ax = svg.selectAll("g.ax").data([0]).join("g").attr("class", "ax");
     ax.selectAll("line").data(tk.ticks).join("line").attr("x1", x).attr("x2", x).attr("y1", 18).attr("y2", H - 8)
@@ -128,9 +132,11 @@
     var excl = sel.filter(function (r) { return r[3] > 0 || r[4] < 0; }).length;
     take.textContent = fill(t("take"), { h: t(hz).toLowerCase(), m: VQ.modelName(m), a: a[0], x: VQ.pct(a[2], 1), b: b[0], y: VQ.pct(b[2], 1) }) + " " +
       (excl ? fill(t("some"), { n: excl, k: sel.length }) : t("zero"));
+    svg.attr("aria-label", take.textContent);
     var notes = [];
     if (!F.gate) notes.push(t("grey"));
     if (hz === "week") notes.push(t("cost"));
+    notes.push(t("pnote"));
     if (!VQ.st.m && D.fc.default_model === "fm-0.9") notes.push(fill(t("why"), { m: VQ.modelName("fm-0.9") }));
     note.textContent = notes.join(" ");
   }

@@ -7,11 +7,15 @@
     en: { x: "Implied return (ICC) relative to the median, %", y: "Return over the market, next 12 months, %", pend: "not due yet",
           take: "{d}: {n} stocks with an ICC. Among the {k} with a due outcome, the rank correlation between ICC and the 12-month return over the market is {r}.",
           takep: "{d}: {n} stocks with an ICC. Their 12-month outcomes are not due yet, or fall in years not yet opened for testing (2023 to Nov 2026).",
-          now: "Latest", sec: "Sector", icc: "ICC vs median", exc: "Next 12 months" },
+          now: "Latest", sec: "Sector", icc: "ICC vs median", exc: "Next 12 months",
+          icall: "Over {n} month ends from {a} to {b}, the average rank correlation between ICC and the 12-month return over the market is {r} (t = {t}): {v}. Before 2022 only stocks still listed are covered.",
+          icok: "higher ICC went with higher returns on average", icno: "no clear difference yet" },
     vi: { x: "Lợi suất hàm ý (ICC) so với trung vị, %", y: "Lợi suất vượt thị trường 12 tháng sau, %", pend: "chưa đến hạn",
           take: "{d}: {n} mã có ICC. Trong {k} mã đã có kết quả, tương quan hạng giữa ICC và lợi suất vượt thị trường 12 tháng sau là {r}.",
           takep: "{d}: {n} mã có ICC. Kết quả 12 tháng của các mã này chưa đến hạn, hoặc thuộc những năm chưa mở để kiểm định (2023 đến 11/2026).",
-          now: "Mới nhất", sec: "Ngành", icc: "ICC so với trung vị", exc: "12 tháng sau" }
+          now: "Mới nhất", sec: "Ngành", icc: "ICC so với trung vị", exc: "12 tháng sau",
+          icall: "Trên {n} cuối tháng từ {a} đến {b}, tương quan hạng trung bình giữa ICC và lợi suất vượt thị trường 12 tháng sau là {r} (t = {t}): {v}. Trước 2022 chỉ có các mã còn niêm yết.",
+          icok: "ICC cao hơn đi kèm lợi suất cao hơn khi tính trung bình", icno: "chưa thấy khác biệt rõ" }
   };
   var t = function (k) { return VQ.tx(TX, k); };
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); };
@@ -58,12 +62,16 @@
       .classed("vq-hl", function (r) { return r[0] === hl; })
       .on("mouseenter focus", function (ev, r) { VQ.hoverStock(r[0]); VQ.tip(ev, r[0], [[t("sec"), VQ.secName(r[1])], [t("icc"), VQ.num(r[2], 1) + "%"], [t("exc"), r[3] == null ? t("pend") : VQ.num(r[3], 1) + "%"]]); })
       .on("mouseleave blur", function () { VQ.hoverStock(""); VQ.untip(); })
-      .on("click", function (ev, r) { VQ.goStock(r[0]); });
+      .on("click", function (ev, r) { VQ.goStock(r[0]); })
+      .on("keydown", function (ev, r) { if (ev.key === "Enter") VQ.goStock(r[0]); });
     var due = fr.rows.filter(function (r) { return r[3] != null; });
     var take = fig.querySelector(".hs-take");
     take.textContent = due.length >= 20 ? fill(t("take"), { d: VQ.date(fr.date), n: fr.rows.length, k: due.length,
       r: VQ.num(rho(due.map(function (r) { return r[2]; }), due.map(function (r) { return r[3]; })), 2) })
       : fill(t("takep"), { d: VQ.date(fr.date), n: fr.rows.length });
+    var ic = (D.ic || {}).year;
+    var note = fig.querySelector(".hs-note");
+    if (note && ic) note.textContent = fill(t("icall"), { r: VQ.num(ic[0], 2), t: VQ.num(ic[1], 1), n: ic[2], a: VQ.date(ic[3]), b: VQ.date(ic[4]), v: t(Math.abs(ic[1]) >= 2 ? "icok" : "icno") });
   }
   VQ.on("hover-stock", function (d) { hl = d.s; d3.selectAll('[data-vq="icc"] circle.d').classed("vq-hl", function (r) { return r[0] === hl; }); });
   VQ.on("state", function (e) { if (D && e.changed.indexOf("sec") >= 0) draw(0); });
@@ -72,9 +80,10 @@
     var lastDue = -1;
     D.frames.forEach(function (f, i) { if (f.rows.filter(function (r) { return r[3] != null; }).length >= 20) lastDue = i; });
     P.i = lastDue >= 0 ? lastDue : null;
+    D.start = P.i;
     VQ.lazy(fig, function () {
       VQ.player(fig, { n: function () { return D.frames.length; }, label: function (i) { return VQ.date(D.frames[i].date); },
-        now: function () { return t("now"); }, step: ["quarter", "quý"], speed: 1, show: function (i, ms) { P.i = i; draw(ms == null ? 500 : ms); } });
+        now: function () { return t("now"); }, step: ["quarter", "quý"], speed: 1, start: D.start, show: function (i, ms) { P.i = i; draw(ms == null ? 500 : ms); } });
       draw(0);
       VQ.onLang(function () { draw(0); });
       var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { draw(0); }, 150); });

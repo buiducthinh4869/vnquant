@@ -161,7 +161,12 @@ def icc_frames(nm: pd.DataFrame) -> dict:
         g = m[m["date"] == d]
         frames.append({"date": _d(d), "rows": [[r.symbol, str(r.sector).zfill(4) if isinstance(r.sector, str) else None,
                                                 _f(r.icc_rel * 100, 2), _f(r.exc_fwd * 100, 1)] for r in g.itertuples()]})
-    return {"frames": frames, "unit": "percent", "note": "y: excess return over 12 months after the date; null until due"}
+    ic = {}
+    if (V3 / "blockA_ic.csv").exists():
+        b = pd.read_csv(V3 / "blockA_ic.csv")
+        for r in b[b["signal"] == "ICC_rel"].itertuples():
+            ic[r.horizon] = [_f(r.ic_mean, 4), _f(r.t_nw, 2), int(r.n_periods), str(r.first)[:10], str(r.last)[:10]]
+    return {"frames": frames, "ic": ic, "unit": "percent", "note": "y: excess return over 12 months after the date; null until due"}
 
 
 def miss(sample_mod: int = 2) -> dict:
@@ -249,12 +254,14 @@ def stock_extra(nm: pd.DataFrame, fc: dict, post: dict) -> dict:
     for f, run in ((V3 / "bayes_oos_month.parquet", "validation"), (V3 / "bayes_live_month.parquet", "v1.0")):
         if not f.exists():
             continue
-        d = pd.read_parquet(f, columns=["date", "symbol", "mu", "z_icc", "z_B", "exc_fwd", "end_date"])
+        d = pd.read_parquet(f, columns=["date", "symbol", "mu", "z_icc", "miss", "z_B", "exc_fwd", "end_date"])
         if run == "validation":
             d = d[d["date"] < lock.HOLDOUT_START]
-        th = pth.loc[run][["kappa_mean", "beta_mean"]]
+        th = pth.loc[run][["kappa_mean", "beta_mean", "d_miss_mean", "a_mean"]]
         d = d.join(th, on="date")
         d["A"], d["B"] = d["kappa_mean"] * d["z_icc"], d["beta_mean"] * d["z_B"]
+        d["M"] = d["d_miss_mean"].fillna(0) * d["miss"]          # phần của biến chỉ báo thiếu ICC
+        d["C"] = d["a_mean"]
         parts.append(d)
     if parts:
         d = pd.concat(parts)
@@ -262,7 +269,7 @@ def stock_extra(nm: pd.DataFrame, fc: dict, post: dict) -> dict:
         lim = lock.VALID_END
         for s, g in d.groupby("symbol"):
             o = out.setdefault(s, {})
-            o["ab"] = [[_d(r.date), _f(r.A * 100, 3), _f(r.B * 100, 3)] for r in g.itertuples()]
+            o["ab"] = [[_d(r.date), None if r.miss else _f(r.A * 100, 3), _f(r.B * 100, 3), _f(r.M * 100, 3), _f(r.C * 100, 3)] for r in g.itertuples()]
             o["past"] = [[_d(r.date), _f(r.mu * 100, 2), _f(r.exc_fwd * 100, 2) if (pd.notna(r.end_date) and r.end_date <= lim) else None]
                          for r in g.itertuples()]
     return out
