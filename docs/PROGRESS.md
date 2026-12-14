@@ -179,3 +179,13 @@ Còn treo, làm trước ngày ra mắt 25/12:
 - (12)(13) Kết quả rổ so với ngành và phần (iv) thực thi: cùng cửa sổ mở cửa đến mở cửa.
 - (14) Nhị thức cho quý và năm: chỉ dùng mẫu không chồng lấn. (15) H2 trên toàn bộ mã đóng băng, sai số phân cụm theo tháng.
 - (16)–(26): nhãn rổ thử sau ra mắt; decompose tách hằng số và lưu hệ số dốc đầy đủ; CSV thêm bảng tuần; cột pass để trống khi chưa đến hạn; thêm trường phiên áp dụng vào bản tuần; ghi các ngưỡng cảnh báo H vào changelog; thêm test (Prices.from_panel, _final, score trọn vẹn, form_baskets, realized_lambdas, events_in).
+
+## Trạng thái lúc nhận v3 (14/12/2026)
+
+- Dữ liệu: giá ngày đến phiên 03/12/2026 (prices_daily), BCTC quý (fs_quarterly_pit) từ quý 1/2018 đến known_date 03/12/2026, prop đủ. Lần tải nền 04/12 dừng ở bảng company 850/1.758 mã; insider và ratios chưa tải lại. Mô hình v3 không cần các bảng này (ngành lấy từ icbCode2 của danh sách mã; ratios không dùng vì pit = False). Chưa tải phiên 04/12 đến 14/12.
+- Holdout 2023–2026: chưa mở cho mô hình nào. Không có results/holdout_opened.jsonl; mục tiêu trong data/parquet/panel_*.parquet bị che từ end_date 2023-01-01 (end_date lớn nhất có lợi suất: 2022-12-29).
+- results/final_config.json: chưa ghi, chưa commit. Thịnh chưa xác nhận so sánh quy tắc thay rổ (mục C của v2).
+- Reviewer Bước 2 còn treo: (3), (4), (6), (7), (8), (10), (12)–(26), xem mục Reviewer Bước 2 ở trên. v3 Bước 4 sửa (3), (4), (6), (7), (8), (10).
+- Test: 104 test trong tests/, 104 qua (pytest 34 giây). scripts/test_vci.py không thuộc bộ test.
+- Nhánh làm việc: v3 (tách từ main 5c9b6e6). Không push.
+- Môi trường: .venv có scipy 1.18.1 và lightgbm 4.7.0 (đã ghim). Không có PyMC: Khối A dùng Gibbs viết tay.
