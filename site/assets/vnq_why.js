@@ -13,14 +13,14 @@
     en: { short: { trend: "Trend", liquidity: "Liquidity", flows: "Flows", fundamentals: "Fundamentals" }, avg: "Average forecast",
           take: "At the {h} horizon, {a} has the highest average forecast ({v}), mostly from {g}. {b} has the lowest ({w}).",
           takeNo: "At the {h} horizon the model has not yet shown a clear difference between stocks, so the cells are grey: {nc}. The signs still show which group pushes each sector's forecasts up or down.",
-          n: "{n} ranked stocks", most: "Pushes most:", click: "Click to show only this sector in sections 1 and 3; click again for all.",
-          note: "Cells leave out the part of each forecast that comes from missing data and the part common to all stocks; the full split of one stock is in section 4. Sectors with fewer than 3 ranked stocks are not shown.",
+          n: "{n} ranked stocks", most: "Pushes most:", click: "Click to show only this sector in the baskets and the ranking; click again for all.",
+          note: "Cells leave out the part of each forecast that comes from missing data and the part common to all stocks; the full split of one stock is on its page. Sectors with fewer than 3 ranked stocks are not shown.",
           sel: "Showing: {s}" },
     vi: { short: { trend: "Xu hướng", liquidity: "Thanh khoản", flows: "Dòng tiền", fundamentals: "Cơ bản" }, avg: "Dự báo trung bình",
           take: "Ở tầm {h}, {a} có dự báo trung bình cao nhất ({v}), chủ yếu từ nhóm {g}. {b} thấp nhất ({w}).",
           takeNo: "Ở tầm {h}, mô hình chưa cho thấy khác biệt rõ giữa các mã, nên các ô màu xám: {nc}. Dấu trong ô vẫn cho biết nhóm nào đẩy dự báo của ngành lên hay xuống.",
-          n: "{n} mã được xếp hạng", most: "Đẩy nhiều nhất:", click: "Bấm để chỉ hiện ngành này ở mục 1 và 3; bấm lần nữa để hiện mọi ngành.",
-          note: "Các ô không gồm phần dự báo đến từ dữ liệu thiếu và phần chung cho mọi mã; phân tách đầy đủ của từng mã ở mục 4. Ngành có dưới 3 mã được xếp hạng không hiện.",
+          n: "{n} mã được xếp hạng", most: "Đẩy nhiều nhất:", click: "Bấm để chỉ hiện ngành này ở rổ theo dõi và hình xếp hạng; bấm lần nữa để hiện mọi ngành.",
+          note: "Các ô không gồm phần dự báo đến từ dữ liệu thiếu và phần chung cho mọi mã; phân tách đầy đủ của từng mã ở trang của mã. Ngành có dưới 3 mã được xếp hạng không hiện.",
           sel: "Đang hiện: {s}" }
   };
   var tx = function (k) { return VQ.tx(TX, k); };

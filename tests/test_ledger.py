@@ -10,13 +10,15 @@ from vnq import ledger as L
 D = pd.bdate_range("2026-01-05", periods=10)  # phiên 0..9
 
 
-def prices(close: dict, open_: dict | None = None, cap: dict | None = None, can_buy=None, can_sell=None, present=None):
+def prices(close: dict, open_: dict | None = None, cap: dict | None = None, can_buy=None, can_sell=None, present=None,
+           delisted=()):
     vc = pd.DataFrame(close, index=D, dtype=float)
     vo = pd.DataFrame(open_ or close, index=D, dtype=float)
     cols = vc.columns
     t = lambda x: pd.DataFrame(True, index=D, columns=cols) if x is None else x
     cp = pd.DataFrame({c: [(cap or {}).get(c, 1.0)] * len(D) for c in cols}, index=D)
-    return L.Prices(D, vc, vo, t(can_buy), t(can_sell), t(present), cp, pd.DataFrame(True, index=D, columns=cols))
+    return L.Prices(D, vc, vo, t(can_buy), t(can_sell), t(present), cp, pd.DataFrame(True, index=D, columns=cols),
+                    frozenset(delisted))
 
 
 def flat(v=1.0):
@@ -80,7 +82,7 @@ def test_basket_costs_blocked_buy_floor_wait_and_delisting():
     cb = pd.DataFrame(True, index=D, columns=list(o)); cb.loc[D[1], "C"] = False
     cs = pd.DataFrame(True, index=D, columns=list(o)); cs.loc[D[3], "B"] = False
     pr = pd.DataFrame(True, index=D, columns=list(o)); pr.loc[D[3]:, "D"] = False
-    px = prices(c, o, can_buy=cb, can_sell=cs, present=pr)
+    px = prices(c, o, can_buy=cb, can_sell=cs, present=pr, delisted={"D"})
     r = L.basket_score(px, D[0], 2, ["A", "B", "C", "D"], pd.Series(dtype=object))
     k = lambda x: (1 - L.FEE) * (1 + x) * (1 - L.FEE - L.SELL_TAX) - 1
     assert r["status"] == "due"
@@ -158,3 +160,110 @@ def test_official_only_for_plain_versions():
     assert L.is_official("1.0") and L.is_official("1.2")
     assert not L.is_official("1.0-offcycle") and not L.is_official("0.9-dev") and not L.is_official("sim")
     assert L.last_friday_of_month(pd.Timestamp("2026-12-25")) and not L.last_friday_of_month(pd.Timestamp("2026-12-04"))
+
+
+# ------------------------------------------------------------------ v3: các mục treo của Reviewer Bước 2
+def test_suspended_without_delisting_waits_not_delisted():
+    # (7) D thiếu dòng từ phiên 3 nhưng không có trong DELISTED: không coi là hủy niêm yết, chờ bán
+    o = {"D": [1, 1, 1.1] + [1.1] * 7}
+    pr = pd.DataFrame(True, index=D, columns=["D"]); pr.loc[D[3]:D[5], "D"] = False
+    px = prices(o, o, present=pr)
+    r = L.basket_score(px, D[0], 2, ["D"], pd.Series(dtype=object))
+    assert r["delisted"] == [] and r["waited_sells"] == ["D"]
+    sc = L.stock_scores(px, D[0], 2, ["D"], pd.Series(dtype=object))
+    assert not bool(sc.at[0, "delisted"])
+
+
+def test_prices_gap_uses_last_traded_close():
+    # (6) phiên 1 không khớp (close_adj của phiên đó là giá tham chiếu 0.5, sai), phiên 2 mở cửa 1.1 so với đóng cửa có khớp 1.0
+    class PN:
+        pass
+    pn = PN()
+    idx = D[:4]
+    pn.dates = idx
+    pn.ret = pd.DataFrame({"A": [0.0, 0.0, 0.1, 0.0]}, index=idx)
+    pn.no_trade = pd.DataFrame({"A": [False, True, False, False]}, index=idx)
+    pn.close_adj = pd.DataFrame({"A": [1.0, 0.5, 1.1, 1.1]}, index=idx)
+    pn.open_adj = pd.DataFrame({"A": [1.0, 0.5, 1.1, 1.1]}, index=idx)
+    pn.present = pd.DataFrame(True, index=idx, columns=["A"])
+    for k in ("ceiling", "floor", "open"):
+        setattr(pn, k, pd.DataFrame(np.nan, index=idx, columns=["A"]))
+    pn.cap = pd.DataFrame(1.0, index=idx, columns=["A"]); pn.liquid = pn.present
+    px = L.Prices.from_panel(pn)
+    assert px.v_open.at[idx[2], "A"] == pytest.approx(1.1)       # 1.0 × (1.1/1.0), không phải 1.0 × (1.1/0.5)
+
+
+def test_targets_and_backtest_gap_use_last_traded_close():
+    from vnq.model import backtest, targets
+    class PN:
+        pass
+    pn = PN()
+    idx = pd.bdate_range("2026-01-05", periods=5)
+    pn.dates = idx
+    pn.ret = pd.DataFrame({"A": [0.0, 0.0, 0.1, 0.0, 0.0]}, index=idx)
+    pn.no_trade = pd.DataFrame({"A": [False, True, False, False, False]}, index=idx)
+    pn.close_adj = pd.DataFrame({"A": [1.0, 0.5, 1.1, 1.1, 1.1]}, index=idx)
+    pn.open_adj = pd.DataFrame({"A": [1.0, 0.5, 1.1, 1.1, 1.1]}, index=idx)
+    R, _ = targets.forward_returns(pn, 2)
+    # lập dự báo sau phiên 1 (không khớp): mở cửa phiên 2 = 1.1 so với đóng cửa có khớp 1.0 -> gap 10%, lợi nhuận tới đóng cửa phiên 3 = 0
+    assert R.at[idx[1], "A"] == pytest.approx(0.0, abs=1e-12)
+    oo = backtest.open_to_open(pn, idx[[1, 2]])
+    assert oo.at[idx[1], "A"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_formation_session_holiday_and_freeze_window():
+    # (3) thứ Sáu cuối tháng 12/2026 là 25/12
+    assert L.formation_session(pd.Timestamp("2026-12-10")) == pd.Timestamp("2026-12-25")
+    assert L.is_formation(pd.Timestamp("2026-12-25"), pd.Timestamp("2026-12-25"))
+    # thứ Sáu nghỉ: dữ liệu dừng thứ Năm 24/12, chạy tối 25/12 -> vẫn là phiên hình thành
+    assert L.is_formation(pd.Timestamp("2026-12-24"), pd.Timestamp("2026-12-25"))
+    assert not L.is_formation(pd.Timestamp("2026-12-24"), pd.Timestamp("2026-12-24"))
+    assert not L.is_formation(pd.Timestamp("2026-12-18"), pd.Timestamp("2026-12-18"))
+    # (8) đóng băng bị chặn từ 09:00 ngày làm việc kế tiếp
+    L.check_freeze_window(pd.Timestamp("2026-12-25"), pd.Timestamp("2026-12-28 08:59"))
+    with pytest.raises(RuntimeError):
+        L.check_freeze_window(pd.Timestamp("2026-12-25"), pd.Timestamp("2026-12-28 09:00"))
+
+
+def test_missing_months_listed():
+    ids = ["2026-12", "2027-02", "2027-02-t10"]
+    assert L.missing_months(ids, pd.Timestamp("2027-03-10")) == ["2027-01"]
+    assert L.missing_months(ids, pd.Timestamp("2027-03-31")) == ["2027-01", "2027-03"]
+
+
+def test_baskets_from_manifest_modified_missing_unregistered(tmp_path, capsys):
+    # (4) danh sách từ manifest; file bị sửa và file mất vẫn có dòng; file ngoài manifest bị bỏ qua
+    root = tmp_path
+    L.freeze(root / "frozen" / "baskets" / "2027-01.json", {"id": "2027-01", "formed_on": "2027-01-29"}, root / "manifest.jsonl")
+    L.freeze(root / "frozen" / "baskets" / "2027-02.json", {"id": "2027-02", "formed_on": "2027-02-26"}, root / "manifest.jsonl")
+    (root / "frozen" / "baskets" / "2027-01.json").write_text('{"id": "2027-01", "formed_on": "2027-01-29", "x": 1}\n', encoding="utf-8")
+    (root / "frozen" / "baskets" / "2027-02.json").unlink()
+    (root / "frozen" / "baskets" / "2027-03.json").write_text('{"id": "2027-03", "formed_on": "2027-03-26"}\n', encoding="utf-8")
+    bs = L._baskets(root)
+    st = {b["id"]: b["_integrity"] for _, b in bs}
+    assert st == {"2027-01": "modified", "2027-02": "missing"}
+    assert all(b.get("missing") for _, b in bs)          # ngoài repo git: không có bản gốc để chấm
+    assert "2027-03.json" in capsys.readouterr().out
+
+
+def test_commit_failure_raises(monkeypatch):
+    # (10) commit lỗi làm lệnh thất bại
+    class R:
+        returncode, stdout, stderr = 128, "", "fatal: boom"
+    monkeypatch.setattr(L.subprocess, "run", lambda *a, **k: R())
+    monkeypatch.setattr(L, "_git", lambda *a: "")
+    with pytest.raises(RuntimeError):
+        L._commit([L.ROOT / "ledger" / "x.json"], "msg")
+
+
+def test_corrections_hash_chain(tmp_path):
+    res = lambda v: {"top": {"exc": v}, "bottom": {"exc": 0.0}, "spread": {"exc": v}}
+    L._final(tmp_path, "2027-01", "month", res(0.01))
+    L._final(tmp_path, "2027-01", "month", res(0.02))
+    L._final(tmp_path, "2027-01", "month", res(0.03))
+    assert L.verify_corrections(tmp_path) == []
+    p = tmp_path / "corrections.jsonl"
+    lines = p.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    p.write_text(lines[0].replace("0.02", "0.025") + "\n" + lines[1] + "\n", encoding="utf-8")
+    assert L.verify_corrections(tmp_path) == [2]

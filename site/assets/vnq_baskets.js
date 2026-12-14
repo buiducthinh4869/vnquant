@@ -8,7 +8,7 @@
   "use strict";
   var VQ = window.VQ;
   var TX = {
-    en: { h2: "1. The model's baskets for {m}", h2none: "1. The model's baskets", top: "Top basket", bottom: "Bottom basket",
+    en: { h2: "The model's baskets for {m}", h2none: "The model's baskets", top: "Top basket", bottom: "Bottom basket",
           topsub: "the 20 stocks ranked highest", botsub: "the 20 stocks ranked lowest",
           est: "Estimates", risk: "Risk and trading", code: "Stock", p: "Prob.", vol: "Volatility", mdd: "Max drawdown 3y",
           beta: "Beta", adv: "Value/session", newt: "new", held: "held", out: "Left the basket this month: {l}.", outnone: "No stock left the basket this month.",
@@ -18,7 +18,7 @@
           trial: "Trial before launch: not counted in the results.",
           none: "No basket has been frozen yet. The first basket forms on the last Friday of the month and applies from the next session's open.",
           tipr: "rank {r} of {n} · 80% range {lo} to {hi} · probability {p}", bn: "bn", na: "–" },
-    vi: { h2: "1. Rổ theo dõi của mô hình, tháng {m}", h2none: "1. Rổ theo dõi của mô hình", top: "Rổ đỉnh", bottom: "Rổ đáy",
+    vi: { h2: "Rổ theo dõi của mô hình, tháng {m}", h2none: "Rổ theo dõi của mô hình", top: "Rổ đỉnh", bottom: "Rổ đáy",
           topsub: "20 mã xếp cao nhất", botsub: "20 mã xếp thấp nhất",
           est: "Ước lượng", risk: "Rủi ro và giao dịch", code: "Mã", p: "Xác suất", vol: "Biến động", mdd: "Sụt giảm tối đa 3 năm",
           beta: "Beta", adv: "Giá trị/phiên", newt: "mới", held: "giữ", out: "Ra khỏi rổ tháng này: {l}.", outnone: "Không mã nào ra khỏi rổ tháng này.",

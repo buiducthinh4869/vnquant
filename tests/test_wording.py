@@ -3,9 +3,13 @@ import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1] / "site"
-BANNED_VI = ["nên mua", "nên bán", "khuyến nghị", "cơ hội", "tiềm năng", "hấp dẫn", "mã tốt", "mua ngay", "đột phá", "vượt trội"]
+BANNED_VI = ["nên mua", "nên bán", "khuyến nghị", "cơ hội", "tiềm năng", "hấp dẫn", "mã tốt", "mua ngay", "đột phá", "vượt trội",
+             # prompt v3
+             "đáng mua", "giá mua", "giá mục tiêu", "giá hợp lý", "nên nắm giữ"]
 BANNED_EN = ["buy", "sell", "recommend", "recommendation", "recommends", "recommended", "opportunity", "opportunities",
-             "potential", "attractive"]
+             "potential", "attractive",
+             # prompt v3
+             "target price", "fair value", "entry price", "worth buying"]
 # câu bắt buộc ở chân trang có chữ "khuyến nghị" ("không phải khuyến nghị đầu tư") và "not investment advice"
 ALLOWED = ["không phải khuyến nghị đầu tư"]
 
@@ -38,3 +42,8 @@ def test_detector_catches_banned_words():
     assert hits("Mô hình khuyến nghị mua") == ["khuyến nghị"]
     assert hits("a strong Buy signal") == ["buy"]
     assert hits("Foreign net buying; Nội dung không phải khuyến nghị đầu tư.") == []
+
+
+def test_detector_catches_v3_words():
+    assert hits("giá mục tiêu 30.000") == ["giá mục tiêu"]
+    assert hits("its fair value is") == ["fair value"]

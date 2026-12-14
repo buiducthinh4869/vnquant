@@ -179,3 +179,34 @@ Còn treo, làm trước ngày ra mắt 25/12:
 - (12)(13) Kết quả rổ so với ngành và phần (iv) thực thi: cùng cửa sổ mở cửa đến mở cửa.
 - (14) Nhị thức cho quý và năm: chỉ dùng mẫu không chồng lấn. (15) H2 trên toàn bộ mã đóng băng, sai số phân cụm theo tháng.
 - (16)–(26): nhãn rổ thử sau ra mắt; decompose tách hằng số và lưu hệ số dốc đầy đủ; CSV thêm bảng tuần; cột pass để trống khi chưa đến hạn; thêm trường phiên áp dụng vào bản tuần; ghi các ngưỡng cảnh báo H vào changelog; thêm test (Prices.from_panel, _final, score trọn vẹn, form_baskets, realized_lambdas, events_in).
+
+## Trạng thái lúc nhận v3 (14/12/2026)
+
+- Dữ liệu: giá ngày đến phiên 03/12/2026 (prices_daily), BCTC quý (fs_quarterly_pit) từ quý 1/2018 đến known_date 03/12/2026, prop đủ. Lần tải nền 04/12 dừng ở bảng company 850/1.758 mã; insider và ratios chưa tải lại. Mô hình v3 không cần các bảng này (ngành lấy từ icbCode2 của danh sách mã; ratios không dùng vì pit = False). Chưa tải phiên 04/12 đến 14/12.
+- Holdout 2023–2026: chưa mở cho mô hình nào. Không có results/holdout_opened.jsonl; mục tiêu trong data/parquet/panel_*.parquet bị che từ end_date 2023-01-01 (end_date lớn nhất có lợi suất: 2022-12-29).
+- results/final_config.json: chưa ghi, chưa commit. Thịnh chưa xác nhận so sánh quy tắc thay rổ (mục C của v2).
+- Reviewer Bước 2 còn treo: (3), (4), (6), (7), (8), (10), (12)–(26), xem mục Reviewer Bước 2 ở trên. v3 Bước 4 sửa (3), (4), (6), (7), (8), (10).
+- Test: 104 test trong tests/, 104 qua (pytest 34 giây). scripts/test_vci.py không thuộc bộ test.
+- Nhánh làm việc: v3 (tách từ main 5c9b6e6). Không push.
+- Môi trường: .venv có scipy 1.18.1 và lightgbm 4.7.0 (đã ghim). Không có PyMC: Khối A dùng Gibbs viết tay.
+
+## v3: review mô hình (sau Bước 3), 14/12/2026
+
+Reviewer (subagent, không viết code) đối chiếu value.py, blockB.py, bayes.py và results/v3/ với PLAN_v3 Bước 1–3.
+- Đạt: không nhìn trước tương lai (as-of, known_date, huấn luyện mở rộng, ω năm Y chỉ dùng dữ liệu đến 31/12/Y−1); công thức ICC, dạng đóng ω = 0, brentq có kiểm đổi dấu; Kalman với quan sát thiếu, Q theo nửa đời; khoảng 80% chỉ hiệu chỉnh trên dữ liệu ≤ 2022; quy tắc ML/baseline áp đúng; số trong validation_v3.md khớp CSV.
+- Nghiêm trọng N1: `bayes.run` ở commit fe15b5c lỗi do biến `live` bị ghi đè. Đã sửa (biến `lv`), chạy lại, commit 8d32c04.
+- Vừa, đã sửa: V1 báo thêm dốc trong kỳ (khử trung bình theo ngày); V2 cộng Q cho mỗi kỳ không cập nhật (P(κ tháng > 0) 0,874 → 0,858, P(κ năm > 0) 0,939 → 0,905); V4 bộ lọc dùng các kỳ có end_date sau mốc prior, không bỏ kỳ vắt qua mốc. Ghi chú trong validation_v3.md: V3 (κ theo đơn vị mỗi tháng gần như phẳng), V5 (khoảng 80% của v1.0 dùng phần dư bản kiểm định).
+- Nhỏ: N2 (nhóm biến động cho mã thiếu vol60) và N3 (phương sai giữa các chuỗi) đã sửa; N10 thêm test (Q theo thời gian, rolling calibration, quy tắc 2/3 năm). N4, N6, N8 ghi trong validation_v3.md. N5: điều kiện ML phủ ≥ 50% số dòng không đổi kết quả (vẫn 1/3 năm); giữ và ghi ở đây. N7: cả hai mô hình có độ phủ 80% chỉ 72–75%, nêu trên web mục 5 và trong REPORT_v3.
+
+## v3: review web (sau Bước 5), 14/12/2026
+
+Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5, ảnh chụp và JSON; chạy Playwright 1440/375, EN/VI. 19/20 số lấy mẫu khớp JSON; không từ cấm, không giá bằng tiền, không chuỗi giá thô, không lỗi console.
+- Nghiêm trọng, đã sửa:
+  1. index.html thừa một `</div>` làm các mục dính mép màn hình: dựng lại khối đầu trang.
+  2. Header stock.html hỏng, không có tên mã ở đầu trang: dựng lại header, thêm h1 "mã · tên", dòng ngành và sàn, tiêu đề tab theo mã.
+  3. Câu ROE của VCB ghi ω 0,97 nhưng tỷ lệ thu hẹp tính với 0,94: trang dùng ω sau giới hạn 0,94 và nêu ω ước lượng.
+  4. Câu kết luận mục 5 chỉ lấy nhóm đông nhất: thay bằng độ dốc hiệu chỉnh có trọng số; nói thẳng khi dốc ≤ 0 (fm-0.9 tầm tháng −0,37); thêm ghi chú nguồn 2020–2022.
+  5. P(vượt) dưới 50% dù ước lượng dương: thêm câu giải thích (ước lượng là trung bình, lợi suất lệch nên kết quả điển hình thấp hơn).
+- Vừa, đã sửa: câu "chưa thấy khác biệt rõ" ở mục 1 đổi thành mô tả khoảng 80%; mục 3 thêm trung bình theo nhóm mười phần trăm, ẩn dải khi chưa đủ kỳ, ghi chú điểm bị kẹp, ẩn nhãn ở màn hẹp; mục 2 đổi câu hỏi theo plan, mở ở quý cuối có kết quả và player bắt đầu từ đó, Enter mở trang mã, ghi chú IC 2019–2021 (0,15, t 3,2) từ blockA_ic; mục 4 tô nền 2023–2026, ghi chú bản kiểm định so với v1.0, câu so κ sinh từ dữ liệu; trang mã thêm phần biến chỉ báo thiếu ICC (publish thêm M và hằng số vào `ab`), ghi ngày của ICC, nói rõ 47 kỳ là của bản kiểm định; cuộn ngang 375 px trang mã; tên tháng tiếng Việt trên trục thời gian; khối tiêu chí thất bại không còn lặp và không còn khoảng trống; nhãn "chênh lệch bằng 0"; bỏ số "1." ở rổ; ngày ra mắt lấy từ ledger.json (`launch_planned`); 86% kèm "dưới ngưỡng 90%: chưa rõ"; đếm kỳ đã chấm chỉ tầm tháng của mô hình đang xem; tham chiếu mục cũ; đoạn mở đầu ngắn lại.
+- Giữ nguyên, có lý do: màu hai đường ở mục 6 và dải κ/β ở mục 4 là màu nhận diện mô hình và tham số, không phải màu kết quả; trạng thái qua hay chưa qua nêu trong câu. Màu struct-1.0 trùng màu nhóm thanh khoản (hai nhóm không xuất hiện cùng một hình).
+- Còn lại (nhỏ): thanh trượt tốc độ của player 16 px, ô chọn ngành 40 px và nút EN/VI nhỏ hơn 44 px trên cảm ứng (có từ trước, dùng chung với website cá nhân); nhãn "new" ở rổ đầu tiên; nhãn đường ở trang mã dùng chú giải thay vì VQ.place.

@@ -10,6 +10,9 @@
            groups: { trend: "#2a6fc0", liquidity: "#d9632e", flows: "#179a6c", fundamentals: "#5a4ac4" } };
   VQ.GROUPS = ["trend", "liquidity", "flows", "fundamentals"];
   VQ.HZ = ["month", "quarter", "year"];
+  VQ.HZ4 = ["week", "month", "quarter", "year"];
+  VQ.MODELS = ["fm-0.9", "struct-1.0"];
+  VQ.MC = { "fm-0.9": "#23272b", "struct-1.0": "#d9632e" };   /* model lines: ink and the second group colour */
 
   var TX = {
     en: { week: "Week", month: "Month", quarter: "Quarter", year: "Year", nextweek: "next week", nextmonth: "next month", nextquarter: "next 3 months", nextyear: "next 12 months",
@@ -22,6 +25,20 @@
           dev: "Bản thử. Cấu hình mô hình chưa chốt; các con số chỉ dùng để kiểm tra trang." }
   };
 
+  /* d3 time axes in the page language (month names) */
+  var LOC = {
+    en: null,
+    vi: { dateTime: "%d/%m/%Y %H:%M", date: "%d/%m/%Y", time: "%H:%M", periods: ["SA", "CH"],
+          days: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"], shortDays: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
+          months: ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"],
+          shortMonths: ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"] }
+  };
+  var EN_LOC = { dateTime: "%x, %X", date: "%-m/%-d/%Y", time: "%-I:%M:%S %p", periods: ["AM", "PM"],
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], shortDays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    shortMonths: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] };
+  VQ.applyLocale = function () { if (window.d3 && d3.timeFormatDefaultLocale) d3.timeFormatDefaultLocale(VQ.lang() === "vi" ? LOC.vi : EN_LOC); };
+  document.addEventListener("langchange", function () { VQ.applyLocale(); });
   VQ.lang = function () { return document.documentElement.getAttribute("data-lang") === "vi" ? "vi" : "en"; };
   VQ.tx = function (table, key) { var l = VQ.lang(); return (table[l] && table[l][key]) || (table.en && table.en[key]) || key; };
   VQ.t = function (key) { return VQ.tx(TX, key); };
@@ -52,6 +69,12 @@
     var v = x * 100, s = VQ.num(v, d === undefined ? 1 : d);
     if (sign !== false && v > 0 && s.replace(/[0.,]/g, "") !== "") s = "+" + s;
     return s + "%";
+  };
+  /* percent ticks formatted by the tick step, so rounding never repeats a label */
+  VQ.pctTicks = function (scale, n) {
+    var t = scale.ticks(n || 5), step = t.length > 1 ? Math.abs(t[1] - t[0]) : 0.01;
+    var d = Math.max(0, Math.ceil(-Math.log10(step * 100) + 1e-9));
+    return { ticks: t, fmt: function (v) { return VQ.pct(v, d, true); } };
   };
   VQ.date = function (iso) {
     if (!iso) return "–";
@@ -152,10 +175,12 @@
 
   /* page state: horizon h, stock s, sector sec (ICB code). VQ.set(patch) writes the hash (replaceState) and emits "state"
      with the changed keys; every section listens and redraws. */
-  var ST = VQ.st = { h: "month", s: "", sec: "" };
+  var ST = VQ.st = { h: "month", s: "", sec: "", m: "" };
   (function () {
-    var o = VQ.hash();
+    var o = VQ.hash(), q = new URLSearchParams(location.search);
     if (VQ.HZ.indexOf(o.h) >= 0) ST.h = o.h;
+    if (!o.s && q.get("s")) o.s = q.get("s");
+    if (VQ.MODELS.indexOf(o.m) >= 0) ST.m = o.m;
     if (o.s) ST.s = o.s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     ST.sec = unslug(o.sec);
   })();
@@ -163,14 +188,18 @@
     var ch = [];
     Object.keys(patch).forEach(function (k) { if (k in ST && ST[k] !== (patch[k] || (k === "h" ? "month" : ""))) { ST[k] = patch[k] || (k === "h" ? "month" : ""); ch.push(k); } });
     if (!ch.length) return;
-    VQ.setHash({ h: ST.h === "month" ? "" : ST.h, s: ST.s, sec: slug(ST.sec) });
+    VQ.setHash({ h: ST.h === "month" ? "" : ST.h, s: document.getElementById("stock") && !document.body.classList.contains("vq-stockpage") ? ST.s : "",
+                 sec: slug(ST.sec), m: ST.m });
+    if (document.body.classList.contains("vq-stockpage") && ch.indexOf("s") >= 0)
+      history.replaceState(null, "", "?s=" + encodeURIComponent(ST.s) + location.hash);
     VQ.emit("state", { changed: ch });
   };
   VQ.hoverStock = function (s) { VQ.emit("hover-stock", { s: s || "" }); };
   /* open a stock in section 4 and bring it into view */
   VQ.goStock = function (s) {
-    VQ.set({ s: s });
     var sec = document.getElementById("stock");
+    if (!sec) { location.href = "stock.html?s=" + encodeURIComponent(s); return; }
+    VQ.set({ s: s });
     if (sec) sec.scrollIntoView({ behavior: VQ.reduced() ? "auto" : "smooth", block: "start" });
   };
 
@@ -178,10 +207,15 @@
   VQ.lazy = function (e, fn, margin) {
     if (!e) return;
     if (!("IntersectionObserver" in window)) { fn(); return; }
+    var done = false, run = function () { if (!done) { done = true; io.disconnect(); fn(); } };
     var io = new IntersectionObserver(function (es) {
-      if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fn(); }
+      if (es.some(function (x) { return x.isIntersecting; })) run();
     }, { rootMargin: margin || "400px" });
     io.observe(e);
+    /* mount everything once the page is idle, so a full-page capture or print is never blank */
+    /* not for a figure inside a closed details block: it has no width yet, and opening the block makes it intersect */
+    window.addEventListener("load", function () { setTimeout(function () { if (e.getClientRects().length) run(); }, 2500); });
+    window.addEventListener("beforeprint", run);
   };
 
   /* text width (Be Vietnam Pro) and label placement, as H.textW and H.place of the housing atlas */
@@ -282,14 +316,15 @@
     VQ.onLang(function () { var a = st.a, b = st.b; opts(); s0.value = a; s1.value = b; labels(); });
     function reset() { stop(); st.ended = false; st.i = null; st.a = 0; st.b = Math.max(0, o.n() - 1); opts(); labels(); }
     reset();
+    if (o.start != null && o.start >= 0) { st.i = o.start; labels(); }
     return { reset: reset, stop: function () { stop(); labels(); }, at: function () { return st.i; }, bars: [bar, bar2] };
   };
 
   /* horizon pills: <div class="hs-bar" data-hz-pills></div> */
-  VQ.pills = function (box, cur, onPick) {
+  VQ.pills = function (box, cur, onPick, list) {
     box.textContent = "";
     box.setAttribute("role", "group");
-    VQ.HZ.forEach(function (h) {
+    (list || VQ.HZ).forEach(function (h) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "hs-pill";
@@ -327,4 +362,5 @@
   VQ.onLang(status);
 
   window.VQ = VQ;
+  VQ.applyLocale();
 })();

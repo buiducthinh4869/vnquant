@@ -218,9 +218,9 @@
     var due = (g.baskets || []).some(function (b) { return b.horizons.month && b.horizons.month.status === "due"; });
     take.textContent = [g.launch ? fill(tx("launch"), { d: VQ.date(g.launch) }) : "", due ? totals(g) : tx("none")].filter(Boolean).join(" ");
     if (!(g.baskets || []).length) return;
-    chart(box.appendChild(el("div", "hs-plot")), g);
+    if ((g.cumulative || []).length) chart(box.appendChild(el("div", "hs-plot")), g);
     counts(box, g);
-    criteria(box, g);
+    if (gid === "o") criteria(box, g);
     ledgerTable(box, g, gid);
     misses(box, g);
   }

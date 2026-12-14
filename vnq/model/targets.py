@@ -22,8 +22,9 @@ def forward_returns(pn: Panel, H: int) -> tuple[pd.DataFrame, pd.Series]:
     """(R: ma trận lợi nhuận cửa sổ [mở cửa t+1, đóng cửa t+H] theo ngày lập dự báo t, ngày kết thúc cửa sổ)."""
     L = np.log1p(pn.ret.fillna(0).clip(lower=-0.99)).cumsum()
     cc = np.expm1(L.shift(-H) - L)                       # đóng cửa t -> đóng cửa t+H
-    gap = (pn.open_adj.shift(-1) / pn.close_adj - 1)     # đóng cửa t -> mở cửa t+1
-    gap = gap.where(np.isfinite(gap) & (pn.open_adj.shift(-1) > 0) & (pn.close_adj > 0) & ~pn.no_trade.shift(-1, fill_value=True), 0.0)
+    lc = pn.close_adj.where(~pn.no_trade & (pn.close_adj > 0)).ffill()   # đóng cửa có khớp gần nhất
+    gap = (pn.open_adj.shift(-1) / lc - 1)               # đóng cửa t -> mở cửa t+1
+    gap = gap.where(np.isfinite(gap) & (pn.open_adj.shift(-1) > 0) & (lc > 0) & ~pn.no_trade.shift(-1, fill_value=True), 0.0)
     R = (1 + cc) / (1 + gap) - 1
     end = pd.Series(pn.dates, index=pn.dates).shift(-H)
     R.loc[end.isna()] = np.nan  # cửa sổ chưa kết thúc: chưa có lợi nhuận

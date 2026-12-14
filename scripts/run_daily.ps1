@@ -36,6 +36,8 @@ if ($okDaily) {
         # month features and estimates use the data just taken; quarter and year are refreshed monthly
         Invoke-Step "features" @("features", "--freq", "month") | Out-Null
         Invoke-Step "model prep" @("model", "prep") | Out-Null
+        # v3: ICC, block B and the Kalman update for struct-1.0, before baskets and the weekly ranking are frozen
+        Invoke-Step "model v3-live" @("model", "v3-live") | Out-Null
     }
     if ($lastFriday) {
         Invoke-Step "model fm" @("model", "fm") | Out-Null   # monthly: payoffs of the periods that ended this month
