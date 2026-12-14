@@ -540,3 +540,5 @@ details.vq-all > ul { max-width: 40rem; }
 .hs-fig, .hs-plot svg { position: relative; z-index: 0; }
 .vq-dec svg text { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
 .vq-dec-h { font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); }
+.vq-key-dot::before { width: 7px; height: 7px; border-radius: 50%; opacity: 0.6; }
+.vq-table td.vq-grp { font-weight: 500; padding-top: 0.8rem; }

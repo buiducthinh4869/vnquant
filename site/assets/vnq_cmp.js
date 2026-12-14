@@ -63,7 +63,7 @@
         var r = rr[mm]; if (!r) return;
         var o = rr[mm === "struct-1.0" ? "fm-0.9" : "struct-1.0"] || {};
         var tr = body.insertRow();
-        [mm === "struct-1.0" ? t(hz) : "", mm, VQ.num(r.ic_mean, 3) + (mm === "struct-1.0" && r.ic_mean < o.ic_mean ? " · " + t("lose") : ""),
+        [mm === "struct-1.0" ? t(hz) : "", mm, VQ.num(r.ic_mean, 3),
          VQ.pct(r.q5_q1_net, 1), VQ.num(r.slope_within, 2), VQ.num(r.cover80 * 100, 0) + "%"].forEach(function (v) { tr.insertCell().textContent = v; });
       });
     });

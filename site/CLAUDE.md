@@ -6,16 +6,17 @@ Design system: the one of Thinh's personal site (`buiducthinh4869.github.io`, it
 
 ## Files
 
-- `index.html`: the one page, "Stock atlas" / "Bản đồ cổ phiếu" (prompt v2, docs/PLAN_v2.md). Status line at the top (model version, data date, grade per horizon, failure criteria H1–H4), the sticky bar (`.at-bar.vq-bar`: horizon pills Month / Quarter / Year, stock search, sector), then seven sections and three details blocks:
-  1. `#baskets` "Rổ theo dõi của mô hình, tháng MM/YYYY": frozen top and bottom baskets side by side (`vnq_baskets.js`).
-  2. `#ledger` "Kết quả đến nay": the full ledger, official results from the launch, the trial block apart (`vnq_ledger.js`).
-  3. `#rank` "Mô hình xếp các mã ra sao?": beeswarm, basket members outlined, top and bottom 5 labelled, Play over frozen weekly rankings (`vnq_rank.js`; screener in a details block, `vnq_screen.js`).
-  4. `#why` "Vì sao?": heatmap sector × signal group (`vnq_why.js`).
-  5. `#mech` "Cơ chế nào đang có phần bù?": small multiples of cumulative payoffs (`vnq_mech.js`) and the sector streamgraph of foreign and broker net buying (`vnq_flows.js`).
-  6. `#stock` "Một mã cụ thể": `vnq_stock.js` (estimates, profile, events, signals, past forecasts) and `vnq_stock2.js` (relative index with 80% fan, contributions over time, basket history).
-  7. `#track` "Kiểm định lịch sử": calibration by tenth and IC by year (`vnq_hist7.js`), test portfolio and grades (`vnq_track.js`). Never live results.
-  Details: `#about` Methods, `#rules` Publication rules (A–I in plain words), `#changelog`.
-- Old pages (`stock.html`, `stocks.html`, `screener.html`, `mechanisms.html`, `signals.html`, `reliability.html`, `methods.html`) are redirect stubs to `index.html#...&go=<section>`.
+- `index.html`: the one page, "Stock atlas" / "Bản đồ cổ phiếu" (prompt v3, docs/PLAN_v3.md). Title, opening screen (`.vq-hero`: three numbers and a small copy of figure 3, `vnq_v3.js` + `vnq_miss.js`), status line, sticky bar, then:
+  1. `#dots`: highest and lowest 12 per horizon (week, month, quarter, year) and model, with 80% range and P(beat); model pills default to `forecasts_v3.json` `default_model` (fm-0.9 while v1.0 loses, QUESTIONS_v3 Q8) (`vnq_v3.js`).
+  2. `#icc`: ICC relative to the median against the 12-month return over the market, Play over quarter ends; not-due outcomes hollow on the axis (`vnq_icc.js`).
+  3. `#miss`: estimate against outcome, cumulative fit with 90% band, Play by month, error decomposition below (`vnq_miss.js`).
+  4. `#learn`: κ and β posterior bands per horizon, ω by sector (`vnq_learn.js`).
+  5. `#trust`: reliability and share outside the 80% range over time, both models (`vnq_learn.js`).
+  6. `#compare`: cumulative top − bottom fifth after costs (2020–2022) and the validation table (`vnq_cmp.js`); then `#baskets` and `#ledger` (unnumbered).
+  7. `#track`: historical tests of fm-0.9.
+  Details: `#fm09` (the fm-0.9 figures `#rank`, `#why`, `#mech`), `#about` Methods (with model v1.0), `#rules`, `#changelog`.
+- `stock.html?s=SYM`: one stock (`body.vq-stockpage`): `#stock3` (`vnq_stock3.js`: card of both models, ICC vs sector, ROE and fade, blocks A and B, past estimates) and `#stock` (fm-0.9 figures, `vnq_stock.js`, `vnq_stock2.js`). `VQ.goStock` opens this page when the current page has no `#stock`.
+- Old pages (`stocks.html`, `screener.html`, `mechanisms.html`, `signals.html`, `reliability.html`, `methods.html`) are redirect stubs to `index.html#...&go=<section>`.
 - `assets/style.css`, `assets/site.js` (copied from the personal site), `assets/vnq_core.js` (`window.VQ`: loading, language, numbers, colours, tooltip, hash state `VQ.st` / `VQ.set`, events `state` and `hover-stock`, `VQ.lazy`, `VQ.place`, `VQ.player`), `assets/vnq_page.js` (bar, status line, `#go=`). Each JS file under 40 KB, own `TX` table, redraws on `langchange`.
 - Load order: `site.js`, D3 7.9.0 (cdnjs, defer), `vnq_core.js`, `vnq_page.js`, then the section scripts (defer).
 - `data/`: written only by `python -m vnq publish` (and `ledger.json` / `ledger.csv` copied from `ledger/` by it). Never edit by hand.
@@ -51,6 +52,14 @@ Vietnamese wording: short sentences, no strong adjectives, no quotation marks fo
 - `ledger.json` (+ `ledger.csv`): from `python -m vnq score`, see `vnq/ledger.py`: `official` and `trial` {launch, baskets (newest first, per horizon top / bottom / spread results, stocks, misses with decomposition and events, corrections), cumulative [[date, top, bottom, spread, market]], counts, criteria}, `weekly`, `stocks` (per stock basket history), `integrity`.
 - `stock/{SYM}.json`: as before (horizons month, quarter, year; profile; feature_pct; history), plus `rel` [[date, index]] (return relative to the market, 5 years, every 5 sessions, 100 at the start; not a price) and `contrib` [[date, {trend, liquidity, flows, fundamentals, missing, base}]] (month estimate, last 36 months).
 - `screener.json`: unchanged.
+- v3 (`vnq/publish_v3.py`; percent values are in points, shares as fractions as noted):
+  - `forecasts_v3.json`: `default_model`, `v1_loses_ic` {hz: bool}, `round_trip_cost`, `models` {fm-0.9 | struct-1.0: {week, month, quarter, year: {date, n, gate, conf, rows [[s, rank, mu, lo80, hi80, p_beat]]}}} (shares).
+  - `model_compare.json`: `rows` (results/v3/compare_v3.csv: ic_mean, ic_t, q5_q1_net, calib_slope, slope_within, p_slope_pos, cover80, brier, n_periods), `valid_spread` {model: {hz: [[date, net spread]]}}, `ledger` (live counts per model, group, horizon).
+  - `posterior.json`: `path` {hz: [[date, κ mean, κ sd, β mean, β sd]]} (validation run), `v1` {hz: {a, kappa, d_miss, beta: [mean, sd, P(>0)], as_of}}, `kappa_order`, `omega` [[sector, mean, lo90, hi90, n pairs]], `omega_all`, `omega_cutoff`.
+  - `icc.json`: `frames` [{date, rows [[s, sector, ICC − median (points), 12-month return over the market (points) or null]]}].
+  - `miss.json`: month, `models` {model: {dates, points [[period index, estimate, outcome]] (1 in 2 stocks), fit [[a, b, Vaa, Vab, Vbb]] cumulative, clustered by date, decomp [[date, rms common, rms idiosyncratic]]}} (points).
+  - `calib_v3.json`: {model: {hz: {reliability [[stated p, share beat, n]], outside80 [[date, share]], brier}}}.
+  - `stock/{SYM}.json` key `v3`: `now` {model: {hz: [rank, n, mu, lo, hi, p]}}, `icc` [[date, ICC − median, sector median]], `fade` {date, omega, med, path [[years, ROE]]}, `roe` [[known_date, ROE]], `ab` [[date, A, B]], `past` [[date, estimate, outcome or null]] (points; validation run before 2023, v1.0 from 2023).
 - `mechanisms.json`: `features`, `groups`, `cum` {dates, seg, hi_vol, lam, bounds}, `flows` {months, sessions, sectors, foreign, prop} (VND bn net buying per sector and month).
 - `track_record.json`: per horizon `ic` (no live dates), `ic_valid`, `ic_holdout`, `ic_year` [[year, mean, n, segment]], `calib` {valid, holdout: [[tenth, mean estimate, mean actual, n]]}; month also `portfolio` (valid and holdout only) and `dsr` {sr_month, dsr, n_trials, n_months}.
 
