@@ -41,6 +41,29 @@
     <p class="vq-status"></p>
   </div>
 
+  <section class="at-sec vq-topsec" id="top" aria-labelledby="h-top">
+    <div class="at-head">
+      <h2 id="h-top"><span data-l="en">Five stocks ranked highest, five ranked lowest</span><span data-l="vi" lang="vi">Năm mã xếp cao nhất, năm mã xếp thấp nhất</span></h2>
+      <p class="at-how"><span data-l="en">Each line is the return over the market the model estimates for one stock, from today out to one year. The black line is the market. Pick a horizon to rank by; hover the chart to read the value at each horizon. The matrix and the small curves below show the same ten stocks.</span><span data-l="vi" lang="vi">Mỗi đường là lợi suất vượt thị trường mô hình kỳ vọng cho một mã, từ hôm nay đến một năm. Đường đen là thị trường. Chọn tầm để xếp hạng; rê chuột lên hình để đọc giá trị ở từng tầm. Ma trận và các hình nhỏ bên dưới cho thấy cùng mười mã đó.</span></p>
+    </div>
+    <figure class="hs-fig vq-tb" data-vq="top">
+      <div class="hs-bar vq-tb-bar"></div>
+      <div class="vq-tb-past" hidden><label class="vq-tb-lb"><input type="range" min="0" max="0" step="1" value="0"></label><span class="vq-tb-date"></span><span class="vq-tb-kind"></span></div>
+      <div class="vq-tb-prog"><i></i></div>
+      <p class="hs-take" aria-live="polite"></p>
+      <p class="vq-tb-take2"></p>
+      <div class="hs-legend vq-tb-lg"></div>
+      <div class="hs-plot vq-tb-main"></div>
+      <div class="vq-tb-card" hidden aria-live="polite"></div>
+      <div class="vq-tb-sub">
+        <div><div class="vq-tb-cap vq-tb-capE"><span></span><span></span></div><div class="vq-tb-heat"></div></div>
+        <div><div class="vq-tb-cap vq-tb-capF"><span></span><span></span></div><div class="vq-tb-sm"></div></div>
+      </div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
   <div class="at-scope">
   <div class="at-bar vq-bar">
     <div class="hs-bar vq-hz" role="group"></div>
@@ -376,6 +399,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
 <script src="assets/vnq_core.js" defer></script>
 <script src="assets/vnq_page.js" defer></script>
+<script src="assets/vnq_top.js" defer></script>
 <script src="assets/vnq_v3.js" defer></script>
 <script src="assets/vnq_icc.js" defer></script>
 <script src="assets/vnq_miss.js" defer></script>

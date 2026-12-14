@@ -550,9 +550,19 @@ def publish():
     if v3:
         mp = SITE_DATA / "meta.json"
         write(mp, {**json.loads(mp.read_text(encoding="utf-8")), "v3": v3})
+    # v4 (docs/PLAN_v4.md): mục mở đầu năm mã cao nhất, năm mã thấp nhất; đọc các file vừa ghi ở trên
+    if (SITE_DATA / "forecasts_v3.json").exists():
+        from .publish_v4 import publish_v4
+        publish_v4()
     print(f"publish ({stt}): data {data_date:%Y-%m-%d}, " + ", ".join(f"{hz} {h['T']:%Y-%m-%d} n={len(h['cur'])} mức {h['grade']['grade']}" for hz, h in H.items()))
 
 
 def cli(argv):
-    argparse.ArgumentParser(prog="vnq publish").parse_args(argv)
+    ap = argparse.ArgumentParser(prog="vnq publish")
+    ap.add_argument("--top-only", action="store_true", help="chỉ ghi lại top_bottom.json từ site/data hiện có")
+    a = ap.parse_args(argv)
+    if a.top_only:
+        from .publish_v4 import publish_v4
+        publish_v4()
+        return
     publish()
