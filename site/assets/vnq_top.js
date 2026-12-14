@@ -5,51 +5,14 @@
 (function () {
   "use strict";
   var VQ = window.VQ;
-  var TX = {
-    en: { hz0: "Week", hz1: "Month", hz2: "Quarter", hz3: "Year", h0: "week", h1: "month", h2: "quarter", h3: "year",
-          rankby: "Rank by", play: "▶ Step through the four horizons", pause: "❚❚ Pause", all: "Show all {n} stocks",
-          cone: "Show the 80% range", past: "Past rankings", now: "Back to today", model: "Model",
-          m_fm: "fm-0.9 (benchmark)", m_st: "struct-1.0 (new)", today: "today", x1: "1 week", x2: "1 month", x3: "1 quarter",
-          x4: "1 year", s1: "week", s2: "month", s3: "qtr", s4: "year", mkt: "Market", up: "Furthest above the market:", dn: "Furthest below the market:",
-          take: "At the {h} horizon, {m} ranks {a} highest ({x} over the market) and {b} lowest ({y}). The gap between the two is {g} percentage points.",
-          takep: "On {d}, the model ranked {a} highest at the month horizon ({x}) and {b} lowest ({y}), out of {n} stocks.",
-          week: "At the week horizon the gaps between stocks are very small; the model can hardly tell them apart.",
-          gate: "At this horizon the model has not passed its test: no clear difference yet.",
-          rebuilt: "Rebuilt with today's rules for that date, among the stocks in today's list; not a table published at the time. Only the month horizon is kept for past dates.",
-          frozen: "The table frozen on that date. Only the month horizon is kept for past dates.",
-          slider: "Ranking date", heat: "Stock × horizon", heatn: "darker means further above or below the market",
-          sm: "Each stock's curve", smn: "from week to year", est: "Estimate", estp: "Month estimate on {d}",
-          rank: "Rank at the {h} horizon {r} of {n}", pbeat: "P(beats the market) {p}", prof: "P/E {pe} · P/B {pb} · ROE {roe}",
-          profnow: "today", cap: "market cap VND {c} bn", spark: "Month rank, last {k} month-ends: {a} → {b}",
-          open: "Open the stock page", close: "Close",
-          days: "{n} sessions", weeks: "about {n} weeks", months: "{n} months",
-          note: "Estimated return over the market from the open of {f}, model {m}, {n} liquid stocks. At the month horizon the 80% range of a typical stock runs from about {lo} to {hi}, far wider than the gaps between the lines.", notep: "Month estimates of the model on past ranking dates, rebuilt with today's rules; P/E, P/B and ROE in the card are today's values." },
-    vi: { hz0: "Tuần", hz1: "Tháng", hz2: "Quý", hz3: "Năm", h0: "tuần", h1: "tháng", h2: "quý", h3: "năm",
-          rankby: "Xếp theo tầm", play: "▶ Chạy qua bốn tầm", pause: "❚❚ Tạm dừng", all: "Hiện cả {n} mã",
-          cone: "Hiện khoảng 80%", past: "Xem các kỳ trước", now: "Về hôm nay", model: "Mô hình",
-          m_fm: "fm-0.9 (đối chứng)", m_st: "struct-1.0 (mới)", today: "hôm nay", x1: "1 tuần", x2: "1 tháng", x3: "1 quý",
-          x4: "1 năm", s1: "tuần", s2: "tháng", s3: "quý", s4: "năm", mkt: "Thị trường", up: "Vượt thị trường nhiều nhất:", dn: "Kém thị trường nhiều nhất:",
-          take: "Ở tầm {h}, {m} xếp {a} cao nhất ({x} so với thị trường) và {b} thấp nhất ({y}). Chênh lệch giữa hai mã là {g} điểm phần trăm.",
-          takep: "Ngày {d}, mô hình xếp {a} cao nhất ở tầm tháng ({x}) và {b} thấp nhất ({y}), trong {n} mã.",
-          week: "Ở tầm tuần, chênh lệch giữa các mã rất nhỏ; mô hình gần như không phân biệt được.",
-          gate: "Ở tầm này mô hình chưa qua phép thử: chưa thấy khác biệt rõ.",
-          rebuilt: "Bảng dựng lại bằng quy tắc hiện tại cho ngày đó, trong các mã có trong danh sách hôm nay; không phải bảng đã công bố lúc ấy. Các kỳ trước chỉ có tầm tháng.",
-          frozen: "Bảng đã đóng băng vào ngày đó. Các kỳ trước chỉ có tầm tháng.",
-          slider: "Ngày xếp hạng", heat: "Ma trận mã × tầm", heatn: "màu đậm là vượt hoặc kém thị trường nhiều",
-          sm: "Đường kỳ hạn của từng mã", smn: "từ tuần đến năm", est: "Dự báo", estp: "Ước lượng tầm tháng ngày {d}",
-          rank: "Hạng tầm {h} {r}/{n}", pbeat: "P(vượt thị trường) {p}", prof: "P/E {pe} · P/B {pb} · ROE {roe}",
-          profnow: "hiện tại", cap: "vốn hóa {c} tỷ đ", spark: "Hạng tầm tháng, {k} cuối tháng gần nhất: {a} → {b}",
-          open: "Mở trang của mã", close: "Đóng",
-          days: "{n} phiên", weeks: "khoảng {n} tuần", months: "{n} tháng",
-          note: "Lợi suất vượt thị trường kỳ vọng, tính từ phiên mở cửa {f}, mô hình {m}, {n} mã đủ thanh khoản. Ở tầm tháng, khoảng 80% của một mã điển hình rộng từ khoảng {lo} đến {hi}, lớn hơn nhiều so với chênh lệch giữa các đường.", notep: "Ước lượng tầm tháng của mô hình ở các ngày xếp hạng trước, dựng lại bằng quy tắc hiện tại; P/E, P/B và ROE trong thẻ là giá trị hiện tại." }
-  };
+  var TX = VQ.TX_TOP;
   var t = k => VQ.tx(TX, k);
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); };
   var UPS = ["#5a2c12", "#7a401d", "#9a5b2c", "#b77a4c", "#cf9b6f"], DNS = ["#1d3445", "#2e4a5c", "#4b6675", "#6b8796", "#93aab6"];
   var txc = c => c === "#cf9b6f" || c === "#93aab6" ? d3.color(c).darker(0.9).formatHex() : c;
   var OTHER = "#b9b5ac", INK = "#23272b", DAYS = [0, 5, 21, 63, 252];
-  var D, S = { hz: 1, model: "", all: false, wide: false, past: false, pi: 0 }, rows = [], ten = [], prevTen = {}, colOf = {};
-  var hov = null, pin = null, fig, el = {}, L = {}, playing = null, drawn = false, cone = null;
+  var D, S = { hz: 1, model: "", all: true, wide: false, past: false, pi: 0 }, rows = [], ten = [], prevTen = {}, colOf = {};
+  var hov = null, pin = null, selP = null, fig, el = {}, L = {}, playing = null, drawn = false, cone = null;
   var T = ms => VQ.reduced() ? 0 : ms;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var small = function () { return L.W < 600; };
@@ -128,16 +91,18 @@
     g1.setAttribute("role", "group");
     mk("span", "vq-tb-lb", t("rankby"), g1);
     [0, 1, 2, 3].forEach(function (h) { pill(g1, t("hz" + h), !S.past && S.hz === h, function () { stop(); S.past = false; go(h); }); });
-    el.play = pill(g1, playing ? t("pause") : t("play"), !!playing, function () { playing ? stop() : play(); }, "vq-tb-play");
+    var sh = small();
+    el.play = pill(g1, playing ? (sh ? "❚❚" : t("pause")) : (sh ? "▶" : t("play")), !!playing, function () { playing ? stop() : play(); }, "vq-tb-play");
+    if (sh) el.play.setAttribute("aria-label", t("play"));
     var g2 = mk("div", "vq-tb-grp", null, bar);
-    pill(g2, fill(t("all"), { n: VQ.num(rows.length) }), S.all, function () { S.all = !S.all; update(600); });
-    if (!S.past) pill(g2, t("cone"), S.wide, function () { S.wide = !S.wide; update(700); });
-    if (hasPast() && S.hz === 1) pill(g2, S.past ? t("now") : t("past"), S.past, function () { setPast(!S.past); });
+    pill(g2, fill(t(sh ? "allS" : "all"), { n: VQ.num(rows.length) }), S.all, function () { S.all = !S.all; update(600); });
+    if (!S.past) pill(g2, sh ? "80%" : t("cone"), S.wide, function () { S.wide = !S.wide; update(700); });
+    if (hasPast() && S.hz === 1) pill(g2, S.past ? t("now") : t(sh ? "pastS" : "past"), S.past, function () { setPast(!S.past); });
     if (D.models.length > 1 && !S.past) {
       var g3 = mk("div", "vq-tb-grp", null, bar);
       g3.setAttribute("role", "group");
       mk("span", "vq-tb-lb", t("model"), g3);
-      D.models.forEach(function (m) { pill(g3, mName(m), S.model === m, function () { if (S.model !== m) { setModel(m); if (VQ.set) VQ.set({ m: m }); } }); });
+      D.models.forEach(function (m) { pill(g3, sh ? m : mName(m), S.model === m, function () { if (S.model !== m) { setModel(m); if (VQ.set) VQ.set({ m: m }); } }); });
     }
     if (fi >= 0) { var nb = bar.querySelectorAll("button")[fi]; if (nb) nb.focus(); }
     el.pastRow.hidden = !S.past;
@@ -159,7 +124,7 @@
   function stop() {
     if (playing) { clearInterval(playing); playing = null; }
     if (el.prog) { el.prog.style.transition = "none"; el.prog.style.width = "0"; }
-    if (el.play) { el.play.textContent = t("play"); el.play.setAttribute("aria-pressed", "false"); }
+    if (el.play) { el.play.textContent = small() ? "▶" : t("play"); el.play.setAttribute("aria-pressed", "false"); }
   }
   function play() {
     S.past = false;
@@ -175,7 +140,7 @@
     };
     playing = setInterval(step, 3500);
     step();
-    el.play.textContent = t("pause");
+    el.play.textContent = small() ? "❚❚" : t("pause");
     el.play.setAttribute("aria-pressed", "true");
   }
 
@@ -216,6 +181,7 @@
   }
   function showTip(r, ev) {
     var tip = el.tip;
+    if (wideOn()) { tip.hidden = true; return panel(r); }
     if (!r) { tip.hidden = true; return; }
     if (small() || coarse || (ev && ev.pointerType === "touch")) { tip.hidden = true; return showCard(r); }
     cardNodes(r, tip);
@@ -243,6 +209,42 @@
     x.type = "button";
     x.addEventListener("click", function () { pin = null; c.hidden = true; setHover(null); });
   }
+  function wideOn() { return !!(el.panel && el.panel.offsetWidth > 0); }
+  /* side panel (wide screens): the hovered stock, else the clicked one, else rank 1 */
+  function panel(r) {
+    if (!wideOn() || !ten.length) return;
+    var find = function (s) { return rows.filter(function (x) { return x.s === s; })[0]; };
+    r = (r && find(r.s)) || (selP && find(selP.s)) || ten[0];
+    var b = el.panel, o = r.o, h = hzNow(), c = colOf[o.s] || INK;
+    b.textContent = "";
+    var hd = mk("div", "vq-tp-h", null, b);
+    mk("span", "vq-tp-s", o.s, hd).style.color = txc(c);
+    mk("span", "vq-tb-cm", fill(t("pnl"), { r: r.r[h], n: VQ.num(S.past ? D.past.n[S.pi] : rows.length), h: t("h" + h) }), hd);
+    mk("div", "vq-tp-n", nm(o), b);
+    mk("div", "vq-tb-cm", [VQ.lang() === "vi" ? o.sec_vi : o.sec_en, o.bd, o.cap == null ? null : fill(t("cap"), { c: VQ.num(o.cap) })].filter(Boolean).join(" · "), b);
+    mk("div", "vq-tp-lb", t("prng"), b);
+    var W = Math.max(220, b.clientWidth - (parseFloat(getComputedStyle(b).paddingLeft) || 0)), rh = 30, x1 = 58, x2 = W - 96;
+    var sv = d3.select(b).append("svg").attr("width", W).attr("height", 4 * rh + 18).attr("aria-hidden", "true");
+    sv.append("text").attr("x", W - 2).attr("y", 10).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#6b6f72").text(S.past ? "" : t("pp"));
+    [0, 1, 2, 3].forEach(function (k) {
+      var y0 = 16 + k * rh, yc = y0 + rh / 2, v = r.m[k], lo = r.lo && r.lo[k], hi = r.hi && r.hi[k];
+      var g = sv.append("g");
+      if (k === h) g.append("rect").attr("x", 0).attr("y", y0 + 2).attr("width", W).attr("height", rh - 4).attr("rx", 3).attr("fill", "#efe9dc");
+      g.append("text").attr("x", 6).attr("y", yc).attr("dominant-baseline", "middle").attr("font-size", 12).attr("font-weight", k === h ? 500 : 400).attr("fill", INK).text(t("hz" + k));
+      if (v == null) { g.append("text").attr("x", (x1 + x2) / 2).attr("y", yc).attr("dominant-baseline", "middle").attr("text-anchor", "middle").attr("fill", "#6b6f72").text("–"); return; }
+      var e = Math.max(Math.abs(v) * 1.4, lo == null ? 0 : Math.abs(lo), hi == null ? 0 : Math.abs(hi)) || 1, sc = d3.scaleLinear().domain([-e, e]).range([x1, x2]);
+      g.append("line").attr("x1", sc(0)).attr("x2", sc(0)).attr("y1", y0 + 6).attr("y2", y0 + rh - 6).attr("stroke", INK).attr("stroke-width", 1);
+      if (lo != null) g.append("line").attr("x1", sc(lo)).attr("x2", sc(hi)).attr("y1", yc).attr("y2", yc).attr("stroke", OTHER).attr("stroke-width", 3).attr("stroke-linecap", "round");
+      g.append("circle").attr("cx", sc(v)).attr("cy", yc).attr("r", k === h ? 5 : 4).attr("fill", c);
+      g.append("text").attr("x", x2 + 10).attr("y", yc).attr("dominant-baseline", "middle").attr("font-size", 12).attr("fill", txc(c)).text(pc(v, dp(k)));
+      if (!S.past) g.append("text").attr("x", W - 2).attr("y", yc).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-size", 11).attr("fill", "#6b6f72").text(VQ.num(r.p[k], 0) + "%");
+    });
+    mk("div", "vq-tb-cm", fill(t("prof"), { pe: VQ.num(o.pe, 1), pb: VQ.num(o.pb, 2), roe: o.roe == null ? "–" : VQ.num(o.roe, 1) + "%" }) + (S.past ? " (" + t("profnow") + ")" : ""), b);
+    spark(o, b);
+    var a = mk("a", "vq-tp-a", t("open"), b);
+    a.href = "stock.html?s=" + encodeURIComponent(o.s);
+    mk("p", "vq-tb-cm vq-tp-hint", t("hint"), b);
+  }
   function setHover(r, ev) {
     if (r !== hov) { hov = r; paint(); }
     if (r || !pin) showTip(r, ev);
@@ -255,14 +257,14 @@
       .on("pointerleave", function (e) { if (e.pointerType === "mouse") setHover(null, e); })
       .on("focus", function (e, d) { setHover(d.r || d, { target: this }); })
       .on("blur", function () { if (!pin) setHover(null); })
-      .on("click", function (e, d) { var r = d.r || d; if (small() || coarse || e.pointerType === "touch") { setHover(r, e); showCard(r); } else openStock(r); })
+      .on("click", function (e, d) { var r = d.r || d; if (small() || coarse || e.pointerType === "touch") { setHover(r, e); showCard(r); } else if (wideOn()) { selP = r; panel(r); } else openStock(r); })
       .on("keydown", function (e, d) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStock(d.r || d); } if (e.key === "Escape") { pin = null; el.card.hidden = true; setHover(null); } });
   }
 
   /* main figure: term curves */
   function layout() {
     var W = Math.max(280, el.main.clientWidth), sm = W < 600;
-    L = { W: W, H: sm ? 320 : 420, mg: { l: sm ? 40 : 50, r: sm ? 46 : 124, t: 16, b: 30 } };
+    L = { W: W, H: sm ? 320 : 460, mg: { l: sm ? 40 : 50, r: sm ? 46 : 124, t: 16, b: 30 } };
     var mg = L.mg, H = L.H;
     L.x = d3.scaleLinear().domain([0, Math.log(253)]).range([mg.l, W - mg.r]);
     L.X = d => L.x(Math.log(1 + d));
@@ -283,6 +285,10 @@
     L.mk = L.gMk.append("line").attr("x1", mg.l).attr("x2", W - mg.r).attr("stroke", INK).attr("stroke-width", 1.8);
     L.mkT = L.gMk.append("text").attr("x", sm ? mg.l + 4 : W - mg.r + 8).attr("font-size", sm ? 11 : 12).attr("font-weight", 500).attr("fill", INK).attr("dominant-baseline", "middle");
     L.gTen = M.append("g");
+    L.brk = M.append("g").style("pointer-events", "none");
+    L.brkP = L.brk.append("path").attr("fill", "none").attr("stroke", INK).attr("stroke-width", 1);
+    L.brkT = L.brk.append("text").attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-size", sm ? 11 : 12).attr("fill", INK)
+      .attr("stroke", "#faf9f5").attr("stroke-width", 4).attr("paint-order", "stroke").attr("stroke-linejoin", "round");
     L.gCur = M.append("g").style("pointer-events", "none");
     L.curL = L.gCur.append("line").attr("y1", mg.t).attr("y2", H - mg.b).attr("stroke", INK).attr("stroke-width", 0.8).attr("stroke-dasharray", "3 3").attr("opacity", 0);
     L.curT = L.gCur.append("text").attr("y", mg.t + 10).attr("font-size", 11).attr("fill", INK).attr("text-anchor", "middle").attr("opacity", 0);
@@ -298,6 +304,7 @@
     }).on("pointerleave", function (ev) { if (ev.pointerType === "mouse") { setHover(null, ev); cursor(null); } })
       .on("click", function (ev) {
         var p = d3.pointer(ev), r = nearest(L.x.invert(Math.max(mg.l, Math.min(W - mg.r, p[0]))), p[1], 22);
+        if (ev.pointerType === "mouse" && wideOn()) { if (r) { selP = r; panel(r); } return; }
         if (ev.pointerType === "mouse" && !small()) { openStock(r); return; }
         if (r) { setHover(r, ev); showCard(r); }
       });
@@ -394,6 +401,9 @@
         if (!VQ.reduced() && !instant) rg.interrupt().attr("r", 4).attr("opacity", 0.9).transition().delay(dur + i * 40).duration(900).ease(d3.easeCubicOut).attr("r", 13).attr("opacity", 0);
         else rg.interrupt().attr("opacity", 0);
       });
+    var A = ten[0], B = ten[9], xb = L.X(DAYS[h + 1]) - 20, ya = L.y(A.m[h]), yb = L.y(B.m[h]);
+    L.brkP.transition(tr).attr("d", "M" + (xb + 5) + "," + ya + "H" + xb + "V" + yb + "H" + (xb + 5));
+    L.brkT.text(fill(t(small() ? "gaps" : "gap"), { g: VQ.num(A.m[h] - B.m[h], dp(h)) })).transition(tr).attr("x", xb - 6).attr("y", Math.abs((ya + yb) / 2 - L.y(0)) < 12 ? L.y(0) - 13 : (ya + yb) / 2);
     labels(VQ.reduced() || instant ? null : tr, null);
   }
 
@@ -535,6 +545,7 @@
     drawSmall(instant ? 0 : dur);
     texts();
     paint();
+    panel(hov);
     if (pin) { var p = rows.filter(r => r.s === pin.s)[0]; if (p) showCard(p); else { pin = null; el.card.hidden = true; } }
   }
 
@@ -555,7 +566,8 @@
     el.sm = f.querySelector(".vq-tb-sm");
     el.capE = f.querySelector(".vq-tb-capE");
     el.capF = f.querySelector(".vq-tb-capF");
-    el.note = f.querySelector(".hs-note");
+    el.note = f.querySelector(".vq-tb-note");
+    el.panel = f.querySelector(".vq-tb-panel");
     el.tip = mk("div", "vq-tb-tip", null, f);
     el.tip.hidden = true;
     var raf = 0;
