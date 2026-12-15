@@ -1,11 +1,12 @@
-# HANDOFF (v6, 15/12/2026, phiên 3)
+# HANDOFF (v6, 15/12/2026, phiên 4)
 
-Kế hoạch: docs/PLAN_v6.md. Spec atlas: docs/ATLAS_SPEC.md. Trang cá nhân làm ở worktree `D:\pa-stocks` (nhánh `stock-atlas`, đã rebase lên origin/main 82d54d92 có atlas thương mại điện tử; commit WIP chỉ ở máy). `D:\buiducthinh4869.github.io` (main) là của phiên khác: không đụng.
+Kế hoạch: docs/PLAN_v6.md. Spec atlas: docs/ATLAS_SPEC.md. Trang cá nhân làm ở worktree `D:\pa-stocks` (nhánh `stock-atlas`, commit WIP chỉ ở máy, mới nhất f44970cd). `D:\buiducthinh4869.github.io` (main) là của phiên khác: không đụng.
 
-Đã xong:
-- vnquant: Q4, Q2 log, IO_MAP bản chốt (code + docs), PREREG, tầng 1 (cổng KHÔNG đạt; docs/TIER1_v5.md), atlas-export + tests/test_atlas_export.py, scripts/qa_atlas.py, QUESTIONS_v6.md, site/ thành trang chuyển hướng + site/CLAUDE.md.
-- PERSONAL (D:\pa-stocks): menu Atlases: mục Stocks trỏ stocks.html trên 11 trang (giữ menu hai nhóm của website); stocks.html (nav, primer, About), stocks_core.js, stocks_bar.js (thanh trang), stocks_sect.js (19 màu ngành, đã kiểm), stocks_terms.js, stocks.css.
+Đã xong và commit: tầng 1 (cổng không đạt), DSR Q2, atlas-export + test, qa_atlas.py, chuyển hướng site/, toàn bộ stocks.html (hero, thanh trang, Phần I–IV, About), cache tag `?v=20261215e`, mục Stock atlas trong CLAUDE.md của trang cá nhân. Test vnquant: 152 passed. Bản nháp docs/REPORT_v6.md (còn chỗ QA và review).
 
-Đang chạy (subagent, phiên 3): hero (stocks_hero_*), Phần I–II (stocks_p1*/p2*), Phần III–IV (stocks_p3*/p4*), Q2 chạy lại danh mục quý/năm cho DSR, reviewer giai đoạn 4. Nếu mất: xem tệp đã có trong D:\pa-stocks\assets và giao lại theo ATLAS_SPEC.
-
-Còn lại sau khi các phần xong: chạy `python -X utf8 scripts/qa_atlas.py` (system python, server: cd D:\pa-stocks; python -m http.server 8811 --bind 127.0.0.1), sửa lỗi; test vnquant; reviewer code + reviewer ảnh chụp; mục "Stock atlas" trong D:\pa-stocks\CLAUDE.md; cache tag mới; REPORT_v6, PROGRESS; push: stock-atlas → main của trang cá nhân (gộp sạch, chờ Pages, QA trực tiếp), v5 → main vnquant.
+Còn lại:
+1. QA: server `cd D:\pa-stocks; python -m http.server 8811 --bind 127.0.0.1`; `python -X utf8 scripts/qa_atlas.py --root D:/pa-stocks` (system python). Sửa lỗi.
+2. Một reviewer code (phạm vi: tệp stocks_*, atlas_export, tier1) + một reviewer ảnh chụp (report/shots/atlas).
+3. Điền REPORT_v6, PROGRESS.
+4. Push trang cá nhân: trong D:\pa-stocks `git fetch origin; git rebase origin/main` (gộp WIP thành 1 commit), `git push origin stock-atlas:main`; chờ Pages; `python -X utf8 scripts/qa_atlas.py --base https://buiducthinh4869.github.io --quick`. Hỏng 3 lần thì revert.
+5. vnquant: `git checkout main; git merge --no-ff v5; git push origin main` (không commit report/, results/final_config.json).
