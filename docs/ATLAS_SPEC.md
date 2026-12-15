@@ -2,7 +2,7 @@
 
 Đọc trước: `D:\vnquant\docs\PLAN_v6.md` (mục Phần B, nhất là B2–B4), `D:\buiducthinh4869.github.io\CLAUDE.md` (Design rules, Housing atlas, Trade atlas, Hero version 2.0), `D:\vnquant\site\CLAUDE.md` (quy tắc chữ, màu, pháp lý, hợp đồng dữ liệu cũ). Trang cá nhân thắng khi khác nhau.
 
-PERSONAL = `D:\buiducthinh4869.github.io` (nhánh `stock-atlas`, đã tạo; KHÔNG commit, KHÔNG push: người điều phối commit). Không sửa tệp của atlas khác (trade_*, housing_*, carbon_*, storm, atlas_toc.*). Không đụng `assets/ecom_*.js` (việc của người khác).
+PERSONAL cho việc này = worktree `D:\pa-stocks` (nhánh `stock-atlas`; thư mục `D:\buiducthinh4869.github.io` là của phiên khác đang làm atlas thương mại điện tử: KHÔNG đọc ghi ở đó trừ CLAUDE.md và tệp atlas cũ để tham khảo; KHÔNG commit, KHÔNG push: người điều phối commit). Không sửa tệp của atlas khác (trade_*, housing_*, carbon_*, storm, atlas_toc.*). Không đụng `assets/ecom_*.js` (việc của người khác).
 
 ## Ai sở hữu tệp nào (chỉ sửa tệp của mình)
 
@@ -49,7 +49,7 @@ Mỗi phần tự thêm `<link rel="stylesheet" href="assets/stocks_<x>.css?v=20
 
 ## Kiểm thử tại chỗ
 
-Máy chủ tĩnh đã chạy ở http://127.0.0.1:8811/ (gốc PERSONAL). Ảnh chụp: Python hệ thống có Playwright (`python`, KHÔNG phải venv của vnquant), ví dụ viết một script nhỏ trong thư mục scratch của bạn, chụp `http://127.0.0.1:8811/stocks.html` ở 1440 và 375 px, EN và VI (bấm nút `button[data-lang=vi]`), in lỗi console và `document.documentElement.scrollWidth`. Lưu ảnh vào `D:\vnquant\report\shots\atlas\dev_<phần>\`. `node --check <tệp>` cho cú pháp. Kích thước: `wc -c assets/stocks_*.js`.
+Máy chủ tĩnh đã chạy ở http://127.0.0.1:8811/ (gốc D:\pa-stocks). Ảnh chụp: Python hệ thống có Playwright (`python`, KHÔNG phải venv của vnquant), ví dụ viết một script nhỏ trong thư mục scratch của bạn, chụp `http://127.0.0.1:8811/stocks.html` ở 1440 và 375 px, EN và VI (bấm nút `button[data-lang=vi]`), in lỗi console và `document.documentElement.scrollWidth`. Lưu ảnh vào `D:\vnquant\report\shots\atlas\dev_<phần>\`. `node --check <tệp>` cho cú pháp. Kích thước: `wc -c assets/stocks_*.js`.
 
 ## Báo cáo cuối của mỗi phần
 
