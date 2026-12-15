@@ -24,3 +24,7 @@ Mỗi mục: điều chưa rõ, phương án an toàn đã chọn, điều cần
 **Q6. Trục đứng ±5% của hình hiệu chỉnh mười nhóm.** Tầm tháng vừa ±5%. Tầm quý và năm có giá trị ngoài ±5% (năm: −15% đến +13%). Đã chọn: ±5% khi đủ chỗ, nới ra bội số 5% gần nhất khi không đủ, ghi trong chú thích.
 
 **Q7. Hình phân tán ở mục "Mô hình đã sai thế nào?".** PLAN_v5 nói biểu đồ mười nhóm "thay scatter". Đã chọn: bỏ bản nhỏ của hình phân tán ở màn mở đầu, thêm hình mười nhóm vào phần (2); giữ hình phân tán đầy đủ ở mục sai số vì nó có phần phân rã sai số theo tháng. Cần quyết: có bỏ hẳn hình phân tán không.
+
+**Q8. Dòng "bản thử trước ra mắt" (Test version).** meta.json có status "dev", nên dòng trạng thái vẫn ghi "(bản thử trước ra mắt)" trên mọi trang, kể cả stock.html và sector.html. Đã chọn: giữ nguyên theo PLAN_v5. Bỏ khi status đổi sang bản chính thức.
+
+**Q9. P(vượt) trên trang mã.** Mục #top đã thay P(vượt) bằng tỷ lệ vượt thực tế của nhóm hạng. Thẻ hai mô hình trên stock.html (vnq_stock3.js) vẫn có cột P(vượt) từ forecasts_v3.json. Đã chọn: giữ, vì PLAN_v5 nói về hình mở đầu và bảng bên phải. Câu nhận định mới ở đầu trang mã dùng tỷ lệ vượt thực tế. Cần quyết: có thay cả cột này không.

@@ -85,3 +85,13 @@ def test_helpers():
     assert next_session("2026-12-03") == "2026-12-04"
     assert next_session("2026-12-04") == "2026-12-07"
     assert _rank_desc([0.1, None, 0.3, -0.2]) == [2, None, 1, 3]
+
+
+def test_no_week_horizon_v5():
+    """PLAN_v5: tầm tuần bỏ khỏi trang; mỗi mảng ước lượng có đúng 3 phần tử (tháng, quý, năm)."""
+    assert HZS == ("month", "quarter", "year")
+    if not (DATA / "forecasts_v3.json").exists():
+        pytest.skip("chưa có site/data")
+    tb = top_bottom(DATA)
+    assert tb["horizons"] == ["month", "quarter", "year"]
+    assert all(len(o["m"]) == 3 for o in tb["stocks"])

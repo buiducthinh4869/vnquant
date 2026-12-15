@@ -10,15 +10,16 @@
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? "" : o[k]; }); };
   var UPS = ["#5a2c12", "#7a401d", "#9a5b2c", "#b77a4c", "#cf9b6f"], DNS = ["#1d3445", "#2e4a5c", "#4b6675", "#6b8796", "#93aab6"];
   var txc = c => c === "#cf9b6f" || c === "#93aab6" ? d3.color(c).darker(0.9).formatHex() : c;
-  var OTHER = "#b9b5ac", INK = "#23272b", DAYS = [0, 5, 21, 63, 252];
-  var D, S = { hz: 1, model: "", all: true, wide: false, past: false, pi: 0 }, rows = [], ten = [], prevTen = {}, colOf = {};
+  var OTHER = "#b9b5ac", INK = "#23272b", DAYS = [0, 21, 63, 252], K3 = [0, 1, 2], HZN = ["month", "quarter", "year"];
+  var D, SB = null, S = { hz: 0, model: "", all: true, wide: false, past: false, pi: 0, cal: true }, rows = [], ten = [], prevTen = {}, colOf = {};
   var hov = null, pin = null, selP = null, fig, el = {}, L = {}, playing = null, drawn = false, cone = null;
   var T = ms => VQ.reduced() ? 0 : ms;
   var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   var small = function () { return L.W < 600; };
   var pc = function (v, d) { if (v == null) return "–"; var s = VQ.num(v, d); return (v > 0 && /[1-9]/.test(s) ? "+" : "") + s + "%"; };
   var dp = h => h === 0 ? 2 : 1;
-  var hzNow = function () { return S.past ? 1 : S.hz; };
+  var hzNow = function () { return S.past ? 0 : S.hz; };
+  var hl = k => "hz" + (k + 1);
   var nm = o => VQ.lang() === "vi" ? o.n_vi : o.n_en;
   var mName = m => t(m === "fm-0.9" ? "m_fm" : "m_st");
   var byS = d => d.s, kX = k => L.X(DAYS[k + 1]), same = u => u, gone = x => x.classed("out", true).transition().duration(T(250)).attr("opacity", 0).remove();
@@ -32,6 +33,8 @@
 
   /* data */
   function est(o) { return S.model === D.model ? o : (o.alt || {})[S.model] || null; }
+  function fac(k) { var c = SB && SB[S.cal ? "calib" : "raw"]; c = c && c[S.model]; return c && c[HZN[k]] != null ? c[HZN[k]] : 1; }
+  function scl(a) { return a.map((v, k) => v == null ? null : v * fac(k)); }
   function hasPast() { return !!(D.past && D.past.dates.length >= 4 && S.model === D.past.model); }
   function build() {
     rows = [];
@@ -39,12 +42,12 @@
       var P = D.past, k = S.pi;
       D.stocks.forEach(function (o, i) {
         var v = P.m[k][i];
-        if (v != null) rows.push({ s: o.s, o: o, m: [null, v, null, null], r: [null, P.r[k][i], null, null], p: [null, null, null, null] });
+        if (v != null) rows.push({ s: o.s, o: o, m: [v * fac(0), null, null], r: [P.r[k][i], null, null], p: [null, null, null] });
       });
     } else {
       D.stocks.forEach(function (o) {
         var e = est(o);
-        if (e && e.m[S.hz] != null && e.r[S.hz] != null) rows.push({ s: o.s, o: o, m: e.m, r: e.r, p: e.p, lo: e.lo, hi: e.hi });
+        if (e && e.m[S.hz] != null && e.r[S.hz] != null) rows.push({ s: o.s, o: o, m: scl(e.m), r: e.r, p: e.p, lo: scl(e.lo), hi: scl(e.hi) });
       });
     }
     var h = hzNow();
@@ -60,21 +63,21 @@
     cone = null;
     if (!S.past) {
       var md = function (k, key) { return d3.median(rows, r => r[key] && r[key][k]); };
-      cone = [0, 1, 2, 3].map(k => [md(k, "lo"), md(k, "hi")]);
+      cone = K3.map(k => [md(k, "lo"), md(k, "hi")]);
     }
   }
   function pts(r) {
     var a = [[L.X(0), L.y(0)]];
-    for (var k = 0; k < 4; k++) if (r.m[k] != null) a.push([L.X(DAYS[k + 1]), L.y(r.m[k])]);
+    for (var k = 0; k < 3; k++) if (r.m[k] != null) a.push([L.X(DAYS[k + 1]), L.y(r.m[k])]);
     return a;
   }
   function valAt(r, ld) {
     var px = [0], pv = [0];
-    for (var k = 0; k < 4; k++) if (r.m[k] != null) { px.push(Math.log(1 + DAYS[k + 1])); pv.push(r.m[k]); }
+    for (var k = 0; k < 3; k++) if (r.m[k] != null) { px.push(Math.log(1 + DAYS[k + 1])); pv.push(r.m[k]); }
     for (var i = 1; i < px.length; i++) if (ld <= px[i]) return pv[i - 1] + (pv[i] - pv[i - 1]) * Math.max(0, (ld - px[i - 1]) / (px[i] - px[i - 1]));
     return pv[pv.length - 1];
   }
-  function lastY(r) { for (var k = 3; k >= 0; k--) if (r.m[k] != null) return L.y(r.m[k]); return L.y(0); }
+  function lastY(r) { for (var k = 2; k >= 0; k--) if (r.m[k] != null) return L.y(r.m[k]); return L.y(0); }
 
   /* controls */
   function pill(box, label, on, fn, extra) {
@@ -90,19 +93,18 @@
     var g1 = mk("div", "vq-tb-grp", null, bar);
     g1.setAttribute("role", "group");
     mk("span", "vq-tb-lb", t("rankby"), g1);
-    [0, 1, 2, 3].forEach(function (h) { pill(g1, t("hz" + h), !S.past && S.hz === h, function () { stop(); S.past = false; go(h); }); });
+    K3.forEach(function (h) { pill(g1, t(hl(h)), !S.past && S.hz === h, function () { stop(); S.past = false; go(h); }); });
     var sh = small();
     el.play = pill(g1, playing ? (sh ? "❚❚" : t("pause")) : (sh ? "▶" : t("play")), !!playing, function () { playing ? stop() : play(); }, "vq-tb-play");
     if (sh) el.play.setAttribute("aria-label", t("play"));
     var g2 = mk("div", "vq-tb-grp", null, bar);
     pill(g2, fill(t(sh ? "allS" : "all"), { n: VQ.num(rows.length) }), S.all, function () { S.all = !S.all; update(600); });
     if (!S.past) pill(g2, sh ? "80%" : t("cone"), S.wide, function () { S.wide = !S.wide; update(700); });
-    if (hasPast() && S.hz === 1) pill(g2, S.past ? t("now") : t(sh ? "pastS" : "past"), S.past, function () { setPast(!S.past); });
-    if (D.models.length > 1 && !S.past) {
+    if (SB) pill(g2, t(S.cal ? "calOn" : "calOff"), S.cal, function () { S.cal = !S.cal; update(600); });
+    if (hasPast() && S.hz === 0) pill(g2, S.past ? t("now") : t(sh ? "pastS" : "past"), S.past, function () { setPast(!S.past); });
+    if (S.model !== D.model && !S.past) {   /* v5: chọn mô hình ở mục so sánh; ở đây chỉ có nút quay về mô hình chính */
       var g3 = mk("div", "vq-tb-grp", null, bar);
-      g3.setAttribute("role", "group");
-      mk("span", "vq-tb-lb", t("model"), g3);
-      D.models.forEach(function (m) { pill(g3, sh ? m : mName(m), S.model === m, function () { if (S.model !== m) { setModel(m); if (VQ.set) VQ.set({ m: m }); } }); });
+      pill(g3, fill(t("back"), { m: D.model }), false, function () { setModel(D.model); if (VQ.set) VQ.set({ m: D.model }); });
     }
     if (fi >= 0) { var nb = bar.querySelectorAll("button")[fi]; if (nb) nb.focus(); }
     el.pastRow.hidden = !S.past;
@@ -117,10 +119,10 @@
   function setPast(on) {
     stop();
     S.past = on && hasPast();
-    if (S.past) { S.hz = 1; S.pi = D.past.dates.length - 1; el.rng.max = S.pi; el.rng.value = S.pi; }
+    if (S.past) { S.hz = 0; S.pi = D.past.dates.length - 1; el.rng.max = S.pi; el.rng.value = S.pi; }
     update(600);
   }
-  function go(h) { S.hz = h; if (h !== 1) S.past = false; update(700); }
+  function go(h) { S.hz = h; if (h !== 0) S.past = false; update(700); }
   function stop() {
     if (playing) { clearInterval(playing); playing = null; }
     if (el.prog) { el.prog.style.transition = "none"; el.prog.style.width = "0"; }
@@ -130,11 +132,11 @@
     S.past = false;
     var k = 0;
     var step = function () {
-      if (k > 3) { stop(); return; }
+      if (k > 2) { stop(); return; }
       go(k);
       el.prog.style.transition = "none";
-      el.prog.style.width = (k * 25) + "%";
-      var w = (k + 1) * 25;
+      el.prog.style.width = (k * 100 / 3) + "%";
+      var w = (k + 1) * 100 / 3;
       requestAnimationFrame(function () { el.prog.style.transition = VQ.reduced() ? "none" : "width 3.5s linear"; el.prog.style.width = w + "%"; });
       k++;
     };
@@ -150,10 +152,12 @@
     box.textContent = "";
     mk("div", "vq-tb-ca", o.s + " · " + nm(o), box);
     mk("div", "vq-tb-cm", [VQ.lang() === "vi" ? o.sec_vi : o.sec_en, o.bd, o.cap == null ? null : fill(t("cap"), { c: VQ.num(o.cap) })].filter(Boolean).join(" · "), box);
-    if (S.past) mk("div", null, fill(t("estp"), { d: VQ.date(D.past.dates[S.pi]) }) + ": " + pc(r.m[1], 2), box);
-    else mk("div", null, t("est") + ": " + [0, 1, 2, 3].map(k => t("hz" + k) + " " + pc(r.m[k], dp(k))).join(" · "), box);
+    if (S.past) mk("div", null, fill(t("estp"), { d: VQ.date(D.past.dates[S.pi]) }) + ": " + pc(r.m[0], 2), box);
+    else mk("div", null, t(S.cal ? "estc" : "est") + ": " + K3.map(k => t(hl(k)) + " " + pc(r.m[k], dp(k))).join(" · "), box);
     var n = S.past ? D.past.n[S.pi] : rows.length;
-    mk("div", null, fill(t("rank"), { h: t("h" + h), r: r.r[h], n: n }) + (S.past ? "" : " · " + fill(t("pbeat"), { p: VQ.num(r.p[h], 0) + "%" })), box);
+    var bt = S.past ? null : VQ.TB.beat(SB, S.model, HZN[h], r.r[h], n);
+    mk("div", null, fill(t("rank"), { h: t("h" + (h + 1)), r: r.r[h], n: n }), box);
+    if (bt) mk("div", "vq-tb-cm", fill(t("pbeat"), { g: VQ.TB.groupLabel(t, fill, bt), p: VQ.num(bt.p * 100, 0) + "%" }), box);
     mk("div", "vq-tb-cm", fill(t("prof"), { pe: VQ.num(o.pe, 1), pb: VQ.num(o.pb, 2), roe: o.roe == null ? "–" : VQ.num(o.roe, 1) + "%" }) + (S.past ? " (" + t("profnow") + ")" : ""), box);
     spark(o, box);
     return box;
@@ -213,37 +217,8 @@
   /* side panel (wide screens): the hovered stock, else the clicked one, else rank 1 */
   function panel(r) {
     if (!wideOn() || !ten.length) return;
-    var find = function (s) { return rows.filter(function (x) { return x.s === s; })[0]; };
-    r = (r && find(r.s)) || (selP && find(selP.s)) || ten[0];
-    var b = el.panel, o = r.o, h = hzNow(), c = colOf[o.s] || INK;
-    b.textContent = "";
-    var hd = mk("div", "vq-tp-h", null, b);
-    mk("span", "vq-tp-s", o.s, hd).style.color = txc(c);
-    mk("span", "vq-tb-cm", fill(t("pnl"), { r: r.r[h], n: VQ.num(S.past ? D.past.n[S.pi] : rows.length), h: t("h" + h) }), hd);
-    mk("div", "vq-tp-n", nm(o), b);
-    mk("div", "vq-tb-cm", [VQ.lang() === "vi" ? o.sec_vi : o.sec_en, o.bd, o.cap == null ? null : fill(t("cap"), { c: VQ.num(o.cap) })].filter(Boolean).join(" · "), b);
-    mk("div", "vq-tp-lb", t("prng"), b);
-    var W = Math.max(220, b.clientWidth - (parseFloat(getComputedStyle(b).paddingLeft) || 0)), rh = 30, x1 = 58, x2 = W - 96;
-    var sv = d3.select(b).append("svg").attr("width", W).attr("height", 4 * rh + 18).attr("aria-hidden", "true");
-    sv.append("text").attr("x", W - 2).attr("y", 10).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#6b6f72").text(S.past ? "" : t("pp"));
-    [0, 1, 2, 3].forEach(function (k) {
-      var y0 = 16 + k * rh, yc = y0 + rh / 2, v = r.m[k], lo = r.lo && r.lo[k], hi = r.hi && r.hi[k];
-      var g = sv.append("g");
-      if (k === h) g.append("rect").attr("x", 0).attr("y", y0 + 2).attr("width", W).attr("height", rh - 4).attr("rx", 3).attr("fill", "#efe9dc");
-      g.append("text").attr("x", 6).attr("y", yc).attr("dominant-baseline", "middle").attr("font-size", 12).attr("font-weight", k === h ? 500 : 400).attr("fill", INK).text(t("hz" + k));
-      if (v == null) { g.append("text").attr("x", (x1 + x2) / 2).attr("y", yc).attr("dominant-baseline", "middle").attr("text-anchor", "middle").attr("fill", "#6b6f72").text("–"); return; }
-      var e = Math.max(Math.abs(v) * 1.4, lo == null ? 0 : Math.abs(lo), hi == null ? 0 : Math.abs(hi)) || 1, sc = d3.scaleLinear().domain([-e, e]).range([x1, x2]);
-      g.append("line").attr("x1", sc(0)).attr("x2", sc(0)).attr("y1", y0 + 6).attr("y2", y0 + rh - 6).attr("stroke", INK).attr("stroke-width", 1);
-      if (lo != null) g.append("line").attr("x1", sc(lo)).attr("x2", sc(hi)).attr("y1", yc).attr("y2", yc).attr("stroke", OTHER).attr("stroke-width", 3).attr("stroke-linecap", "round");
-      g.append("circle").attr("cx", sc(v)).attr("cy", yc).attr("r", k === h ? 5 : 4).attr("fill", c);
-      g.append("text").attr("x", x2 + 10).attr("y", yc).attr("dominant-baseline", "middle").attr("font-size", 12).attr("fill", txc(c)).text(pc(v, dp(k)));
-      if (!S.past) g.append("text").attr("x", W - 2).attr("y", yc).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-size", 11).attr("fill", "#6b6f72").text(VQ.num(r.p[k], 0) + "%");
-    });
-    mk("div", "vq-tb-cm", fill(t("prof"), { pe: VQ.num(o.pe, 1), pb: VQ.num(o.pb, 2), roe: o.roe == null ? "–" : VQ.num(o.roe, 1) + "%" }) + (S.past ? " (" + t("profnow") + ")" : ""), b);
-    spark(o, b);
-    var a = mk("a", "vq-tp-a", t("open"), b);
-    a.href = "stock.html?s=" + encodeURIComponent(o.s);
-    mk("p", "vq-tb-cm vq-tp-hint", t("hint"), b);
+    VQ.TB.panel({ el: el, S: S, D: D, SB: SB, rows: rows, ten: ten, sel: selP, h: hzNow(), colOf: colOf, mk: mk, fill: fill, t: t, txc: txc,
+      pc: pc, dp: dp, hl: hl, spark: spark, HZN: HZN, INK: INK, OTHER: OTHER }, r);
   }
   function setHover(r, ev) {
     if (r !== hov) { hov = r; paint(); }
@@ -278,7 +253,7 @@
     DAYS.forEach(function (d, i) {
       if (i) L.gGrid.append("line").attr("x1", L.X(d)).attr("x2", L.X(d)).attr("y1", mg.t).attr("y2", H - mg.b).attr("stroke", "#e4e1d8");
       L.gGrid.append("text").attr("class", "xl").attr("data-i", i).attr("x", L.X(d)).attr("y", H - 9).attr("font-size", sm ? 11 : 12)
-        .attr("text-anchor", i ? (i === 4 && sm ? "end" : "middle") : "start").attr("fill", "#6b6f72");
+        .attr("text-anchor", i ? (i === 3 && sm ? "end" : "middle") : "start").attr("fill", "#6b6f72");
     });
     L.gAll = M.append("g");
     L.gMk = M.append("g");
@@ -324,7 +299,7 @@
   }
   function labels(tr, ld) {
     var sm = small(), H = L.H, mg = L.mg;
-    var A = ten.map(function (r) { return { r: r, v: ld == null ? r.m[S.past ? 1 : 3] : valAt(r, ld), yy: lastY(r) }; }).sort(function (a, b) { return a.yy - b.yy; });
+    var A = ten.map(function (r) { return { r: r, v: ld == null ? r.m[S.past ? 0 : 2] : valAt(r, ld), yy: lastY(r) }; }).sort(function (a, b) { return a.yy - b.yy; });
     var gap = sm ? 13 : 14, i;
     for (i = 1; i < A.length; i++) if (A[i].yy - A[i - 1].yy < gap) A[i].yy = A[i - 1].yy + gap;
     for (i = A.length - 1; i >= 0; i--) { var lim = H - mg.b - (A.length - 1 - i) * gap; if (A[i].yy > lim) A[i].yy = lim; }
@@ -354,7 +329,7 @@
     var tr = L.M.transition().duration(T(dur)).ease(d3.easeCubicInOut);
     L.M.attr("aria-labelledby", "h-top");
     L.band.transition(tr).attr("x", L.X(DAYS[h + 1]) - 14);
-    L.gGrid.selectAll("text.xl").text(function () { var i = +this.dataset.i; return i ? t((small() ? "s" : "x") + i) : t("today"); })
+    L.gGrid.selectAll("text.xl").text(function () { var i = +this.dataset.i; return i ? t((small() ? "s" : "x") + (i + 1)) : t("today"); })
       .transition(tr).attr("fill", function () { return +this.dataset.i === h + 1 ? INK : "#6b6f72"; })
       .attr("font-weight", function () { return +this.dataset.i === h + 1 ? 500 : 400; });
     var span = L.y.domain()[1] - L.y.domain()[0], fd = span < 2 ? 2 : span < 12 ? 1 : 0;
@@ -384,7 +359,7 @@
       x => x.classed("out", true).transition(tr).attr("opacity", 0).remove())
       .each(function (r, i) {
         var g = d3.select(this), c = colOf[r.s], fresh = !instant && !prevTen[r.s], p = g.select("path");
-        var ks = [0, 1, 2, 3].filter(k => r.m[k] != null);
+        var ks = K3.filter(k => r.m[k] != null);
         if (fresh) {
           p.interrupt().attr("stroke", c).attr("d", line(pts(r)));
           var len = p.node().getTotalLength();
@@ -410,15 +385,15 @@
   /* matrix: stock × horizon */
   function drawHeat(dur) {
     var box = el.heat, W = Math.max(260, box.clientWidth), rh = coarse || L.W < 600 ? 44 : 24, h = hzNow();
-    var mxv = [0, 1, 2, 3].map(function (k) { return d3.max(rows, r => r.m[k] == null ? 0 : Math.abs(r.m[k])) || 1; });
+    var mxv = K3.map(function (k) { return d3.max(rows, r => r.m[k] == null ? 0 : Math.abs(r.m[k])) || 1; });
     var heat = function (v, k) {
       var q = Math.pow(Math.min(1, Math.abs(v) / mxv[k]), 0.8);
       return v >= 0 ? d3.interpolateRgb("#f4ede4", "#5a2c12")(q) : d3.interpolateRgb("#edf1f3", "#1d3445")(q);
     };
     var H = 26 + 10 * rh + 8, sv = d3.select(box).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H);
-    var cx = d3.scaleBand().domain([0, 1, 2, 3]).range([64, W - 2]).padding(0.07);
-    sv.selectAll("text.hd").data([0, 1, 2, 3]).join("text").attr("class", "hd").attr("y", 14).attr("text-anchor", "middle").attr("font-size", 12)
-      .attr("x", k => cx(k) + cx.bandwidth() / 2).text(k => t("hz" + k))
+    var cx = d3.scaleBand().domain(K3).range([64, W - 2]).padding(0.07);
+    sv.selectAll("text.hd").data(K3).join("text").attr("class", "hd").attr("y", 14).attr("text-anchor", "middle").attr("font-size", 12)
+      .attr("x", k => cx(k) + cx.bandwidth() / 2).text(k => t(hl(k)))
       .attr("font-weight", k => k === h ? 500 : 400).attr("fill", k => k === h ? INK : "#6b6f72");
     var Y = i => 22 + i * rh + (i >= 5 ? 8 : 0);
     var rowsSel = sv.selectAll("g.row:not(.out)").data(ten.map(function (r) { return { r: r, s: r.s }; }), byS).join(
@@ -427,7 +402,7 @@
         g.append("rect").attr("class", "hit").attr("x", 0).attr("y", 0).attr("width", W).attr("height", rh).attr("fill", "transparent");
         g.append("rect").attr("class", "sw").attr("x", 0).attr("y", rh / 2 - 7).attr("width", 9).attr("height", 14).attr("rx", 2);
         g.append("text").attr("class", "nm").attr("x", 58).attr("y", rh / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-size", 12).attr("font-weight", 500).attr("fill", INK);
-        [0, 1, 2, 3].forEach(function (k) {
+        K3.forEach(function (k) {
           g.append("rect").attr("class", "c c" + k).attr("y", 1).attr("height", rh - 3).attr("rx", 2).attr("fill", "#f2efe8");
           g.append("text").attr("class", "t t" + k).attr("y", rh / 2).attr("text-anchor", "middle").attr("dominant-baseline", "middle").attr("font-size", 11);
         });
@@ -436,14 +411,14 @@
       same,
       gone);
     bindStock(rowsSel);
-    rowsSel.attr("aria-label", function (d) { return d.s + " " + [0, 1, 2, 3].map(k => t("hz" + k) + " " + pc(d.r.m[k], dp(k))).join(", "); });
+    rowsSel.attr("aria-label", function (d) { return d.s + " " + K3.map(k => t(hl(k)) + " " + pc(d.r.m[k], dp(k))).join(", "); });
     rowsSel.select("rect.hit").attr("width", W).attr("height", rh);
     rowsSel.transition("pos").duration(T(dur)).attr("opacity", 1).attr("transform", function (d, i) { return "translate(0," + Y(i) + ")"; });
     rowsSel.select("rect.sw").attr("fill", d => colOf[d.s]);
     rowsSel.select("text.nm").text(byS);
     rowsSel.each(function (d, i) {
       var g = d3.select(this), r = d.r;
-      [0, 1, 2, 3].forEach(function (k) {
+      K3.forEach(function (k) {
         var v = r.m[k], q = v == null ? 0 : Math.abs(v) / mxv[k];
         g.select("rect.c" + k).attr("x", cx(k)).attr("width", cx.bandwidth()).attr("stroke", k === h ? INK : "none").attr("stroke-width", 1)
           .transition().delay(T(k * 90 + i * 25)).duration(T(450)).attr("fill", v == null ? "#f2efe8" : heat(v, k));
@@ -461,7 +436,7 @@
   function drawSmall(dur) {
     var box = el.sm, W = Math.max(260, box.clientWidth), h = hzNow(), gap = W < 400 ? 6 : 10, w = (W - 4 * gap) / 5, hh = 100;
     var ext = d3.max(ten, function (r) { return d3.max(r.m, v => v == null ? 0 : Math.abs(v)); }) || 1;
-    var yy = d3.scaleLinear().domain([-ext, ext]).range([hh - 26, 8]), xx = d3.scalePoint().domain([-1, 0, 1, 2, 3]).range([4, w - 4]);
+    var yy = d3.scaleLinear().domain([-ext, ext]).range([hh - 26, 8]), xx = d3.scalePoint().domain([-1, 0, 1, 2]).range([4, w - 4]);
     var H = 2 * (hh + 22) + 14, sv = d3.select(box).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H);
     var line = d3.line().curve(d3.curveMonotoneX);
     var pos = function (d, i) { return "translate(" + ((i % 5) * (w + gap)) + "," + (i < 5 ? 4 : hh + 32) + ")"; };
@@ -484,7 +459,7 @@
     sm.select("line.z").attr("x2", w).attr("y1", yy(0)).attr("y2", yy(0));
     sm.select("text.nm").attr("x", w / 2).text(byS);
     sm.each(function (d) {
-      var s = d3.select(this), r = d.r, c = colOf[r.s], ks = [0, 1, 2, 3].filter(k => r.m[k] != null);
+      var s = d3.select(this), r = d.r, c = colOf[r.s], ks = K3.filter(k => r.m[k] != null);
       s.select("path").attr("stroke", c).transition().duration(T(dur)).attr("d", line([[xx(-1), yy(0)]].concat(ks.map(k => [xx(k), yy(r.m[k])]))));
       s.selectAll("circle").data(ks, k => k).join(function (e) { return e.append("circle").attr("cx", k => xx(k)).attr("cy", yy(0)); })
         .attr("fill", c).transition().duration(T(dur)).attr("cx", k => xx(k)).attr("cy", k => yy(r.m[k]))
@@ -499,11 +474,11 @@
   /* text, legend, highlight */
   function texts() {
     var h = hzNow(), a = ten[0], b = ten[9];
-    if (S.past) el.take.textContent = fill(t("takep"), { d: VQ.date(D.past.dates[S.pi]), a: a.s, b: b.s, x: pc(a.m[1], 1), y: pc(b.m[1], 1), n: VQ.num(D.past.n[S.pi]) });
-    else el.take.textContent = fill(t("take"), { h: t("h" + h), m: mName(S.model), a: a.s, b: b.s, x: pc(a.m[h], dp(h)), y: pc(b.m[h], dp(h)), g: VQ.num(a.m[h] - b.m[h], dp(h)) });
+    if (S.past) el.take.textContent = fill(t("takep"), { d: VQ.date(D.past.dates[S.pi]), a: a.s, b: b.s, x: pc(a.m[0], 2), y: pc(b.m[0], 2), n: VQ.num(D.past.n[S.pi]) });
+    else el.take.textContent = fill(t(S.cal ? "takec" : "take"), { h: t("h" + (h + 1)), m: mName(S.model), a: a.s, b: b.s, x: pc(a.m[h], dp(h)), y: pc(b.m[h], dp(h)), g: VQ.num(a.m[h] - b.m[h], dp(h)) });
     var extra = [];
-    if (!S.past && h === 0) extra.push(t("week"));
-    else if (!S.past && !(D.gate[S.model] || [])[h]) extra.push(t("gate"));
+    if (!S.past && SB && SB.rows[S.model] && SB.rows[S.model][HZN[h]]) extra.push(t("v_" + SB.rows[S.model][HZN[h]].verdict));
+    if (!S.past && SB) extra.push(t(S.cal ? "calNote" : "rawNote"));
     el.take2.textContent = extra.join(" ");
     var lg = d3.select(el.lg).html("");
     var part = function (label, arr) {
@@ -520,7 +495,7 @@
     el.capE.lastChild.textContent = "· " + t("heatn");
     el.capF.firstChild.textContent = t("sm") + " ";
     el.capF.lastChild.textContent = "· " + t("smn");
-    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, e => e[k] && e[k][1]); };
+    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, e => e[k] && e[k][0]) * fac(0); };
     el.note.textContent = S.past ? t("notep") : fill(t("note"), { f: VQ.date(D.first_session), m: S.model, n: VQ.num(o.length), lo: pc(md("lo"), 0), hi: pc(md("hi"), 0) });
   }
   function paint() {
@@ -576,8 +551,10 @@
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () { update(350); });
     });
-    VQ.load("data/top_bottom.json").then(function (d) {
+    Promise.all([VQ.load("data/top_bottom.json"), VQ.load("data/scoreboard.json").catch(function () { return null; })]).then(function (dd) {
+      var d = dd[0];
       D = d;
+      SB = dd[1];
       S.model = VQ.MODELS && VQ.st && VQ.st.m && d.models.indexOf(VQ.st.m) >= 0 ? VQ.st.m : d.model;
       if (d.past) { el.rng.min = 0; el.rng.max = d.past.dates.length - 1; }
       layout();

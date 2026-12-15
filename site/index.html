@@ -45,15 +45,22 @@
         <div><div class="vq-tb-cap vq-tb-capF"><span></span><span></span></div><div class="vq-tb-sm"></div></div>
       </div>
       <p class="hs-fail"></p>
-      <figcaption><p class="hs-note vq-tb-how"><span data-l="en">Each line is the return over the market the model estimates for one stock, from today out to one year. The black line is the market. Pick a horizon to rank by; hover or tap the chart to read the value at each horizon. The matrix and the small curves below show the same ten stocks.</span><span data-l="vi" lang="vi">Mỗi đường là lợi suất vượt thị trường mô hình kỳ vọng cho một mã, từ hôm nay đến một năm. Đường đen là thị trường. Chọn tầm để xếp hạng; rê chuột hoặc chạm vào hình để đọc giá trị ở từng tầm. Ma trận và các hình nhỏ bên dưới cho thấy cùng mười mã đó.</span></p><p class="hs-note vq-tb-note"></p><p class="hs-note vq-tb-pnote"><span data-l="en">P(beats the market) can be below 50% for a positive estimate: returns over the market are skewed, so the typical outcome is below the mean.</span><span data-l="vi" lang="vi">P(vượt thị trường) có thể dưới 50% dù ước lượng dương: lợi suất vượt thị trường bị lệch, nên kết quả điển hình thấp hơn trung bình.</span></p></figcaption>
+      <figcaption><p class="hs-note vq-tb-how"><span data-l="en">Each line is the return over the market the model estimates for one stock, from today out to one year, calibrated by default (the Raw button shows the model’s own numbers). The black line is the market. Pick a horizon to rank by; hover or tap the chart to read the value at each horizon. The matrix and the small curves below show the same ten stocks.</span><span data-l="vi" lang="vi">Mỗi đường là lợi suất vượt thị trường mô hình kỳ vọng cho một mã, từ hôm nay đến một năm, mặc định đã hiệu chỉnh (nút Thô hiện số gốc của mô hình). Đường đen là thị trường. Chọn tầm để xếp hạng; rê chuột hoặc chạm vào hình để đọc giá trị ở từng tầm. Ma trận và các hình nhỏ bên dưới cho thấy cùng mười mã đó.</span></p><p class="hs-note vq-tb-note"></p><p class="hs-note vq-tb-pnote"><span data-l="en">Beat rate: how often stocks in the same rank group (top 5, bottom 5 or tenth) beat the market in 2020–2022. It can be near 50% even for the top group: returns over the market are skewed, so the typical outcome is below the mean.</span><span data-l="vi" lang="vi">Tỷ lệ vượt: số lần các mã cùng nhóm hạng (5 mã đầu, 5 mã cuối hoặc nhóm mười phần trăm) vượt thị trường trong 2020–2022. Tỷ lệ này có thể gần 50% ngay cả với nhóm đầu: lợi suất vượt thị trường bị lệch, nên kết quả điển hình thấp hơn trung bình.</span></p></figcaption>
+    </figure>
+  </section>
+  <section class="at-sec" id="sb" aria-labelledby="h-sb">
+    <div class="at-head">
+      <h2 id="h-sb"><span data-l="en">How far can the estimates be trusted?</span><span data-l="vi" lang="vi">Tin được đến đâu?</span></h2>
+      <p class="at-how"><span data-l="en">One row per horizon, on 2020–2022, the years kept aside to choose and check the settings: how well the order matched, how often the highest fifth beat the lowest fifth after costs, by how much, and how many of those periods were independent. The verdict follows a rule written before the test.</span><span data-l="vi" lang="vi">Mỗi dòng một tầm, trên 2020–2022, những năm để riêng để chọn và kiểm cấu hình: thứ tự khớp đến đâu, nhóm một phần năm cao nhất thắng nhóm thấp nhất sau phí bao nhiêu lần, chênh bao nhiêu, và bao nhiêu kỳ trong số đó độc lập với nhau. Nhận định theo quy tắc ghi trước khi kiểm định.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="sb">
+      <p class="hs-take"></p>
+      <div class="vq-sb-t"></div>
+      <figcaption><p class="hs-note"></p></figcaption>
     </figure>
   </section>
   <div class="vq-hero">
     <div class="vq-hero-nums" aria-live="polite"></div>
-    <figure class="hs-fig vq-hero-mini" data-vq="miss-mini">
-      <div class="hs-plot"></div>
-      <figcaption><p class="hs-note"><span data-l="en">Each dot is a past month estimate (across) and its outcome over the market (up). The line and band: how the two moved together. Section 3 has the full figure.</span><span data-l="vi" lang="vi">Mỗi chấm là một ước lượng tầm tháng trước đây (trục ngang) và kết quả vượt thị trường (trục đứng). Đường và dải: hai đại lượng đi cùng nhau ra sao. Hình đầy đủ ở mục 3.</span></p></figcaption>
-    </figure>
   </div>
   <div class="hs-meta">
     <p class="hs-facts"></p>
@@ -78,13 +85,59 @@
     <p class="at-region se-text vq-fdate" aria-live="polite"></p>
   </div>
 
-  <section class="at-sec" id="dots" aria-labelledby="h-dots">
+  <section class="at-sec" id="how" aria-labelledby="h-how">
     <div class="at-head">
-      <h2 id="h-dots"><span data-l="en">1. Which stocks does each model rank highest and lowest?</span><span data-l="vi" lang="vi">1. Mỗi mô hình xếp mã nào cao nhất, mã nào thấp nhất?</span></h2>
-      <p class="at-how"><span data-l="en">Each row is a stock: the dot is its estimated return over the market for the horizon, the line its 80% range, the number on the right the chance it beats the market. The 12 highest are above, the 12 lowest below. Grey: the model has not passed its test at this horizon. Click a row to open the stock.</span><span data-l="vi" lang="vi">Mỗi dòng là một mã: chấm là ước lượng lợi suất vượt thị trường ở tầm đang chọn, đoạn thẳng là khoảng 80%, số bên phải là xác suất vượt thị trường. 12 mã cao nhất ở trên, 12 mã thấp nhất ở dưới. Màu xám: ở tầm này mô hình chưa qua phép thử. Bấm một dòng để mở trang của mã.</span></p>
+      <h2 id="h-how"><span data-l="en">1. What does the model do?</span><span data-l="vi" lang="vi">1. Mô hình làm gì?</span></h2>
+      <p class="at-how"><span data-l="en">Six steps, from data to result, for model fm-0.9. Each card says what the step does, shows one small figure, and gives the verdict with its numbers; the formulas are under “How it is computed”. Pick a horizon.</span><span data-l="vi" lang="vi">Sáu bước, từ dữ liệu đến kết quả, của mô hình fm-0.9. Mỗi thẻ nói bước đó làm gì, có một hình nhỏ và nhận định kèm số; công thức nằm dưới mục Cách tính. Chọn tầm.</span></p>
     </div>
-    <figure class="hs-fig" data-vq="dots">
-      <div class="hs-bar"><div class="vq-hz4"></div><div class="vq-mp"></div></div>
+    <figure class="hs-fig" data-vq="steps">
+      <div class="hs-bar"><div class="vq-st-hz"></div></div>
+      <p class="hs-take"></p>
+      <ol class="vq-steps"></ol>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="fail" aria-labelledby="h-fail">
+    <div class="at-head">
+      <h2 id="h-fail"><span data-l="en">2. Where and when does the model fail?</span><span data-l="vi" lang="vi">2. Mô hình thất bại ở đâu, khi nào?</span></h2>
+      <p class="at-how"><span data-l="en">Rank agreement (IC) by year for each signal group, then by sector. 2022 is the year the signal faded: value, size, beta and liquidity moved against their usual direction while profitability still lined up with outcomes (docs/DIAG_v5.md).</span><span data-l="vi" lang="vi">Mức khớp thứ tự (IC) theo năm cho từng nhóm tín hiệu, rồi theo ngành. 2022 là năm tín hiệu mờ đi: giá trị, quy mô, beta và thanh khoản đi ngược chiều thường lệ, trong khi khả năng sinh lời vẫn khớp với kết quả (docs/DIAG_v5.md).</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="failmap">
+      <div class="hs-bar"><div class="vq-f-hz"></div><div class="vq-f-m"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+    <figure class="hs-fig" data-vq="fsec">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="calib" aria-labelledby="h-calib">
+    <div class="at-head">
+      <h2 id="h-calib"><span data-l="en">3. Are the estimates the right size?</span><span data-l="vi" lang="vi">3. Ước lượng có đúng cỡ không?</span></h2>
+      <p class="at-how"><span data-l="en">Stocks sorted into ten groups by their estimate on each date. If the estimates are the right size, each group’s outcome sits on its estimate; if they are too wide, the outcomes are flatter than the estimates.</span><span data-l="vi" lang="vi">Các mã chia thành mười nhóm theo ước lượng trong từng ngày. Nếu ước lượng đúng cỡ, kết quả của mỗi nhóm nằm ngay ước lượng; nếu ước lượng quá rộng, kết quả phẳng hơn ước lượng.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="dec10">
+      <div class="hs-bar"><div class="vq-d-hz"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+
+  <section class="at-sec" id="bayes" aria-labelledby="h-bayes">
+    <div class="at-head">
+      <h2 id="h-bayes"><span data-l="en">4. How does the model update its beliefs, Bayes-style?</span><span data-l="vi" lang="vi">4. Mô hình cập nhật niềm tin theo Bayes ra sao?</span></h2>
+      <p class="at-how"><span data-l="en">Model struct-1.0 starts each payoff from a belief and updates it after every period whose outcome is known. Here: the belief before 2020–2022 and after it, per horizon.</span><span data-l="vi" lang="vi">Mô hình struct-1.0 bắt đầu mỗi phần bù từ một niềm tin và cập nhật sau mỗi kỳ đã có kết quả. Ở đây: niềm tin trước và sau 2020–2022, theo từng tầm.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="bayes">
       <p class="hs-take"></p>
       <div class="hs-plot"></div>
       <p class="hs-fail"></p>
@@ -94,7 +147,7 @@
 
   <section class="at-sec" id="icc" aria-labelledby="h-icc">
     <div class="at-head">
-      <h2 id="h-icc"><span data-l="en">2. What return does the price imply, and did it come?</span><span data-l="vi" lang="vi">2. Giá hiện tại hàm ý lợi suất bao nhiêu, và lợi suất đó có đến không?</span></h2>
+      <h2 id="h-icc"><span data-l="en">5. What return does the price imply, and did it come?</span><span data-l="vi" lang="vi">5. Giá hiện tại hàm ý lợi suất bao nhiêu, và lợi suất đó có đến không?</span></h2>
       <p class="at-how"><span data-l="en">ICC is the yearly return that makes the price equal to the book value plus the expected future excess profits, with the profit gap to the median fading at the sector rate ω. Across: a stock’s ICC above or below the median. Up: its return over the market in the next 12 months. Hollow points on the axis are not due yet. Play steps through the quarters.</span><span data-l="vi" lang="vi">ICC là lợi suất hằng năm làm giá bằng giá trị sổ sách cộng lợi nhuận thặng dư kỳ vọng, với khoảng cách lợi nhuận so với trung vị phai dần theo tốc độ ω của ngành. Trục ngang: ICC của mã cao hay thấp hơn trung vị. Trục đứng: lợi suất vượt thị trường 12 tháng sau. Điểm rỗng nằm trên trục là kết quả chưa đến hạn. Nút Chạy đi qua từng quý.</span></p>
     </div>
     <figure class="hs-fig" data-vq="icc">
@@ -107,7 +160,7 @@
 
   <section class="at-sec" id="miss" aria-labelledby="h-miss">
     <div class="at-head">
-      <h2 id="h-miss"><span data-l="en">3. How has the model been wrong?</span><span data-l="vi" lang="vi">3. Mô hình đã sai thế nào?</span></h2>
+      <h2 id="h-miss"><span data-l="en">6. How has the model been wrong?</span><span data-l="vi" lang="vi">6. Mô hình đã sai thế nào?</span></h2>
       <p class="at-how"><span data-l="en">Each dot is one month estimate: across what the model said, up what happened. The line is fitted on all periods up to the date shown, with its 90% band; Play adds one month at a time. Below, the error of that month split into a part common to all stocks and a part specific to each.</span><span data-l="vi" lang="vi">Mỗi chấm là một ước lượng tầm tháng: trục ngang là điều mô hình nói, trục đứng là điều đã xảy ra. Đường được ước lượng trên mọi kỳ đến ngày đang hiển thị, kèm dải 90%; nút Chạy thêm từng tháng. Bên dưới là sai lệch của tháng đó, tách thành phần chung cho mọi mã và phần riêng của từng mã.</span></p>
     </div>
     <figure class="hs-fig" data-vq="miss">
@@ -120,50 +173,15 @@
     </figure>
   </section>
 
-  <section class="at-sec" id="learn" aria-labelledby="h-learn">
-    <div class="at-head">
-      <h2 id="h-learn"><span data-l="en">4. What has the model learned after each period?</span><span data-l="vi" lang="vi">4. Mô hình học được gì sau mỗi kỳ?</span></h2>
-      <p class="at-how"><span data-l="en">κ is the payoff to the value signal (ICC), β the payoff to the short-term signals (block B), each with its 90% band, per horizon. The band narrows as outcomes come due and widens a little each period, because the payoffs may drift. The dot at the right end is model v1.0 today. Below: how lasting excess profits are in each sector.</span><span data-l="vi" lang="vi">κ là phần bù của tín hiệu giá trị (ICC), β là phần bù của các tín hiệu ngắn hạn (khối B), kèm dải 90%, theo từng tầm. Dải hẹp lại khi có thêm kết quả đến hạn và rộng ra một chút mỗi kỳ, vì phần bù có thể thay đổi. Chấm ở đầu phải là mô hình v1.0 hiện nay. Bên dưới: lợi nhuận thặng dư bền đến đâu ở từng ngành.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="learn">
-      <p class="hs-take"></p>
-      <div class="hs-plot"></div>
-      <p class="hs-legend"></p>
-      <p class="hs-fail"></p>
-      <figcaption><p class="hs-note"></p></figcaption>
-    </figure>
-    <figure class="hs-fig" data-vq="omega">
-      <p class="hs-take"></p>
-      <div class="hs-plot"></div>
-      <p class="hs-fail"></p>
-      <figcaption><p class="hs-note"></p></figcaption>
-    </figure>
-  </section>
-
-  <section class="at-sec" id="trust" aria-labelledby="h-trust">
-    <div class="at-head">
-      <h2 id="h-trust"><span data-l="en">5. Is the stated confidence right?</span><span data-l="vi" lang="vi">5. Độ tin cậy mô hình nêu có đúng không?</span></h2>
-      <p class="at-how"><span data-l="en">First figure: stocks grouped by the stated chance of beating the market; up, the share that did. On the diagonal the two match. Second figure: the share of outcomes outside the 80% range in each period; about 20% is expected.</span><span data-l="vi" lang="vi">Hình thứ nhất: các mã được nhóm theo xác suất vượt thị trường mô hình nêu; trục đứng là tỷ lệ thực tế đã vượt. Trên đường chéo hai con số bằng nhau. Hình thứ hai: tỷ lệ kết quả nằm ngoài khoảng 80% theo từng kỳ; kỳ vọng khoảng 20%.</span></p>
-    </div>
-    <figure class="hs-fig" data-vq="trust">
-      <div class="hs-bar"><div class="vq-hz4"></div></div>
-      <p class="hs-take"></p>
-      <div class="hs-plot"></div>
-      <p class="hs-legend"></p>
-      <p class="hs-fail"></p>
-      <figcaption><p class="hs-note"></p></figcaption>
-    </figure>
-  </section>
-
   <section class="at-sec" id="compare" aria-labelledby="h-compare">
     <div class="at-head">
-      <h2 id="h-compare"><span data-l="en">6. How do the two models compare?</span><span data-l="vi" lang="vi">6. Hai mô hình so với nhau thế nào?</span></h2>
+      <h2 id="h-compare"><span data-l="en">7. How do the two models compare?</span><span data-l="vi" lang="vi">7. Hai mô hình so với nhau thế nào?</span></h2>
       <p class="at-how"><span data-l="en">Model fm-0.9 is the benchmark that has run since 2026; struct-1.0 adds the value signal and learns its payoffs period by period. The lines grow 100 by the spread between the highest and lowest fifth, after costs, in 2020–2022, years used to choose the settings. Live results from frozen baskets follow below.</span><span data-l="vi" lang="vi">Mô hình fm-0.9 là mô hình đối chứng chạy từ 2026; struct-1.0 thêm tín hiệu giá trị và học phần bù qua từng kỳ. Các đường đi từ 100 theo chênh lệch giữa nhóm một phần năm cao nhất và thấp nhất, sau chi phí, trên 2020–2022, những năm đã dùng để chọn cấu hình. Kết quả trực tiếp của các rổ đóng băng ở ngay bên dưới.</span></p>
     </div>
     <figure class="hs-fig" data-vq="cmp">
+      <div class="hs-bar"><span class="vq-tb-lb"><span data-l="en">Model shown on the page</span><span data-l="vi" lang="vi">Mô hình hiển thị trên trang</span></span><div class="vq-mp"></div></div>
       <p class="hs-take"></p>
       <div class="hs-plot"></div>
-      <div class="vq-cmp-t"></div>
       <p class="hs-fail"></p>
       <figcaption><p class="hs-note"></p></figcaption>
     </figure>
@@ -200,7 +218,7 @@
 
   <section class="at-sec" id="track" aria-labelledby="h-track">
     <div class="at-head">
-      <h2 id="h-track"><span data-l="en">7. Historical tests</span><span data-l="vi" lang="vi">7. Kiểm định lịch sử</span></h2>
+      <h2 id="h-track"><span data-l="en">8. Historical tests</span><span data-l="vi" lang="vi">8. Kiểm định lịch sử</span></h2>
       <p class="at-how"><span data-l="en">These are historical tests, not live results, and they are not added to the ledger of section 6. The model was built on 2010–2019, tuned on 2020–2022, and then tested once on 2023 to November 2026, years it had not seen. Live results start with the first frozen basket and are only in section 6.</span><span data-l="vi" lang="vi">Đây là kiểm định lịch sử, không phải kết quả live, và không cộng vào sổ ghi ở mục 6. Mô hình được xây trên 2010–2019, chỉnh trên 2020–2022, rồi thử một lần trên 01/2023 đến 11/2026, những năm nó chưa thấy. Kết quả live bắt đầu từ rổ đóng băng đầu tiên và chỉ nằm ở mục 6.</span></p>
     </div>
     <div class="at-head at-sub">
@@ -358,6 +376,45 @@
         <thead><tr><th><span data-l="en">Signal</span><span data-l="vi" lang="vi">Tín hiệu</span></th><th><span data-l="en">Expected sign</span><span data-l="vi" lang="vi">Dấu kỳ vọng</span></th><th>2010–2019</th><th>t</th><th>2020–2022</th><th>t</th><th><span data-l="en">Result</span><span data-l="vi" lang="vi">Kết quả</span></th></tr></thead>
         <tbody></tbody></table></div>
     </details>
+      <h3><span data-l="en">Model details</span><span data-l="vi" lang="vi">Chi tiết mô hình</span></h3>
+  <details class="vq-methods vq-body"><summary><span data-l="en">Path of κ and β through the validation, and ω by sector (struct-1.0)</span><span data-l="vi" lang="vi">Đường đi của κ và β qua đoạn kiểm định, và ω theo ngành (struct-1.0)</span></summary>
+  <section class="at-sec vq-in-methods" id="learn" aria-labelledby="h-learn">
+    <div class="at-head">
+      <h3 id="h-learn"><span data-l="en">What has the model learned after each period?</span><span data-l="vi" lang="vi">Mô hình học được gì sau mỗi kỳ?</span></h3>
+      <p class="at-how"><span data-l="en">κ is the payoff to the value signal (ICC), β the payoff to the short-term signals (block B), each with its 90% band, per horizon. The band narrows as outcomes come due and widens a little each period, because the payoffs may drift. The dot at the right end is model v1.0 today. Below: how lasting excess profits are in each sector.</span><span data-l="vi" lang="vi">κ là phần bù của tín hiệu giá trị (ICC), β là phần bù của các tín hiệu ngắn hạn (khối B), kèm dải 90%, theo từng tầm. Dải hẹp lại khi có thêm kết quả đến hạn và rộng ra một chút mỗi kỳ, vì phần bù có thể thay đổi. Chấm ở đầu phải là mô hình v1.0 hiện nay. Bên dưới: lợi nhuận thặng dư bền đến đâu ở từng ngành.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="learn">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-legend"></p>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+    <figure class="hs-fig" data-vq="omega">
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+  </details>
+  <details class="vq-methods vq-body"><summary><span data-l="en">Is the stated chance of beating the market right?</span><span data-l="vi" lang="vi">Xác suất vượt thị trường mô hình nêu có đúng không?</span></summary>
+  <section class="at-sec vq-in-methods" id="trust" aria-labelledby="h-trust">
+    <div class="at-head">
+      <h3 id="h-trust"><span data-l="en">Is the stated confidence right?</span><span data-l="vi" lang="vi">Độ tin cậy mô hình nêu có đúng không?</span></h3>
+      <p class="at-how"><span data-l="en">First figure: stocks grouped by the stated chance of beating the market; up, the share that did. On the diagonal the two match. Second figure: the share of outcomes outside the 80% range in each period; about 20% is expected.</span><span data-l="vi" lang="vi">Hình thứ nhất: các mã được nhóm theo xác suất vượt thị trường mô hình nêu; trục đứng là tỷ lệ thực tế đã vượt. Trên đường chéo hai con số bằng nhau. Hình thứ hai: tỷ lệ kết quả nằm ngoài khoảng 80% theo từng kỳ; kỳ vọng khoảng 20%.</span></p>
+    </div>
+    <figure class="hs-fig" data-vq="trust">
+      <div class="hs-bar"><div class="vq-hz4"></div></div>
+      <p class="hs-take"></p>
+      <div class="hs-plot"></div>
+      <p class="hs-legend"></p>
+      <p class="hs-fail"></p>
+      <figcaption><p class="hs-note"></p></figcaption>
+    </figure>
+  </section>
+  </details>
+<details class="vq-methods vq-body"><summary><span data-l="en">Validation table by horizon (old definitions, results/v3/compare_v3.csv)</span><span data-l="vi" lang="vi">Bảng kiểm định theo tầm (định nghĩa cũ, results/v3/compare_v3.csv)</span></summary><p class="small"><span data-l="en">Top − bottom fifth here is ranked by the calibrated estimate of v3; in early 2020 that calibration reversed the month order, so this column is lower than the table under the opening chart (docs/DIAG_v5.md, section 1).</span><span data-l="vi" lang="vi">Cột nhóm đỉnh − nhóm đáy ở đây xếp theo ước lượng đã hiệu chỉnh của v3; đầu 2020 cách hiệu chỉnh đó đảo thứ tự tầm tháng, nên cột này thấp hơn bảng dưới hình mở đầu (docs/DIAG_v5.md, mục 1).</span></p><div class="vq-cmp-t"></div></details>
       <p class="hs-version"></p>
     </details>
     <details class="vq-methods vq-about-d" id="rules">
@@ -397,8 +454,12 @@
 <script src="assets/vnq_core.js" defer></script>
 <script src="assets/vnq_page.js" defer></script>
 <script src="assets/vnq_top_tx.js" defer></script>
+<script src="assets/vnq_top_panel.js" defer></script>
 <script src="assets/vnq_top.js" defer></script>
 <script src="assets/vnq_v3.js" defer></script>
+<script src="assets/vnq_v5.js" defer></script>
+<script src="assets/vnq_v5b.js" defer></script>
+<script src="assets/vnq_pin.js" defer></script>
 <script src="assets/vnq_icc.js" defer></script>
 <script src="assets/vnq_miss.js" defer></script>
 <script src="assets/vnq_learn.js" defer></script>

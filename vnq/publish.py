@@ -554,13 +554,23 @@ def publish():
     if (SITE_DATA / "forecasts_v3.json").exists():
         from .publish_v4 import publish_v4
         publish_v4()
+    # v5 (docs/PLAN_v5.md): scoreboard.json, diag.json từ results/v5
+    from .publish_v5 import publish_v5
+    publish_v5()
     print(f"publish ({stt}): data {data_date:%Y-%m-%d}, " + ", ".join(f"{hz} {h['T']:%Y-%m-%d} n={len(h['cur'])} mức {h['grade']['grade']}" for hz, h in H.items()))
 
 
 def cli(argv):
     ap = argparse.ArgumentParser(prog="vnq publish")
     ap.add_argument("--top-only", action="store_true", help="chỉ ghi lại top_bottom.json từ site/data hiện có")
+    ap.add_argument("--v5-only", action="store_true", help="chỉ ghi lại top_bottom.json, scoreboard.json, diag.json từ site/data và results/v5")
     a = ap.parse_args(argv)
+    if a.v5_only:
+        from .publish_v4 import publish_v4
+        from .publish_v5 import publish_v5
+        publish_v4()
+        publish_v5()
+        return
     if a.top_only:
         from .publish_v4 import publish_v4
         publish_v4()

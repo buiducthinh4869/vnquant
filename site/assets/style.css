@@ -626,3 +626,35 @@ details.vq-all > ul { max-width: 40rem; }
   .vq-tb .hs-take { font-size: 0.98rem; min-height: 0; }
 }
 @media (max-width: 599px) { .vq-tb-grp:first-child > .vq-tb-lb { display: none; } .vq-tb .hs-pill { padding: 0 0.75rem; } }
+
+/* v5 (docs/PLAN_v5.md giai đoạn 2): "Tin được đến đâu?", thẻ mô hình làm gì, bản đồ thất bại, Bayes, ghim so sánh */
+.vq-sb th[scope="row"] { font-weight: 500; color: var(--ink); }
+.vq-sb td.vq-v { font-weight: 500; white-space: nowrap; }
+.vq-v-none { color: var(--muted); }
+.vq-v-reverse { color: #4e6876; }
+.vq-steps { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .vq-steps { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .vq-steps { grid-template-columns: 1fr 1fr 1fr; } }
+.vq-card { border-top: 1px solid var(--rule); padding-top: 0.6rem; min-width: 0; }
+.vq-card-h { font-family: var(--sans); font-size: 0.95rem; font-weight: 500; margin: 0 0 0.3rem; }
+.vq-card-d, .vq-card-v { font-family: var(--sans); font-size: 0.8125rem; line-height: 1.45; margin: 0.3rem 0; text-align: left; }
+.vq-card-v { color: var(--ink); font-weight: 500; }
+.vq-card-f { width: 100%; min-height: 60px; overflow: hidden; }
+.vq-card-n { margin: 0.1rem 0 0; color: var(--muted); }
+.vq-card-e summary { font-family: var(--sans); font-size: 0.8125rem; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.vq-eq { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--ink); margin: 0.2rem 0 0.4rem; overflow-wrap: anywhere; }
+.vq-by { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.vq-by-c { min-width: 0; }
+.vq-in-methods { margin-top: 0.6rem; }
+.vq-in-methods .at-head h3 { font-size: 1.05rem; }
+#compare .hs-bar { align-items: center; gap: 0.5rem 0.8rem; flex-wrap: wrap; }
+.vq-pinbar { position: sticky; bottom: 0; z-index: 20; background: var(--paper); border-top: 1px solid var(--rule); padding: 0.4rem 0; font-family: var(--sans); font-size: 0.8125rem; }
+.vq-pinbar[hidden] { display: none; }
+.vq-pinbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.vq-pin-chip { display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid var(--rule); border-radius: 999px; padding: 0 0.2rem 0 0.7rem; min-height: 40px; }
+.vq-pin-chip button { border: 0; background: none; min-width: 40px; min-height: 40px; cursor: pointer; color: var(--muted); font-size: 1rem; }
+.vq-pin-tbl { margin-top: 0.4rem; }
+.vq-pin-btn { margin-left: 0.4rem; }
+@media (pointer: coarse) { .vq-card-e summary, .vq-pin-chip, .vq-pin-chip button { min-height: 44px; } }
+.vq-pin-sec { margin-left: 0.8rem; font-family: var(--sans); font-size: 0.875rem; display: inline-flex; align-items: center; min-height: 40px; }
+.vq-card-f svg text, [data-vq="failmap"] svg text, [data-vq="fsec"] svg text, [data-vq="dec10"] svg text, [data-vq="bayes"] svg text { font-family: var(--sans); }

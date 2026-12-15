@@ -1,19 +1,16 @@
-# HANDOFF (v3, 14/12/2026)
+# HANDOFF (v5, 15/12/2026)
 
-Nhánh `v3`. Kế hoạch: docs/PLAN_v3.md. Việc cần Thịnh quyết: docs/QUESTIONS_v3.md.
+Nhánh `v5`, chưa push. Dùng `.venv\Scripts\python.exe` (python hệ thống 3.14 lỗi khi đọc parquet). Không dùng `python -` trong Git Bash.
 
-Đã xong
-- Bước 0: trạng thái ghi ở PROGRESS.md; 104 test qua lúc nhận.
-- Bước 1: vnq/model/value.py (`python -m vnq model blockA`), results/v3/omega.csv, roe_forecast_eval.csv, blockA_ic.csv, icc_panel.parquet.
-- Bước 2: vnq/model/blockB.py (`model blockB --hz ...`, `model blockB-report`), results/v3/blockB_ic.csv.
-- Bước 3: vnq/model/bayes.py (`model bayes --hz ...`), results/v3/validation_v3.md, compare_v3.csv, posterior_v1.json, posterior_path.csv. v1.0 thua 0.9 ở mọi tầm (QUESTIONS Q8): web mặc định 0.9.
-- Bước 4: ledger hai mô hình (fm-0.9, struct-1.0), các mục (3) (4) (6) (7) (8) (10) có test; lệnh `model v3-live`, `model holdout-v3 --open-holdout` (chưa chạy).
+## Đã xong
+- Giai đoạn 0 (a2dc382): INVENTORY_v5.md.
+- Giai đoạn 1 (24aa9bf): `python -m vnq.v5.diag --no-log` → results/v5/diag_*.csv, docs/DIAG_v5.md. Reviewer giai đoạn 1 đang chạy; sửa các lỗi nghiêm trọng nó nêu.
 
-Trạng thái (14/12/2026): v3 đã xong và đã gộp vào main (7253139), push, Pages triển khai thành công.
-- Hai vòng review (mô hình, web) và cách sửa: docs/PROGRESS.md. Báo cáo: docs/REPORT_v3.md, ảnh docs/screens/v3/.
-- Holdout 2023–11/2026 vẫn đóng. Task Scheduler chưa tạo (run_daily.ps1 đã có `model v3-live` ngày thứ Sáu).
+## Đang làm: giai đoạn 2 (trang)
+- Đã có: vnq/publish_v5.py (scoreboard.json, diag.json), nối vào vnq/publish.py (`python -m vnq publish --v5-only`), publish_v4.HZS bỏ tuần, test_no_week_horizon_v5.
+- vnq_top.js đang chuyển sang 3 tầm (K3, HZN, hl(k) = "hz"+(k+1)); panel() chuyển sang VQ.TB.panel trong file mới site/assets/vnq_top_panel.js (bản cũ ở scratchpad old_panel.js). Cần thêm khóa TX: calOn, calOff, estc, takec, v_signal, v_weak, v_none, calNote, rawNote; sửa pbeat, play.
+- Còn: bảng "Tin được đến đâu?", thẻ mô hình làm gì, waterfall, bản đồ thất bại, hiệu chỉnh 10 nhóm, Bayes; bỏ #dots; dời #learn/#trust vào Phương pháp; so sánh (hash); sector.html; câu nhận định stock.html; shots.py; pytest; reviewer.
 
-Còn lại (nhỏ, xem cuối PROGRESS.md)
-- Vùng chạm < 44 px: thanh trượt tốc độ player, ô chọn ngành, nút EN/VI.
-- Nhãn "new" ở rổ đầu tiên; màu struct-1.0 trùng màu nhóm thanh khoản.
-- Việc cần Thịnh quyết: docs/QUESTIONS_v3.md (Q1–Q11), nhất là Q8 (v1.0 thua 0.9 theo IC) và Q10 (khi nào mở holdout).
+## Giai đoạn 3
+- fetch_note chạy nền (log data/logs/v5_fetch_note.txt) → `python -m vnq.v5.fetch_note --coverage`.
+- Viết DATA_v5.md, IO_MAP_v5.md, QUESTIONS_v5.md, data/raw/v5/SOURCES.md. Rồi DỪNG, báo cáo.

@@ -10,7 +10,7 @@
            groups: { trend: "#2a6fc0", liquidity: "#d9632e", flows: "#179a6c", fundamentals: "#5a4ac4" } };
   VQ.GROUPS = ["trend", "liquidity", "flows", "fundamentals"];
   VQ.HZ = ["month", "quarter", "year"];
-  VQ.HZ4 = ["week", "month", "quarter", "year"];
+  VQ.HZ4 = ["month", "quarter", "year"];   // v5: bỏ tầm tuần khỏi mọi mục
   VQ.MODELS = ["fm-0.9", "struct-1.0"];
   VQ.MC = { "fm-0.9": "#23272b", "struct-1.0": "#d9632e" };   /* model lines: ink and the second group colour */
 
