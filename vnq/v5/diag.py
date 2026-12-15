@@ -561,27 +561,70 @@ def group_year():
 
 
 
+def rerun_port(hzs=("month", "quarter", "year"), force=False):
+    """Chạy lại backtest danh mục (N, M) đã chọn cho tháng, quý và năm trên đoạn kiểm định 2020-01-01..2022-12-31 (cùng
+    cách tính như vnq.model.report.validation_report), ghi experiments.jsonl với stage valid_port_rerun, "trial": false
+    (cấu hình đã được tính một lần ở stage valid; dòng này chỉ bổ sung Sharpe danh mục, không phải lần thử mới)."""
+    from vnq.features import Panel
+    from vnq.model.backtest import BTConfig
+    from vnq.model.cli import evaluate, load_inputs, load_panel
+    from vnq.model.report import _cfg, _experiments, chosen
+    done = {e["horizon"] for e in _experiments() if e.get("stage") == "valid_port_rerun"}
+    p, prop = load_inputs()
+    pn = Panel(p, prop)
+    st = pd.read_parquet(PARQUET / "state.parquet")
+    ch = chosen()
+    out = {}
+    for hz in hzs:
+        if hz in done and not force:
+            print(f"{hz}: đã có valid_port_rerun, bỏ qua", flush=True)
+            continue
+        panel = load_panel(hz)
+        known = panel.dropna(subset=["exc_fwd"])
+        assert known["end_date"].max() < lock.HOLDOUT_START, "HOLDOUT: end_date >= 2023-01-01 trong panel"
+        res, oos = evaluate(hz, _cfg(hz, ch[hz]), BTConfig(ch["N"], ch["M"]), panel, None, pn, st,
+                            eval_from=lock.VALID_START, eval_to=lock.VALID_END)
+        ev = oos[(oos["date"] >= lock.VALID_START) & (oos["date"] <= lock.VALID_END)].dropna(subset=["exc_fwd"])
+        assert ev["end_date"].max() < lock.HOLDOUT_START and ev["date"].max() <= lock.VALID_END, "HOLDOUT"
+        c = ch[hz]
+        rec = {"horizon": hz, "h": c["h"], "w": c["w"], "interact": c["interact"], "N": ch["N"], "M": ch["M"],
+               "stage": "valid_port_rerun", "trial": False, "basis": "post_q4", **res,
+               "note": "chạy lại danh mục N,M đã chọn trên 2020-01-01..2022-12-31 sau sửa Q4 point-in-time để có DSR; không phải lần thử mới (PLAN_v6 Q2)"}
+        log_trial(rec)
+        out[hz] = res
+        print(f"{hz}: sr_period {res['sr_period']:.4f}, Sharpe năm hóa {res['port_sharpe']:.3f}, n_port {res['n_port']}", flush=True)
+    return out
+
+
 def dsr_table():
     """DSR (Bailey–López de Prado) của danh mục cấu hình đã chọn (vnq.model.report.chosen: N, M, h, w theo tầm),
-    tính lại với tổng số lần thử (PLAN_v5). Phương sai Sharpe giữa các lần thử: các lần thử có Sharpe danh mục,
-    như vnq/model/report.py. Không chạy lại backtest: lấy Sharpe đã ghi trong experiments.jsonl."""
+    tính lại với tổng số lần thử (PLAN_v5, PLAN_v6 Q2). Cả ba tầm: dòng
+    valid_port_rerun (rerun_port, basis post_q4); nếu chưa có thì dùng dòng stage valid. Dòng có "trial": false không tính vào số lần thử và không vào phương sai Sharpe.
+    Phương sai Sharpe giữa các lần thử: các lần thử có Sharpe danh mục, như vnq/model/report.py.
+    Dòng N cuối của mỗi tầm = tổng số dòng là lần thử."""
     from vnq.model.report import chosen
     from vnq.model.stats import deflated_sharpe
-    ex = [json.loads(l) for l in (RESULTS / "experiments.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    allx = [json.loads(l) for l in (RESULTS / "experiments.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    ex = [e for e in allx if e.get("trial") is not False]
     tr = [e["sr_period"] for e in ex if "sr_period" in e and e["sr_period"] == e["sr_period"]]
     n_cfg = sum(e.get("stage") == "valid" for e in ex)
-    n_abl = len(ex) - n_cfg   # quy tắc danh mục (valid_rules) và các lần bỏ nhóm v5: mọi dòng đều là một lần thử
+    n_tot = len(ex)
+    n_rule = n_tot - n_cfg
     ch = chosen()
     rows = []
     for hz in HZS:
         c = ch[hz]
-        b = [e for e in ex if e.get("stage") == "valid" and e.get("horizon") == hz and e.get("h") == c["h"] and e.get("w") == c["w"]
-             and e.get("interact") == c["interact"] and e.get("N") == ch["N"] and e.get("M") == ch["M"]]
-        if not b:   # quý, năm: danh mục N=10 chưa ghi trong experiments.jsonl (validation_report.md tính riêng)
+        b = [e for e in allx if e.get("stage") == "valid" and e.get("horizon") == hz and e.get("h") == c["h"] and e.get("w") == c["w"]
+             and e.get("interact") == c["interact"] and e.get("N") == ch["N"] and e.get("M") == ch["M"] and "sr_period" in e]
+        b += [e for e in allx if e.get("stage") == "valid_port_rerun" and e.get("horizon") == hz and e.get("N") == ch["N"]
+              and e.get("M") == ch["M"]]
+        if not b:
             continue
         b = b[-1]
-        for N, note in ((len(tr), "trials with a portfolio Sharpe (as validation_report.md)"), (n_cfg, "all fm-0.9 configurations"),
-                        (n_cfg + n_abl, f"all {n_cfg + n_abl} lines of experiments.jsonl ({n_cfg} configurations, {n_abl} rule tests and v5 ablations)")):
+        src = "valid_port_rerun" if b["stage"] == "valid_port_rerun" else "valid"
+        for N, note in ((len(tr), "trials with a portfolio Sharpe (as validation_report.md)"), (n_cfg, "all stage-valid fm-0.9 configurations"),
+                        (n_tot, f"all {n_tot} trial lines of experiments.jsonl ({n_cfg} stage-valid configurations, {n_rule} others: v3 block B grid, "
+                                f"rule tests, v5 ablations, tier 1); {len(allx) - n_tot} rerun lines with trial=false excluded")):
             d = deflated_sharpe(b["sr_period"], b["n_port"], b["skew"], b["kurt"], tr)
             g, v = 0.5772156649, float(np.var(tr, ddof=1))   # cùng phương sai giữa các lần thử, chỉ đổi N
             sr0 = math.sqrt(v) * ((1 - g) * st.norm.ppf(1 - 1 / N) + g * st.norm.ppf(1 - 1 / (N * math.e)))
@@ -590,8 +633,10 @@ def dsr_table():
             if N == len(tr):
                 assert abs(dsr - d["dsr"]) < 1e-9
             rows.append({"horizon": hz, "N_port": ch["N"], "M_port": ch["M"], "sr_period": round(b["sr_period"], 4),
+                         "sharpe_ann": round(b["port_sharpe"], 3), "n_port": b["n_port"], "source": src,
                          "n_trials": N, "dsr": round(dsr, 3), "sr0": round(sr0, 3), "note": note})
     pd.DataFrame(rows).to_csv(OUT / "diag_dsr.csv", index=False)
+    print(pd.DataFrame(rows).drop(columns="note").to_string())
 
 
 def _clean(o):
@@ -657,6 +702,13 @@ def post():
 
 if __name__ == "__main__":
     import sys
+    if "--rerun-port" in sys.argv:
+        rerun_port()
+        dsr_table()
+        sys.exit(0)
+    if "--dsr-only" in sys.argv:
+        dsr_table()
+        sys.exit(0)
     if "--post-only" in sys.argv:
         post()
     else:

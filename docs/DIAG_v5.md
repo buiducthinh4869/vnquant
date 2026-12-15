@@ -131,7 +131,19 @@ Chưa trả lời được: vì sao các nhóm này đổi chiều (bán giải 
 
 ## 11. Số lần thử và DSR (diag_dsr.csv)
 
-18 phép tính chẩn đoán ghi vào results/experiments.jsonl (stage `diag_v5_ablation`: 12 lần bỏ nhóm của fm-0.9, 6 IC từng khối của struct-1.0; ghi rõ là chẩn đoán, không phải ứng viên chọn cấu hình). Tổng: 97 dòng (76 cấu hình, 3 quy tắc danh mục, 18 chẩn đoán), dưới ngưỡng dừng 100. Lưới cấu hình khối B của v3 (results/v3/blockB_grid_*.csv) chưa được ghi vào experiments.jsonl; nếu tính vào, tổng vượt 100 (QUESTIONS_v5 Q2). DSR của danh mục tầm tháng đã chọn (N = 10, M = 20, Sharpe theo kỳ 0,29) tính lại: 0,90 với 22 lần thử có Sharpe danh mục (khớp validation_report.md), 0,875 với 76 cấu hình, 0,872 với 97 lần thử. Phương sai Sharpe giữa các lần thử giữ như cũ; chỉ số lần thử đổi. Tầm quý và năm không tính lại được từ experiments.jsonl vì danh mục N = 10 của hai tầm này chưa được ghi (validation_report.md: 0,84 và 0,89 với 22 lần thử); chạy lại backtest để tính là việc của giai đoạn sau (QUESTIONS_v5 Q2).
+Cập nhật 15/12/2026 (PLAN_v6 Q2). Số dòng là lần thử trong results/experiments.jsonl hiện là 170: 76 cấu hình (stage `valid`), 72 dòng lưới khối B của v3 (ghi bổ sung), 3 quy tắc danh mục, 18 chẩn đoán (12 lần bỏ nhóm của fm-0.9, 6 IC từng khối của struct-1.0) và 1 dòng tầng 1. Ba dòng chạy lại danh mục (stage `valid_port_rerun`, `"trial": false`, `"basis": "post_q4"`) không tính vào số lần thử.
+
+Danh mục đã chọn N = 10, M = 20, cấu hình (h, w, λ¹) của từng tầm theo quy tắc ghi trước, chạy lại trên 2020-01-01..2022-12-31 (35 kỳ, không dùng dữ liệu có end_date từ 2023-01-01). Sharpe theo kỳ, Sharpe năm hóa và DSR theo số lần thử:
+
+| Tầm | Sharpe theo kỳ | Sharpe năm hóa | DSR, 22 lần thử | DSR, 76 | DSR, 170 |
+|---|---|---|---|---|---|
+| tháng | 0,354 | 1,23 | 0,948 | 0,935 | 0,927 |
+| quý | 0,291 | 1,01 | 0,895 | 0,875 | 0,862 |
+| năm | 0,306 | 1,06 | 0,917 | 0,899 | 0,887 |
+
+Cột 22 là số lần thử có Sharpe danh mục (cách validation_report.md); cột 170 là tổng số dòng là lần thử. Ngưỡng Sharpe kỳ vọng sr0 là 0,073, 0,091 và 0,102 theo ba cột.
+
+Nền tính khác bản cũ. Sharpe theo kỳ của tháng ghi ngày 4/12 là 0,291 (năm hóa 1,01) và DSR 0,872 với 97 lần thử; chạy lại sau sửa Q4 (fundamentals theo thời điểm công bố, commit 9e7e626) cho 0,354. Chênh lệch phù hợp với việc đặc trưng và λ̂ đã đổi; chưa tách riêng phần đóng góp của từng thay đổi. Phương sai Sharpe giữa các lần thử lấy từ 22 Sharpe đã ghi trước sửa Q4, nên là số gần đúng so với nền hiện tại; chỉ Sharpe của danh mục đã chọn và số lần thử được cập nhật. Số lần thử 170 vượt trần 125 trong PLAN_v6 (QUESTIONS_v6 mục 2).
 
 ## Giới hạn
 
