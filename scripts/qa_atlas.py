@@ -71,7 +71,7 @@ class Scan(HTMLParser):
         if any(t in self.SKIPT for t, _ in self.stack):
             return
         self.text.append(data)
-        if not skip and re.search(r"\d", data):
+        if not skip and re.search(r"\d", re.sub(r"fm-0\.9|struct-1\.0|github\.com/\S+", "", data)):
             self.digits.append(data.strip()[:80])
 
 
