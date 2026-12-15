@@ -219,3 +219,9 @@ Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5
 - Reviewer (subagent, không viết code): không lỗi nghiêm trọng; màu, thứ tự hạng và mọi số khớp JSON. Đã sửa: nút Tháng không thoát chế độ phát lại; nút mô hình đồng bộ với `VQ.st.m`; bỏ ngày phát lại trùng `data_date`; ghi rõ hạng cũ chỉ trong danh sách hôm nay; câu giải thích P(vượt) < 50%; ghi chú riêng khi phát lại; tiêu đề "vượt/kém thị trường nhiều nhất"; "rê chuột hoặc chạm"; Escape không làm mất vị trí bàn phím, Space mở trang mã; chữ của hai màu nhạt đậm hơn; chữ trong ô ma trận theo độ sáng; tên mô hình đầy đủ trong câu kết luận; test từ cấm riêng cho mục #top.
 - Còn lại (QUESTIONS_v4): màu khi chưa qua phép thử (Q4), có bỏ `#dots` (Q5), dòng ma trận 24 px khi dùng chuột (Q7).
 - Test: 135 qua. Nhánh v4, không push.
+
+## v5 giai đoạn 0: kiểm kê, 15/12/2026
+
+- Nhánh `v5` từ main (737fc53, đã có v4b). `docs/PLAN_v5.md` chép nguyên văn prompt.
+- `python -m vnq.v5.inventory` → results/v5/inventory_coverage.csv, inventory_lag.csv, inventory_notes.csv; tài liệu docs/INVENTORY_v5.md.
+- Phát hiện: BCTC chỉ có 2018 Q1–2026 Q3. Doanh thu, giá vốn, LN gộp, SG&A 98–100%; vay ngắn hạn 87–91%, vay dài hạn 65–81%, CP lãi vay 87–90%. Thuyết minh chi phí theo yếu tố có trong từ điển chỉ tiêu Vietcap (NOTE `noc140`–`noc145`) nhưng chưa tải; không có doanh thu bộ phận; không có trạng thái ngoại tệ ròng (chỉ đại diện). Chỉ có ICB cấp 2.
