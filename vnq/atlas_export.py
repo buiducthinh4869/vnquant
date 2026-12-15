@@ -29,6 +29,7 @@ SITE = ROOT / "site" / "data"
 V5 = RESULTS / "v5"
 HZS = ["month", "quarter", "year"]
 HOLD = "2023-01-01"
+ICC_HOLD = "2022-01-01"   # icc r[3] = lợi suất 12 tháng sau ngày khung
 MAX_FIRST = 3 * 1024 * 1024
 VERSION = "1.0"
 CHANGELOG = [
@@ -173,10 +174,10 @@ def slim_screener(sc: dict) -> dict:
 
 
 def slim_icc(icc: dict) -> dict:
-    """Bỏ lợi suất 12 tháng qua ở các khung có cửa sổ kết thúc từ 2023 (kết quả trong holdout)."""
+    """Bỏ lợi suất vượt 12 tháng SAU ngày khung khi cửa sổ kết thúc từ 2023 (khung từ 2022-01-01; kết quả trong holdout)."""
     fr = []
     for f in icc["frames"]:
-        hold = f["date"] >= HOLD
+        hold = f["date"] >= ICC_HOLD
         fr.append({"date": f["date"], "rows": [[r[0], r[1], r[2], None if hold else r[3]] for r in f["rows"]]})
     return {**{k: v for k, v in icc.items() if k != "frames"}, "frames": fr}
 
@@ -218,7 +219,7 @@ def check_holdout(tmp: Path) -> list[str]:
         if any(r[2] is not None for r in s.get("history", [])):
             bad.append(f"{f.name} history")
     icc = _j(tmp / "icc.json")
-    bad += [f"icc {f['date']}" for f in icc["frames"] if f["date"] >= HOLD and any(r[3] is not None for r in f["rows"])]
+    bad += [f"icc {f['date']}" for f in icc["frames"] if f["date"] >= ICC_HOLD and any(r[3] is not None for r in f["rows"])]
     t1 = _j(tmp / "tier1.json")
     for s, f in t1["firms"].items():
         if any(q >= "2022Q4" and y is not None for q, _, y in f["hist"]):
