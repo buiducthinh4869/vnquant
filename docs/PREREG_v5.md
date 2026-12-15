@@ -40,3 +40,8 @@ Báo theo từng ngành dù cổng gộp đạt hay không.
 ## Ghi chú sau khi chạy tầng 1 (15/12/2026, không đổi kết luận)
 - Quy ước chưa đăng ký: dự báo ΔGM bằng 0 được tính là sai chiều. Độ nhạy: bỏ số 0 thì đúng chiều 55,0% (cận dưới 0,517). Kết luận giữ "không đạt" theo quy ước đã chạy. Lần sau phải đăng ký quy ước này trước.
 - Sai lệch cửa sổ và IO_MAP mục 8: xem docs/TIER1_v5.md.
+
+## Bổ sung cho lần kiểm định sau (15/12/2026, trước khi mở holdout)
+- Tỷ lệ đúng chiều: dự báo bằng 0 bị loại và báo cáo số lượng; nếu quá 10% thì thêm bản tính nửa đúng (QUESTIONS_v6 mục 12).
+- Không thêm lần thử trên giai đoạn kiểm định (trần 125, tổng thật 170; QUESTIONS_v6 mục 2).
+- IO_MAP mục 8 (dấu nhiên liệu bằng 0 cho điện than, khí) cài trong mã trước khi chạy.

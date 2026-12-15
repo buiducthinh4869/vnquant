@@ -18,6 +18,7 @@ import random
 import shutil
 import sys
 import tempfile
+import re
 from pathlib import Path
 
 import numpy as np
@@ -186,15 +187,24 @@ def slim_icc(icc: dict) -> dict:
 def check_forbidden(tmp: Path) -> list[str]:
     bad = []
 
-    def walk(o, path):
+    tok = {x.lower() for x in FORBID if x != "rel"} | {"turnover", "khoiluong", "gia"}
+    exact = {x.lower() for x in FORBID_EXACT}
+    seen = set()
+
+    def hit(k: str) -> bool:
+        kl = k.lower()
+        if kl in exact or kl.startswith(("price", "close", "volume", "targetprice", "rating", "recommend", "turnover")):
+            return True
+        return any(t in tok for t in re.split(r"[^a-z0-9]+|(?<=[a-z])(?=[0-9])", re.sub(r"([a-z])([A-Z])", r"\1_\2", k).lower()) if t)
+
+    def walk(o, path):   # mọi phần tử, mọi khóa
         if isinstance(o, dict):
             for k, v in o.items():
-                kl = str(k).lower()
-                if kl in {x.lower() for x in FORBID_EXACT} or any(kl.startswith(x) for x in ("price", "close", "volume", "targetprice", "rating", "recommend")):
-                    bad.append(f"{path}.{k}")
+                if hit(str(k)) and (path.split("[")[0], k) not in seen:
+                    seen.add((path.split("[")[0], k)); bad.append(f"{path}.{k}")
                 walk(v, f"{path}.{k}")
         elif isinstance(o, list):
-            for i, v in enumerate(o[:3]):
+            for i, v in enumerate(o):
                 walk(v, f"{path}[{i}]")
     for f in tmp.rglob("*.json"):
         walk(_j(f), f.relative_to(tmp).as_posix())

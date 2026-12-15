@@ -75,3 +75,12 @@ def test_page_has_no_hand_typed_numbers():
 
     p = P(); p.feed(page.read_text(encoding="utf-8"))
     assert p.bad == []
+
+
+def test_forbidden_check_catches_nested_price_keys(tmp_path):
+    import json
+    from vnq import atlas_export as a
+    (tmp_path / "screener.json").write_text(json.dumps({"columns": ["s", "pe"], "rows": []}), encoding="utf8")
+    (tmp_path / "x.json").write_text(json.dumps({"stocks": [{"s": "A"}] * 5 + [{"s": "B", "closePrice": 1, "vol_20d": 2, "adv": 3}]}), encoding="utf8")
+    bad = a.check_forbidden(tmp_path)
+    assert any("closePrice" in b for b in bad) and any("vol_20d" in b for b in bad) and any(".adv" in b for b in bad)
