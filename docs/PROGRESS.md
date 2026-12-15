@@ -225,3 +225,11 @@ Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5
 - Nhánh `v5` từ main (737fc53, đã có v4b). `docs/PLAN_v5.md` chép nguyên văn prompt.
 - `python -m vnq.v5.inventory` → results/v5/inventory_coverage.csv, inventory_lag.csv, inventory_notes.csv; tài liệu docs/INVENTORY_v5.md.
 - Phát hiện: BCTC chỉ có 2018 Q1–2026 Q3. Doanh thu, giá vốn, LN gộp, SG&A 98–100%; vay ngắn hạn 87–91%, vay dài hạn 65–81%, CP lãi vay 87–90%. Thuyết minh chi phí theo yếu tố có trong từ điển chỉ tiêu Vietcap (NOTE `noc140`–`noc145`) nhưng chưa tải; không có doanh thu bộ phận; không có trạng thái ngoại tệ ròng (chỉ đại diện). Chỉ có ICB cấp 2.
+
+## v5 giai đoạn 1: bản đồ thất bại, 15/12/2026
+
+- `python -m vnq.v5.diag --no-log` (lần đầu chạy không có `--no-log` đã ghi 12 lần bỏ nhóm vào experiments.jsonl, stage `diag_v5_ablation`; tổng 76 cấu hình + 12 = 88 < 100). Kết quả: results/v5/diag_*.csv; tài liệu docs/DIAG_v5.md.
+- Đối chiếu: IC, t và dốc khớp Bối cảnh đến 4 chữ số. Phát hiện: mu_cal đảo thứ hạng fm-0.9 tầm tháng ở 10/35 kỳ đầu 2020 (dốc gộp âm), nên Q5−Q1 tầm tháng cũ (0,75%, t 0,5) thấp hơn thứ hạng thô mà trang dùng (2,46%, t bootstrap 2,4).
+- Nhận định theo quy tắc ghi trước: fm-0.9 có tín hiệu ở tháng và quý; năm chỉ có 2 kỳ độc lập; struct-1.0 chưa thấy khác biệt ở cả ba tầm.
+- 2022: nhóm cơ bản hết phần bù (BM, ROE đổi dấu) và nhóm thanh khoản, quy mô, beta đi ngược (IC nhóm −0,077 tháng, −0,192 quý) trong năm thị trường giảm, phân tán cao. Không phải do ngành.
+- DSR tầm tháng: 0,90 (22 lần thử) → 0,873 (88 lần thử).

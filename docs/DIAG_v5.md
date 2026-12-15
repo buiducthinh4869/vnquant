@@ -1,0 +1,131 @@
+# Chẩn đoán mô hình v5: bản đồ thất bại (giai đoạn 1, 15/12/2026)
+
+Sinh bởi `python -m vnq.v5.diag` (log: data/logs/v5_diag*.txt). Số liệu: `results/v5/diag_*.csv`. Đoạn kiểm định 2020–2022 (kỳ có end_date ≤ 31/12/2022); 2015–2019 là giả ngoài mẫu. Holdout 2023–2026 không mở. Trước 2022 mẫu có thiên lệch sống sót (docs/survivorship.md); BCTC chỉ có từ 2018 nên trước 2018 nhóm cơ bản và khối A trống.
+
+Cách đọc: IC là tương quan hạng giữa ước lượng và lợi suất vượt thị trường thực tế, trung bình theo kỳ. Q5−Q1 là nhóm 20% ước lượng cao nhất trừ nhóm 20% thấp nhất, sau phí 0,4% một vòng mua bán nhân tỷ lệ mã mới.
+
+## Tóm tắt bằng lời thường
+
+1. **Số cũ được tái tạo đúng**, nhưng một phần do lỗi hiển thị: từ 01/2020 đến 10/2020, hệ số hiệu chỉnh gộp của tầm tháng âm nên ước lượng đã hiệu chỉnh của fm-0.9 đảo ngược thứ hạng ở 10 trong 35 kỳ. Xếp theo ước lượng thô (thứ tự trang đang dùng hôm nay), Q5−Q1 sau phí tầm tháng là +2,5%/tháng (t 2,4), không phải +0,75% (t 0,5).
+2. **fm-0.9 có tín hiệu ở tầm tháng và quý trong 2020–2022, chưa đủ kỳ độc lập ở tầm năm.** struct-1.0 chưa thấy khác biệt ở tầm nào.
+3. **Tín hiệu của fm-0.9 tầm tháng không có trong 2015–2019** (IC −0,009). Cấu hình được chọn trên 2020–2022, nên kết quả 2020–2022 lạc quan.
+4. **Nhóm cơ bản (BM, ROE, dồn tích) mang phần lớn tín hiệu**; nhóm thanh khoản, quy mô, rủi ro làm giảm IC trong 2020–2022.
+5. **2022 mất tín hiệu vì hai nhóm đổi chiều cùng lúc**: giá trị và khả năng sinh lời ngừng có phần bù, còn mã nhỏ, beta cao và kém thanh khoản giảm mạnh hơn. Năm 2022 là năm thị trường giảm và phân tán cao nhất của 2015–2022.
+6. **Ước lượng của fm-0.9 quá rộng**: trong cùng một ngày, chênh lệch thực tế giữa các mã chỉ bằng khoảng 0,78 (tháng), 0,47 (quý) và 0,33 (năm) lần chênh lệch ước lượng.
+
+## 1. Đối chiếu với số trong Bối cảnh (diag_replication.csv)
+
+Định nghĩa cũ (compare_v3): IC trên μ̂ thô; Q5−Q1 và độ dốc trên μ̂ đã hiệu chỉnh (mu_cal).
+
+| Tầm | Mô hình | IC | t | Q5−Q1 sau phí | t | Dốc gộp | Dốc trong ngày | Số kỳ đảo hạng |
+|---|---|---|---|---|---|---|---|---|
+| tháng | fm-0.9 | 0,0586 | 2,51 | 0,0075 | 0,52 | 0,082 | 0,409 | 10 |
+| quý | fm-0.9 | 0,0551 | 1,52 | 0,0482 | 1,97 | 0,248 | 0,427 | 0 |
+| năm | fm-0.9 | 0,0642 | 8,02 | 0,1263 | 4,78 | 0,177 | 0,934 | 0 |
+| tháng | struct-1.0 | 0,0109 | 0,31 | 0,0105 | 0,64 | −0,198 | 1,145 | – |
+| quý | struct-1.0 | −0,0078 | −0,15 | 0,0272 | 0,50 | −0,228 | 0,483 | – |
+| năm | struct-1.0 | 0,0173 | 0,51 | 0,0456 | 0,67 | −1,558 | 0,581 | – |
+
+Khớp từng số với Bối cảnh (IC 0,059 / 0,055 / 0,064; t Q5−Q1 0,5 / ≈2; dốc 0,08 và 0,41). Không chạm điều kiện dừng.
+
+Phát hiện mới: ở 10 kỳ đầu 2020, mu_cal = b_gộp · μ̂ với b_gộp < 0, nên nhóm cao và nhóm thấp đổi chỗ. b_gộp âm vì hồi quy gộp bị chi phối bởi biến động chung theo thời gian, không phải thứ tự giữa các mã. Hiện nay b_gộp dương (tháng 0,68), nên thứ hạng trên trang không bị đảo; nhưng số Q5−Q1 tầm tháng trong validation_v3.md đánh giá thấp thứ tự mà trang dùng.
+
+## 2. Tin được đến đâu (diag_scoreboard.csv; xếp theo μ̂ thô)
+
+| Tầm | Mô hình | IC | Q5−Q1 sau phí | Khoảng 90% (bootstrap khối) | t (bootstrap) | Kỳ thắng | Kỳ độc lập | b_within | 1/b_within | Nhận định |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tháng | fm-0.9 | 0,059 | +2,46% | +0,77% đến +4,17% | 2,38 | 22/35 | 33 | 0,78 | 1,3 | Có tín hiệu |
+| quý | fm-0.9 | 0,055 | +4,82% | +1,40% đến +8,78% | 2,17 | 20/33 | 11 | 0,47 | 2,1 | Có tín hiệu |
+| năm | fm-0.9 | 0,064 | +12,6% | +11,1% đến +16,9% | 6,89 | 17/23 | 2 | 0,33 | 3,0 | Chưa thấy khác biệt (2 kỳ độc lập) |
+| tháng | struct-1.0 | 0,011 | +1,05% | −0,99% đến +3,15% | 0,86 | 17/35 | 33 | 1,14 | 0,9 | Chưa thấy khác biệt |
+| quý | struct-1.0 | −0,008 | +2,72% | −3,68% đến +11,6% | 0,58 | 17/33 | 11 | 0,48 | 2,1 | Chưa thấy khác biệt |
+| năm | struct-1.0 | 0,017 | +4,56% | −0,70% đến +19,8% | 0,71 | 11/23 | 2 | 0,58 | 1,7 | Chưa thấy khác biệt |
+
+Quy tắc nhận định (ghi trước trong PLAN_v5): Chưa thấy khác biệt khi |t| < 1 hoặc dưới 5 kỳ độc lập; Tín hiệu yếu khi 1 ≤ t < 2; Có tín hiệu khi t ≥ 2 và ít nhất 10 kỳ độc lập. Hai chỗ PLAN_v5 chưa nói và đã chọn phương án an toàn (QUESTIONS_v5 Q1): t ≥ 2 nhưng 5–9 kỳ độc lập xếp Tín hiệu yếu; t ≤ −1 xếp Chưa thấy khác biệt. t = Q5−Q1 trung bình chia sai số chuẩn bootstrap khối (2.000 lần, khối dài H phiên, tức 1, 3, 12 kỳ lập). Kỳ độc lập: kỳ lập không chồng lấn, cho phép chồng tối đa 10% của H (ngày lập là cuối tháng, tầm tính theo phiên). Ở tầm năm, khoảng bootstrap hẹp nhưng không đáng tin: 23 kỳ lập chỉ tạo được 2 khối độc lập.
+
+Lời thường: ở tầm tháng và quý, nhóm fm-0.9 xếp cao thường vượt nhóm xếp thấp sau phí, với số kỳ độc lập vừa đủ. Ở tầm năm, chênh lệch lớn nhưng chỉ có 2 năm không chồng nhau, nên chưa đủ để tin.
+
+## 3. Theo năm (diag_slices.csv, slice = year)
+
+IC fm-0.9: tháng 2015 0,049; 2016 −0,020; 2017 −0,072; 2018 0,023; 2019 −0,024; 2020 0,088; 2021 0,077; 2022 0,005. Quý: 0,162; 0,015; −0,066; 0,063; 0,018; 0,119; 0,090; −0,077. Năm: 0,120; 0,017; −0,028; 0,102; 0,096; 0,055; 0,075.
+
+- Trên 2015–2019 (giả ngoài mẫu), fm-0.9 tầm tháng có IC −0,009 (t −0,5) và Q5−Q1 −1,0%/tháng; tầm quý 0,038 (t 1,5); tầm năm 0,061 (t 2,3). Tín hiệu tầm tháng của 2020–2021 không lặp lại ở 2015–2019.
+- Năm 2017 là năm xấu thứ hai sau 2022 ở mọi tầm (IC tháng −0,072, t −2,6).
+- struct-1.0 tầm quý có IC rất cao ở 2015 (0,31) và cao ở 2015–2019 (0,16), do khối B. Khối B và hậu nghiệm Kalman là ngoài mẫu theo thời gian, nhưng cấu hình khối B được chọn trên 2020–2022 (validation_v3.md). Cần reviewer xem lại năm 2015.
+
+## 4. Nhóm tín hiệu và bỏ từng nhóm
+
+IC của phần đóng góp từng nhóm (diag_slices.csv, slice = group:valid; diag_group_year.csv):
+
+| Tầm | Đà và đảo chiều | Thanh khoản, quy mô, rủi ro | Dòng tiền | Cơ bản |
+|---|---|---|---|---|
+| tháng 2020–2022 | 0,021 | −0,016 | 0,003 | 0,081 (t 3,1) |
+| quý 2020–2022 | −0,011 | −0,039 | −0,015 | 0,124 (t 2,9) |
+| năm 2020–2021 | −0,071 | 0,014 | −0,022 | 0,166 (t 9,0) |
+
+Bỏ từng nhóm, ước lượng lại λ̂ với cùng cấu hình (diag_ablation.csv; 12 lần thử ghi vào experiments.jsonl):
+
+| Tầm | Đủ | Bỏ đà | Bỏ thanh khoản | Bỏ dòng tiền | Bỏ cơ bản |
+|---|---|---|---|---|---|
+| tháng | 0,059 | 0,045 | 0,078 | 0,057 | 0,017 |
+| quý | 0,055 | 0,063 | 0,088 | 0,061 | −0,041 |
+| năm | 0,064 | 0,115 | 0,091 | 0,075 | −0,034 |
+
+- Bỏ nhóm cơ bản làm mất gần hết IC ở mọi tầm: tín hiệu của fm-0.9 trong 2020–2022 chủ yếu đến từ BM, ROE và dồn tích.
+- Bỏ nhóm thanh khoản, quy mô, rủi ro làm IC tăng ở mọi tầm (tháng 0,059 → 0,078). Đây là quan sát trên chính đoạn kiểm định, nên không được dùng để đổi cấu hình (QUESTIONS_v5 Q3).
+- struct-1.0: khối A (ICC) có IC 0,037 (tháng), 0,054 (quý), 0,113 (năm, t 2,5); khối B có IC âm ở cả ba tầm (−0,032, −0,041, −0,033). Khối B kéo struct-1.0 xuống.
+
+## 5. Từng tín hiệu (diag_signals.csv, diag_signal_ic_year.csv)
+
+λ̂ trung bình, t Newey–West, trên 2010–2019 và 2020–2022. Đúng dấu kỳ vọng trong 2020–2022 với |t| ≥ 2: MAX (tháng t −4,3; quý −7,3), ILLIQ tháng (t 2,9), BM (tháng t 2,5; quý 2,7; năm 2,5), ROE quý (t 2,2). ACC có t −3,2 đến −4,7 đúng dấu, dù trên 2010–2019 gần 0.
+
+Tín hiệu đổi dấu năm 2022 (cùng dấu với 2010–2019 ở 2020 và 2021, ngược dấu ở 2022):
+- tháng: REV, ROOMFULL, BM (0,097 và 0,077 → −0,010), EP, ROE (0,049 và 0,029 → −0,027).
+- quý: ROOMFULL, BM (0,276 và 0,239 → −0,020), EP, ROE (0,120 và 0,112 → −0,030), INV.
+- Không bị đánh dấu nhưng lớn: SIZE quý 2020 +0,063, 2021 −0,131, 2022 +0,155 (năm 2022 mã lớn vượt mã nhỏ, ngược dấu kỳ vọng); BETA quý 2022 −0,113 (mã beta cao kém hơn), sau hai năm dương.
+
+## 6. Theo ngành, vốn hóa, trạng thái thị trường
+
+- **Ngành** (IC trong ngành, 2020–2022): fm-0.9 dương ở 11/12 ngành tầm tháng (trừ 5700 Du lịch −0,055). Năm 2022 tầm quý âm ở ngân hàng (−0,27), điện nước (−0,26), du lịch (−0,41), thực phẩm (−0,16), bất động sản (−0,15).
+- **Trừ trung bình ngành của y**: IC fm-0.9 gần như không đổi (tháng 0,059 → 0,050; quý 0,055 → 0,046). Tín hiệu chủ yếu là thứ tự trong ngành, không phải đặt cược ngành. Năm 2022 IC quý sau khi trừ là −0,086: thất bại 2022 cũng nằm trong từng ngành.
+- **Vốn hóa** (ngũ phân vị): fm-0.9 có IC dương ở cả năm nhóm tầm tháng (0,064 đến 0,089). Năm 2022, nhóm vốn hóa lớn nhất có IC −0,029 (tháng). struct-1.0 chỉ có IC dương ở nhóm nhỏ nhất (2022 tháng: nhóm nhỏ 0,081, hai nhóm lớn −0,085).
+- **Trạng thái thị trường** (ngưỡng sigma_z là trung vị 2010–2019): trong 2020–2022, fm-0.9 tầm tháng có IC 0,089 (t 5,7) khi xu hướng tăng và 0,018 (t 0,5) khi xu hướng giảm; struct-1.0 đảo chiều hẳn khi xu hướng giảm (tháng −0,093, quý −0,133). Trên cả 2015–2022, khác biệt theo xu hướng của fm-0.9 nhỏ (0,020 và 0,009), nên chưa phải quy luật ổn định.
+
+## 7. Sai số đến từ đâu (diag_decomp.csv)
+
+Tỷ trọng trong tổng bình phương sai số (y − μ̂), 2020–2022, fm-0.9: thị trường chung 13% (tháng), 13% (quý), 18% (năm); ngành 13%, 12%, 14%; cửa sổ ±3 phiên quanh ngày công bố BCTC 8%, 6%, 3%; phần riêng còn lại 69%, 70%, 64%. Năm 2022, phần chung tăng lên 22% (tháng) và 19% (quý); phần quanh ngày công bố 11% và 15%.
+
+Lời thường: phần lớn sai số là biến động riêng của từng mã. Phần quanh ngày công bố BCTC nhỏ nhưng tăng trong 2022, phù hợp với ý tưởng khối D (dự báo kết quả kinh doanh trước ngày công bố). Phần chung theo ngày không ảnh hưởng thứ hạng nhưng làm mức ước lượng sai. Ghi chú: ngày công bố lấy theo `publicDate_is`; phần sự kiện đã trừ trung bình ngày × ngành; hiệp phương sai giữa phần sự kiện và phần còn lại ở cột cross_event_rest (tới −0,15 ở 2022).
+
+## 8. Hai mô hình giống nhau đến đâu (diag_model_corr.csv)
+
+Tương quan hạng giữa ước lượng fm-0.9 và struct-1.0, trung bình theo kỳ, 2020–2022: tháng 0,16; quý 0,45; năm 0,69. Ở tầm tháng hai mô hình xếp hạng gần như khác nhau. Năm 2018 tầm tháng tương quan là −0,93: hậu nghiệm β của struct-1.0 khi đó âm nên khối B xếp ngược fm-0.9.
+
+## 9. Hiệu chỉnh
+
+- b_within (hồi quy y lên μ̂ có hiệu ứng cố định theo ngày, sai số chuẩn phân cụm theo ngày), fm-0.9: tháng 0,78 (sai số chuẩn 0,38), quý 0,47 (0,20), năm 0,33 (0,14). Trên 2015–2019: −0,35, 0,09, 0,47. Hệ số phóng đại 1/b_within: 1,3, 2,1, 3,0.
+- Bảng 10 nhóm (diag_deciles.csv): fm-0.9 tầm tháng, nhóm ước lượng thấp nhất (−1,8%) có thực tế −0,3%, nhóm cao nhất (+1,7%) có thực tế +2,5%; tăng gần đơn điệu. Mức chung của y dương vì lợi suất trung bình cộng đều của các mã cao hơn danh mục thị trường theo vốn hóa trong 2020–2021.
+- Tỷ lệ vượt thị trường thực tế (diag_rankgroups.csv), fm-0.9: 5 mã đầu 55% (tháng), 55% (quý), 67% (năm); 5 mã cuối 39%, 43%, 50%.
+
+## 10. Vì sao 2022 mất tín hiệu
+
+Trả lời được một phần, với bằng chứng sau:
+1. **Nhóm cơ bản ngừng có phần bù.** IC của phần đóng góp nhóm cơ bản: tầm tháng 0,132 (2020), 0,087 (2021), 0,020 (2022); tầm quý 0,227, 0,124, −0,014. λ̂ của BM và ROE đổi dấu năm 2022 (mục 5).
+2. **Nhóm thanh khoản, quy mô, rủi ro chỉ sai hướng.** IC của nhóm này năm 2022: −0,077 (tháng), −0,192 (quý). Năm 2022 mã lớn vượt mã nhỏ (λ̂ SIZE quý +0,155) và mã beta cao kém hơn (λ̂ BETA −0,113), ngược với λ trung bình mà mô hình học từ 2010–2021. Bỏ nhóm này, IC 2022 tăng từ 0,005 lên 0,055 (tháng) và từ −0,077 lên 0,018 (quý).
+3. **Bối cảnh thị trường.** 2022 có sigma_z trung bình cao nhất 2015–2022 (0,48) và xu hướng giảm phần lớn năm (trung bình −0,45). Trong 2020–2022, fm-0.9 gần như không có IC khi xu hướng giảm. Phần sai số chung theo ngày tăng từ 5–12% lên 22%.
+4. **Không phải do đặt cược ngành**: IC sau khi trừ trung bình ngành của y năm 2022 vẫn âm (quý −0,086).
+
+Lời thường: năm 2022 thị trường giảm sâu. Những mã rẻ, nhỏ, beta cao, những đặc điểm mà mô hình thường chấm điểm cao, giảm mạnh hơn mã lớn. Mô hình học λ từ trung bình nhiều năm nên chậm đổi hướng.
+
+Chưa trả lời được: vì sao các nhóm này đổi chiều (bán giải chấp ký quỹ, dòng tiền rút khỏi mã nhỏ, hay thay đổi lãi suất). Chỉ có 11 kỳ tháng của 2022 và một năm duy nhất; cần dữ liệu ký quỹ hoặc lãi suất (khối D, docs/DATA_v5.md) để kiểm. Năm 2017 cũng xấu nhưng có kiểu khác (nhóm thanh khoản và đà lệch, không có dữ liệu cơ bản).
+
+## 11. Số lần thử và DSR (diag_dsr.csv)
+
+12 lần bỏ nhóm ghi vào results/experiments.jsonl (stage `diag_v5_ablation`, ghi rõ là chẩn đoán, không phải ứng viên chọn cấu hình). Tổng: 76 cấu hình + 12 = 88, dưới ngưỡng dừng 100. DSR của danh mục tầm tháng đã chọn (N = 10, M = 20, Sharpe theo kỳ 0,29) tính lại: 0,90 với 22 lần thử có Sharpe danh mục (khớp validation_report.md), 0,875 với 76 cấu hình, 0,873 với 88 lần thử. Phương sai Sharpe giữa các lần thử giữ như cũ; chỉ số lần thử đổi. Tầm quý và năm không tính lại được từ experiments.jsonl vì danh mục N = 10 của hai tầm này chưa được ghi (validation_report.md: 0,84 và 0,89 với 22 lần thử); chạy lại backtest để tính là việc của giai đoạn sau (QUESTIONS_v5 Q2).
+
+## Giới hạn
+
+- 2015–2019 là giả ngoài mẫu: λ và hậu nghiệm chỉ dùng kỳ đã kết thúc trước ngày lập, nhưng cấu hình chọn trên 2020–2022 và trước 2018 không có BCTC.
+- Thiên lệch sống sót trước 2022.
+- Lát cắt theo ngành, vốn hóa, trạng thái có ít kỳ (5–35); t chỉ để tham khảo.
+- Phân rã sai số theo phiên quanh ngày công bố là xấp xỉ (cộng lợi suất vượt theo ngày, không gộp lãi kép).
