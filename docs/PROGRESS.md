@@ -241,3 +241,8 @@ Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5
 - Trang chủ: bảng "Tin được đến đâu?" dưới #top; #top mặc định ước lượng đã hiệu chỉnh (nút Thô), tỷ lệ vượt thực tế theo nhóm hạng thay P(vượt), nút mô hình chuyển xuống #compare; phần (2): sáu thẻ "Mô hình làm gì" (kèm waterfall mã hạng 1 tầm quý), bản đồ thất bại theo năm × nhóm và theo ngành, hiệu chỉnh mười nhóm, mục Bayes của struct-1.0; bỏ #dots và hình phân tán nhỏ ở màn mở đầu; #learn, #trust và bảng kỹ thuật v3 vào Phương pháp.
 - Chế độ so sánh (vnq_pin.js, ghim 4 mã hoặc 3 ngành qua hash, mọi trang); sector.html?s= (khung); câu nhận định đầu stock.html.
 - Kiểm: shots.py 1440/375, EN/VI, index, stock, sector: không lỗi console, không cuộn ngang. Test: 136 + 4 mới qua. JS lớn nhất vnq_top.js 37 KB.
+
+## v5 giai đoạn 3: dữ liệu cho khối D, 15/12/2026
+
+- docs/DATA_v5.md, docs/IO_MAP_v5.md (dự thảo đăng ký trước, chờ duyệt), QUESTIONS_v5 Q10–Q14, vnq/v5/fetch_note.py (NOTE Vietcap, 711 mã), results/v5/note_coverage_*.csv.
+- DỪNG chờ Thịnh: nguồn, bảng ánh xạ, cổng tầng 1, ngưỡng số lần thử.

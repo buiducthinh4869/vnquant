@@ -14,3 +14,33 @@
 - Reviewer: không thấy rò rỉ; đã sửa phần phân rã sai số, câu chuyện 2022, quy tắc t, sai số chuẩn, số lần thử (97).
 - Giới hạn: kết quả 2020–2022 lạc quan vì cấu hình chọn trên chính đoạn này; trên 2015–2019 fm-0.9 tầm tháng không có tín hiệu (IC −0,009).
 - File: vnq/v5/diag.py, results/v5/diag_*.csv, docs/DIAG_v5.md.
+
+## Giai đoạn 2 (15/12/2026)
+
+- Đã làm: trình bày lại trang chủ. Bỏ tầm tuần. Thêm:
+  - bảng "Tin được đến đâu?" cho ba tầm;
+  - ước lượng hiệu chỉnh b_within làm mặc định;
+  - tỷ lệ vượt thực tế theo nhóm hạng;
+  - sáu thẻ "Mô hình làm gì";
+  - bản đồ thất bại theo năm × nhóm và theo ngành;
+  - hiệu chỉnh mười nhóm;
+  - mục Bayes của struct-1.0;
+  - chế độ so sánh ghim mã, ngành;
+  - trang ngành (khung);
+  - câu nhận định đầu trang mã.
+
+  #dots bị bỏ; #learn, #trust và bảng kỹ thuật vào Phương pháp. Mọi số đọc từ scoreboard.json, diag.json, do `vnq publish` ghi.
+- Kiểm: ảnh chụp 1440 và 375 px, EN và VI, cho index, stock, sector: không lỗi console, không cuộn ngang. 140 test qua. JS lớn nhất 37 KB.
+- Còn để ngỏ: QUESTIONS_v5 Q8 (dòng bản thử giữ vì status dev), Q9 (cột P(vượt) trên thẻ trang mã).
+
+## Giai đoạn 3 (15/12/2026)
+
+- Đã làm: khảo sát nguồn cho khối D (docs/DATA_v5.md), bảng ánh xạ ngành đăng ký trước (docs/IO_MAP_v5.md), câu hỏi Q10–Q14.
+- Phát hiện:
+  - Thuyết minh chi phí theo yếu tố của Vietcap có ở 76–82% báo cáo năm 2018–2025, kèm ngày công bố (trung vị 86 ngày sau cuối năm). Bản quý chỉ 35–46% và lẫn số lũy kế, nên chỉ dùng bản năm.
+  - Không có doanh thu bộ phận và trạng thái ngoại tệ.
+  - World Bank Pink Sheet đủ cho phần lớn đầu vào (CC BY 4.0) nhưng thiếu thép, hạt nhựa, clinker, lợn hơi.
+  - Cục Thống kê, NHNN, giá trong nước, kế hoạch ĐHĐCĐ: tạm dừng vì chưa rõ điều khoản hoặc ngày công bố.
+- Điểm dừng theo PLAN_v5: khối D chỉ có khoảng 15 quý trước holdout (2019Q2–2022Q4), dưới 50% khoảng 2010–2026 (Q10). Số lần thử 97/100, giai đoạn 4–5 sẽ vượt ngưỡng (Q14).
+- Chưa nhìn lợi suất hay kết quả kinh doanh nào theo các chỉ báo khối D.
+- File: docs/DATA_v5.md, docs/IO_MAP_v5.md, docs/QUESTIONS_v5.md, vnq/v5/fetch_note.py, results/v5/note_coverage_{year,quarter,sector}.csv, data/raw/v5/SOURCES.md (không commit).
