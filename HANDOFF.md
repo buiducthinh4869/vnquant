@@ -8,7 +8,7 @@ Kế hoạch: docs/PLAN_v6.md. Spec atlas: docs/ATLAS_SPEC.md. Trang cá nhân l
 
 Phiên 4, sau push: Thịnh quyết QUESTIONS_v6 (xem cuối tệp). Đang làm: hero v2 (bỏ kể chuyện theo cuộn, chọn bằng tab today|past|cost, khối 3D mềm có bóng) do subagent trong D:\pa-stocks; xong thì xem ảnh report/shots/atlas/hero_v2, qa_atlas --quick, commit, rebase origin/main, push HEAD:main, QA trực tiếp.
 
-## Hero v2: CHƯA LÀM (dừng vì hết hạn mức, 15/12/2026)
+## Hero v2: bản sửa nhanh ĐÃ PUSH (272fc66e, QA trực tiếp 62/62): bỏ cuộn kể chuyện (chip thành tab), nền sáng, khung Hôm nay là đường chân trời theo vốn hóa, ánh sáng mềm + bóng, camera xoay chậm khi rảnh. Phần dưới là đặc tả bản đầy đủ nếu muốn làm tiếp (khối bo cạnh, Phát lại quá khứ, đèn hiệu mã ghim, nhãn nổi, cửa sổ sáng ban đêm).
 Yêu cầu của Thịnh: bỏ kể chuyện theo cuộn (cuộn chỉ là cuộn trang); người xem chọn bằng tab; khối 3D rõ, mềm, trực quan; "sống động, không như biểu đồ chết". Trang trực tiếp vẫn là hero cũ (đã push, chạy được).
 Đặc tả đầy đủ: ba tab `v=today|past|cost` (Hôm nay: chiều cao = |ước lượng đã hiệu chỉnh| theo tầm của thanh trang, màu nâu/xanh theo chiều, xám khi verdict none; Quá khứ: chọn tháng 2016-01..2022-11, nút Phát, nắp màu = kết quả tháng sau, đếm 2020–2022 = 22/35; Khối chi phí: xám vì cổng không đạt). Nền sáng mặc định. Sống động: mọc lên theo sóng, camera xoay chậm khi rảnh, nắng trôi nhẹ, sương và bầu trời, cửa sổ sáng ban đêm, di chuột nâng khối, đèn hiệu cho mã ghim, nhãn nổi 5 cao/5 thấp; chỉ chạy khi hero trong khung nhìn; tắt hết khi giảm chuyển động.
 Ghi chú kỹ thuật (đã khảo sát):
