@@ -93,7 +93,7 @@ def tier1_json() -> dict:
                     "sigma": _r(g["sigma"].iloc[-1], 3)}
     for r in live.itertuples():
         f = firms.setdefault(r.symbol, {"group": r.group, "hist": []})
-        f.update({"live_q": r.q, "dc": _r(r.dc * 100, 2), "dc_in": _r(r.dc_raw * 100, 2), "dfx": _r(r.dfx * 100, 2),
+        f.update({"live_q": r.q_cost, "fx_q": r.q_fx, "dc": _r(r.dc * 100, 2), "dc_in": _r(r.dc_raw * 100, 2), "dfx": _r(r.dfx * 100, 2),
                   "sigma": _r(r.sigma, 3), "sigma_miss": int(r.sigma_miss)})
     return {
         "frozen": iomap.FROZEN, "window": gate["window"], "gate": {

@@ -254,14 +254,14 @@ def predict(d: pd.DataFrame) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ đánh giá và cổng
-def _qmean(s: pd.Series) -> dict:
+def _qmean(s: pd.Series, null: float = 0.0) -> dict:
     s = s.dropna()
     n = len(s)
     m = float(s.mean()) if n else np.nan
     se = float(s.std(ddof=1) / math.sqrt(n)) if n > 1 else np.nan
     df = n - 1
     tcrit = stats.t.ppf(0.95, df) if df > 0 else np.nan
-    return {"mean": m, "t": m / se if se and se > 0 else np.nan, "df": df, "lo90": m - tcrit * se if n > 1 else np.nan,
+    return {"mean": m, "t": (m - null) / se if se and se > 0 else np.nan, "null": null, "df": df, "lo90": m - tcrit * se if n > 1 else np.nan,
             "hi90": m + tcrit * se if n > 1 else np.nan, "n_q": n}
 
 
@@ -277,7 +277,7 @@ def evaluate(r: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                       "hit_dgm": float((np.sign(g["dgm_hat"]) == np.sign(g["dgm"])).mean()),
                       "rho_gr": stats.spearmanr(g2["gr_hat"], g2["gr"]).statistic if len(g2) >= 5 else np.nan})
     pq = pd.DataFrame(per_q)
-    rho, hit, rg = _qmean(pq["rho_dgm"]), _qmean(pq["hit_dgm"]), _qmean(pq["rho_gr"])
+    rho, hit, rg = _qmean(pq["rho_dgm"]), _qmean(pq["hit_dgm"], null=0.5), _qmean(pq["rho_gr"])
     # theo ngành: gộp các quý (tương quan hạng sau khi trừ trung vị quý), tỷ lệ đúng chiều, π_s
     rows = []
     for s, g in ev.groupby("sector"):
@@ -351,11 +351,22 @@ def build_live(today: pd.Timestamp | None = None) -> pd.DataFrame:
         q = q - 1
     lp = quarter_logp(px, minn=2)
     sg = sigma_table()
+    def _dc(v, qc):
+        return sum(w * (lp[m].get(qc, np.nan) - lp[m].get(qc - 4, np.nan)) for m, w in v["w"].items()) if v["w"] else 0.0
+
+    # GEM FX is published with a lag of about three months, so the converted prices of the latest quarters can be
+    # missing: fall back, group by group, to the latest quarter whose inputs are all known (the row says which).
+    fxq = max((k for k, x in lp["FX"].items() if x == x and (lp["FX"].get(k - 4, np.nan) == lp["FX"].get(k - 4, np.nan))), default=q)
     rows = []
     for g, v in iomap.GROUPS.items():
-        for s in v["members"]:
+        qc = q - v["lag"]
+        back = 0
+        while back < 4 and not np.isfinite(_dc(v, qc)):
+            qc, back = qc - 1, back + 1
+        if not np.isfinite(_dc(v, qc)):   # an input series has ended (barley for beer stops in 2020): no live shock
             qc = q - v["lag"]
-            dc = sum(w * (lp[m].get(qc, np.nan) - lp[m].get(qc - 4, np.nan)) for m, w in v["w"].items()) if v["w"] else 0.0
+        for s in v["members"]:
+            dc = _dc(v, qc)
             si = sg[(sg.symbol == s) & (sg.pub < t)].sort_values("pub")
             miss = int(si.empty)
             if miss:
@@ -363,8 +374,10 @@ def build_live(today: pd.Timestamp | None = None) -> pd.DataFrame:
                 sig = float(peers.sigma.median()) if len(peers) else np.nan
             else:
                 sig = float(si.sigma.iloc[-1])
-            rows.append({"symbol": s, "group": g, "q": str(q), "dc": sig * dc, "dc_raw": dc, "sigma": sig,
-                         "sigma_miss": miss, "dfx": lp["FX"].get(q, np.nan) - lp["FX"].get(q - 4, np.nan)})
+            fq = min(q, fxq)
+            rows.append({"symbol": s, "group": g, "q": str(q), "q_cost": str(qc + v["lag"]), "q_in": str(qc), "dc": sig * dc,
+                         "dc_raw": dc, "sigma": sig, "sigma_miss": miss, "q_fx": str(fq),
+                         "dfx": lp["FX"].get(fq, np.nan) - lp["FX"].get(fq - 4, np.nan)})
     return pd.DataFrame(rows)
 
 

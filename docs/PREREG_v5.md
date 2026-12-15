@@ -36,3 +36,7 @@ Gộp các ngành có:
 - tỷ lệ đúng chiều ΔGM (tính trong từng quý, trung bình theo quý) ≥ 55%, và cận dưới khoảng tin cậy 90% (t 14 bậc tự do trên chuỗi theo quý) nằm trên 50%;
 - ít nhất một nửa số ngành có tương quan hạng dương.
 Báo theo từng ngành dù cổng gộp đạt hay không.
+
+## Ghi chú sau khi chạy tầng 1 (15/12/2026, không đổi kết luận)
+- Quy ước chưa đăng ký: dự báo ΔGM bằng 0 được tính là sai chiều. Độ nhạy: bỏ số 0 thì đúng chiều 55,0% (cận dưới 0,517). Kết luận giữ "không đạt" theo quy ước đã chạy. Lần sau phải đăng ký quy ước này trước.
+- Sai lệch cửa sổ và IO_MAP mục 8: xem docs/TIER1_v5.md.
