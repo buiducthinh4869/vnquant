@@ -7,3 +7,14 @@ Kế hoạch: docs/PLAN_v6.md. Spec atlas: docs/ATLAS_SPEC.md. Trang cá nhân l
 Đã push (15/12/2026): trang cá nhân 1ef72e09 (QA trực tiếp 62/62), vnquant v5 → main. Còn lại: các mục nhỏ trong REPORT_v6 "Chưa sửa" và QUESTIONS_v6.
 
 Phiên 4, sau push: Thịnh quyết QUESTIONS_v6 (xem cuối tệp). Đang làm: hero v2 (bỏ kể chuyện theo cuộn, chọn bằng tab today|past|cost, khối 3D mềm có bóng) do subagent trong D:\pa-stocks; xong thì xem ảnh report/shots/atlas/hero_v2, qa_atlas --quick, commit, rebase origin/main, push HEAD:main, QA trực tiếp.
+
+## Hero v2: CHƯA LÀM (dừng vì hết hạn mức, 15/12/2026)
+Yêu cầu của Thịnh: bỏ kể chuyện theo cuộn (cuộn chỉ là cuộn trang); người xem chọn bằng tab; khối 3D rõ, mềm, trực quan; "sống động, không như biểu đồ chết". Trang trực tiếp vẫn là hero cũ (đã push, chạy được).
+Đặc tả đầy đủ: ba tab `v=today|past|cost` (Hôm nay: chiều cao = |ước lượng đã hiệu chỉnh| theo tầm của thanh trang, màu nâu/xanh theo chiều, xám khi verdict none; Quá khứ: chọn tháng 2016-01..2022-11, nút Phát, nắp màu = kết quả tháng sau, đếm 2020–2022 = 22/35; Khối chi phí: xám vì cổng không đạt). Nền sáng mặc định. Sống động: mọc lên theo sóng, camera xoay chậm khi rảnh, nắng trôi nhẹ, sương và bầu trời, cửa sổ sáng ban đêm, di chuột nâng khối, đèn hiệu cho mã ghim, nhãn nổi 5 cao/5 thấp; chỉ chạy khi hero trong khung nhìn; tắt hết khi giảm chuyển động.
+Ghi chú kỹ thuật (đã khảo sát):
+- Chỉ `stocks_hero_*.js` dùng `SA.H`: thay cả 6 tệp tự do. qa_atlas chỉ cần `#sa-hero` có con.
+- stocks_core.js: đổi `th` mặc định "dark" → "light" ở `S.st` và `DEF`; thêm khóa hash `v` (readHash, DEF, writeHash).
+- Số liệu: 235 mã; trên thị trường 136/128/145 (tháng/quý/năm); phân vị 97 của |cal| 1,69/2,94/15,95 (dùng chia chiều cao theo tầm); verdict tháng signal, quý weak, năm none; past 83 kỳ, p97 |m| 1,9; tầng 1 có 62 mã, 33 mã trong hero.
+- Khối bo cạnh: không dùng RoundedBoxGeometry từ CDN (import `three` trần, cần import map; đường /+esm tải three lần hai). Tự làm: hộp đơn vị nhiều đoạn + thuộc tính dấu, vá MeshStandardMaterial bằng onBeforeCompile (p = sgn·max(s/2 − r, 0) + n·r, chia lại cho tỷ lệ instance); hình học gốc vẫn là hộp nên raycast và bóng giữ nguyên.
+- Bố cục tệp: _core (giao diện, tầng, tải three, treemap có lề, bậc màu), _stage (camera tự căn, tween chiều cao/màu, nhập liệu, nhãn), _city (khối bo cạnh instanced, bệ ngành, đèn bán cầu + nắng, bóng ở tầng full), _flat (SVG), _panel (thẻ, danh sách ẩn top-10, nút góc), _views (thay _story: tab, chọn tháng, khối chi phí, mount, mất WebGL). stocks.html: bỏ `.sah-pin`, `.sah-steps`; giữ `.sah-const[data-num-ok]`; cache tag `?v=20261215i`; cập nhật gạch đầu dòng hero trong CLAUDE.md của trang.
+- Kiểm: node --check, < 40 KB/tệp, `python -X utf8 scripts/qa_atlas.py --root D:/pa-stocks --quick`, ảnh vào report/shots/atlas/hero_v2/, rồi commit trong D:\pa-stocks, `git fetch; git rebase origin/main; git push origin HEAD:main`, QA trực tiếp.
