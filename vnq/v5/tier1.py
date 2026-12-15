@@ -57,11 +57,11 @@ def known_month(t: pd.Timestamp) -> pd.Period:
     return p - 1 if t.day >= 10 else p - 2
 
 
-def quarter_logp(px: pd.DataFrame) -> pd.DataFrame:
-    """log giá trung bình quý theo VND (hàng hóa) và log tỷ giá; index Period Q."""
+def quarter_logp(px: pd.DataFrame, minn: int = 3) -> pd.DataFrame:
+    """log giá trung bình quý theo VND (hàng hóa) và log tỷ giá; index Period Q. minn: số tháng tối thiểu."""
     q = px.groupby(px.index.asfreq("Q")).mean()
     n = px.groupby(px.index.asfreq("Q")).count()
-    q = q.where(n >= 3)
+    q = q.where(n >= minn)
     lp = np.log(q)
     out = lp.copy()
     if iomap.FX_CONVERT:
@@ -173,7 +173,7 @@ def gibbs_d2(tr: pd.DataFrame, sectors: list[str], n_iter=3000, burn=1000, seed=
     y = tr["dgm"].to_numpy()
     x = tr["x"].to_numpy()
     z = tr["dgm_l4"].fillna(0).to_numpy()
-    si = tr["sector"].map({s: k for k, s in enumerate(sectors)}).to_numpy()
+    si = tr["sector"].map({s: k for k, s in enumerate(sectors)}).to_numpy().astype(int)
     S = len(sectors)
     b, mu_b, tau, rho, s2 = np.full(S, 0.5), 0.5, 0.2, 0.0, max(np.var(y), 1e-4) if len(y) else 1e-3
     taus = np.linspace(0.005, 0.8, 160)
@@ -336,6 +336,35 @@ def sector_series(d: pd.DataFrame, px: pd.DataFrame) -> pd.DataFrame:
                 continue
             rows.append({"sector": s, "q": str(q), "cost_index": float(ci.get(q, np.nan)),
                          "gm_median": float(gm.get(str(q), np.nan))})
+    return pd.DataFrame(rows)
+
+
+def build_live(today: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Cú sốc chi phí của quý hiện tại (chưa báo cáo) cho trang: giá các tháng đã công bố của quý
+    (ít nhất 2 tháng, nếu không thì quý trước), σ của báo cáo năm mới nhất đã công bố. Chỉ là đầu vào,
+    không phải kết quả kinh doanh."""
+    t = today or pd.Timestamp(now_vn().date())
+    px = monthly_prices()
+    px = px[px.index <= known_month(t)]
+    q = pd.Period(t, "Q")
+    if (px.index.asfreq("Q") == q).sum() < 2:
+        q = q - 1
+    lp = quarter_logp(px, minn=2)
+    sg = sigma_table()
+    rows = []
+    for g, v in iomap.GROUPS.items():
+        for s in v["members"]:
+            qc = q - v["lag"]
+            dc = sum(w * (lp[m].get(qc, np.nan) - lp[m].get(qc - 4, np.nan)) for m, w in v["w"].items()) if v["w"] else 0.0
+            si = sg[(sg.symbol == s) & (sg.pub < t)].sort_values("pub")
+            miss = int(si.empty)
+            if miss:
+                peers = sg[sg.symbol.isin(v["members"]) & (sg.pub < t)].sort_values("pub").groupby("symbol").tail(1)
+                sig = float(peers.sigma.median()) if len(peers) else np.nan
+            else:
+                sig = float(si.sigma.iloc[-1])
+            rows.append({"symbol": s, "group": g, "q": str(q), "dc": sig * dc, "dc_raw": dc, "sigma": sig,
+                         "sigma_miss": miss, "dfx": lp["FX"].get(q, np.nan) - lp["FX"].get(q - 4, np.nan)})
     return pd.DataFrame(rows)
 
 
