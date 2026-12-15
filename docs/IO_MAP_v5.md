@@ -42,3 +42,12 @@ Trạng thái: **dự thảo, chờ Thịnh duyệt.** Viết ngày 15/12/2026, 
 - Chứng khoán: giá trị giao dịch toàn thị trường dùng nội bộ (không công bố), dư nợ ký quỹ từ BCTC công ty chứng khoán, lãi suất liên ngân hàng.
 - Bất động sản: doanh số bán (người mua trả tiền trước, doanh thu chưa thực hiện trong BCTC), hàng tồn kho bất động sản, lãi suất cho vay mua nhà, tín dụng vào bất động sản, số dự án được cấp phép.
 - Cần trước: điều khoản dùng số liệu NHNN (Q11).
+
+## Bản chốt (15/12/2026, Thịnh duyệt Q12)
+
+Bản đồ đóng băng trong mã: `vnq/v5/iomap.py` (FROZEN, GROUPS, SECTORS, SUBNAMES, EXCLUDED, `members()`). Mọi thay đổi sau ngày này là một lần thử mới và phải ghi vào `PREREG_v5.md` trước khi chạy.
+- 19 nhóm con trong 9 ngành (thép tích hợp và hạ nguồn; urê theo dầu và theo khí; DAP; hóa chất; đường, bia, thức ăn chăn nuôi, tiêu dùng; sợi, may; cá tra, tôm; nhựa; xi măng; nhiệt điện than, khí, thủy điện).
+- Mã bị loại và lý do: xem `docs/TIER1_v5.md`.
+- Tỷ giá: World Bank GEM (USD/VND theo tháng) thay cho tỷ giá trung tâm NHNN (sbv.gov.vn trả 403 với truy cập tự động); ghi trong QUESTIONS_v6.
+- Giá hàng hóa: World Bank Pink Sheet; tháng m coi là biết từ ngày 10 tháng m+1.
+- Danh sách mã bổ sung tay giữ nguyên, đóng băng kèm quy tắc (mã có trong universe từ 2018, ICB4 thiếu, ngành theo báo cáo thường niên).

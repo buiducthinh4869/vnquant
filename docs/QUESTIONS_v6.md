@@ -1,0 +1,12 @@
+# Câu hỏi cho Thịnh (v6). Mỗi mục đã chọn phương án an toàn và làm tiếp.
+
+1. **Tỷ giá NHNN.** sbv.gov.vn trả 403 với truy cập tự động. Đã dùng USD/VND theo tháng của World Bank GEM (CC BY 4.0). Trang ghi nguồn World Bank. Có cần thay bằng tỷ giá trung tâm NHNN (tải tay) không?
+2. **Số lần thử vượt trần 125 (Q14).** Ghi lưới khối B của v3 vào `experiments.jsonl` theo Q2 làm tổng thành 169, thêm tầng 1 là 170, vượt trần 125 trước cả khi chạy phần còn lại. Đã không chạy thêm lần thử nào ngoài tầng 1; DSR dùng tổng thật (170). Anh muốn nâng trần hay giữ và dừng mọi lần thử mới?
+3. **Công thức khí cho DCM** (urê theo giá khí) chưa xác minh trong báo cáo thường niên; đang dùng chỉ số khí tự nhiên của Pink Sheet.
+4. **DPM**: cơ cấu chi phí lấy từ báo chí vì báo cáo năm thiếu thuyết minh. Đánh dấu `sigma_miss` nếu cần.
+5. **TIS, POM, LAS, BFC, SFG bị loại** (xem TIER1_v5). Có muốn bổ sung bản đồ cho NPK ở v6 không (sẽ là lần thử mới)?
+6. **Teaser trên research.html**: không thêm (PLAN_v6: không có bài nghiên cứu đi kèm). Anh có muốn một mục ngắn không?
+7. **Tệp email cho phép của Vietcap** không có trong `docs/legal/`. Trang ghi "dùng với sự cho phép cho mục đích phi thương mại" theo chân trang đã duyệt.
+8. **Cửa sổ tầng 1 kết thúc 2022Q3**, không phải 2022Q4: biết ΔGM 2022Q4 cần báo cáo công bố năm 2023 (holdout).
+9. **Menu Atlases.** Một phiên khác đã đổi menu thành hai nhóm có nhãn ("Policy, trade & climate" và "Markets & prices") và đặt sẵn mục "Stocks / Chứng khoán" trong nhóm thứ hai, trỏ `/vnquant/`. Theo yêu cầu đồng bộ với website, tôi giữ cấu trúc và nhãn đó, chỉ đổi liên kết sang `stocks.html` trên mọi trang (thay vì "Stock atlas / Bản đồ cổ phiếu", mục thứ năm như PLAN_v6). Đổi nhãn nếu anh muốn.
+10. **Tô màu theo cú sốc chi phí trong hero** không hiện vì tầng 1 không đạt cổng (PLAN_v6 B3).
