@@ -4,7 +4,7 @@ Kế hoạch: docs/PLAN_v6.md. Spec atlas: docs/ATLAS_SPEC.md. Trang cá nhân l
 
 Đã xong và commit: tầng 1 (cổng không đạt), DSR Q2, atlas-export + test, qa_atlas.py, chuyển hướng site/, toàn bộ stocks.html (hero, thanh trang, Phần I–IV, About), cache tag `?v=20261215e`, mục Stock atlas trong CLAUDE.md của trang cá nhân. Test vnquant: 152 passed. Bản nháp docs/REPORT_v6.md (còn chỗ QA và review).
 
-Còn lại:
+Đã push (15/12/2026): trang cá nhân 1ef72e09 (QA trực tiếp 62/62), vnquant v5 → main. Còn lại: các mục nhỏ trong REPORT_v6 "Chưa sửa" và QUESTIONS_v6.
 1. QA: server `cd D:\pa-stocks; python -m http.server 8811 --bind 127.0.0.1`; `python -X utf8 scripts/qa_atlas.py --root D:/pa-stocks` (system python). Sửa lỗi.
 2. Một reviewer code (phạm vi: tệp stocks_*, atlas_export, tier1) + một reviewer ảnh chụp (report/shots/atlas).
 3. Điền REPORT_v6, PROGRESS.

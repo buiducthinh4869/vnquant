@@ -29,10 +29,15 @@ DSR (Q2, nền sau sửa Q4, 170 lần thử thật): tháng 0,927; quý 0,862; 
 - vnquant: `site/*.html` thành trang chuyển hướng; `site/CLAUDE.md` ghi chỗ mới. PERSONAL/CLAUDE.md có mục "Stock atlas"; mục "Content facts" không đổi.
 
 ## Kiểm tra
-QA_PLACEHOLDER
+- Test vnquant: 152 passed (gồm test_atlas_export, test_wording kiểm trang atlas).
+- `scripts/qa_atlas.py` trên máy: 86 kiểm tra, 0 lỗi (1440 và 375 px, EN và VI, full, lite, flat, giảm chuyển động, không lỗi console, không cuộn ngang, mỗi JS dưới 40 KB, lần tải đầu dưới 3 MB, bàn phím ghim được mã; các atlas khác vẫn chạy và menu trỏ stocks.html). Ảnh: `report/shots/atlas/`.
+- Trực tiếp (https://buiducthinh4869.github.io, commit 1ef72e09): 62 kiểm tra (chế độ nhanh), 0 lỗi, lần đầu.
 
 ## Review
-REVIEW_PLACEHOLDER
+Một vòng, phạm vi giới hạn (tệp atlas, atlas_export, tier1 và các con số chính).
+- Reviewer code: các điều bắt buộc đạt (không giá, khối lượng hay xếp loại; holdout đóng; không innerHTML; không từ cấm; số cổng tầng 1 và DSR khớp tệp kết quả; giới hạn 4 mã). Đã sửa trước khi push: hash hỏng làm sập trang; khối D không đạt cổng nhưng vẫn tô màu tín hiệu (Phần II, bước 4 của hero); câu quy tắc cổng ghi sai ("hai phần ba" thay vì "một nửa", thiếu các ngưỡng); rò rỉ trình nghe click khi vẽ lại; nhãn quý cú sốc chi phí ("chưa báo cáo" sai với 29/62 mã) và hiện quý tỷ giá; bước 3 của hero thêm phép đếm 2020–2022 (22/35) cạnh 2016–2022; hash giữ mã không tồn tại; cửa sổ holdout của ICC trong atlas_export (chưa rò rỉ, chỉ là kiểm tra sai cửa sổ).
+- Reviewer ảnh chụp: "ship with fixes". Đã sửa: Phần IV dùng ước lượng khác Phần I (Phần IV hiện số sau hiệu chỉnh gộp của v3, Phần I số đã hiệu chỉnh trong kỳ; nay Phần IV cũng là số đã hiệu chỉnh, vd FPT quý −3,63% ở cả hai); đường ước lượng cũ phẳng (tách thành hai khung xếp dọc, mỗi khung một trục); nhãn trục chồng nhau ở 375 px và trục quý của cú sốc chi phí; tên đầu vào chưa dịch; thanh ghim trên điện thoại gọn còn một hàng khi chưa ghim.
+- Chưa sửa (nhỏ, ghi lại): nhãn cuối hình so sánh hạng chồng nhau; chú giải màu hình phần bù; chữ hình waterfall to; Phần III mặc định ngành của mã ghim có thể trống; nút × lồng trong nút chip; combobox thiếu aria-autocomplete; tòa nhà chưa chọn được bằng phím Enter; khôi phục WebGL chưa tự vẽ lại; dấu "#" của liên kết mục xóa hash trạng thái; số "khoảng hai trăm ba mươi" viết bằng chữ ở lời dẫn; export phụ thuộc ngày chạy (build_live dùng ngày hiện tại); kiểm tra không giá chỉ duyệt ba phần tử đầu mỗi danh sách (dữ liệu hiện sạch theo quét toàn bộ của reviewer).
 
 ## Còn lại trong QUESTIONS_v6
 1. Tỷ giá GEM thay NHNN. 2. Số lần thử 170 vượt trần 125: nâng trần hay dừng. 3–5. Các bản đồ chi phí chưa xác minh (DCM, DPM) và các mã bị loại. 6. Teaser research.html. 7. Email cho phép của Vietcap chưa có trong `docs/legal/`. 8. Cửa sổ kết thúc 2022Q3. 9. Nhãn menu. 10. Hero không tô màu cú sốc chi phí. 11. Nền Sharpe đổi sau Q4. 12. Quy ước số 0. 13. Sai lệch tầng 1 so với PREREG.

@@ -246,3 +246,9 @@ Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5
 
 - docs/DATA_v5.md, docs/IO_MAP_v5.md (dự thảo đăng ký trước, chờ duyệt), QUESTIONS_v5 Q10–Q14, vnq/v5/fetch_note.py (NOTE Vietcap, 711 mã), results/v5/note_coverage_*.csv.
 - DỪNG chờ Thịnh: nguồn, bảng ánh xạ, cổng tầng 1, ngưỡng số lần thử.
+
+## v5 giai đoạn 4 và v6: tầng 1 và Stock atlas, 15/12/2026
+
+- Tầng 1 khối D: cổng không đạt (đúng chiều 50,7% < 55%); không làm giai đoạn 5. docs/TIER1_v5.md. DSR với 170 lần thử thật: tháng 0,927, quý 0,862, năm 0,887.
+- `vnq atlas-export` → trang cá nhân `data/stocks/`; trang https://buiducthinh4869.github.io/stocks.html (hero 3D, thanh ghim, Phần I–IV, Giới thiệu); site/ của vnquant thành trang chuyển hướng.
+- Kiểm: 152 test; qa_atlas 86/86 trên máy, 62/62 trực tiếp; một reviewer code + một reviewer ảnh, đã sửa các lỗi chính (docs/REPORT_v6.md).
