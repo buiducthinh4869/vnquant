@@ -219,3 +219,36 @@ Reviewer (subagent, không viết code) đọc site/CLAUDE.md, PLAN_v3 Bước 5
 - Reviewer (subagent, không viết code): không lỗi nghiêm trọng; màu, thứ tự hạng và mọi số khớp JSON. Đã sửa: nút Tháng không thoát chế độ phát lại; nút mô hình đồng bộ với `VQ.st.m`; bỏ ngày phát lại trùng `data_date`; ghi rõ hạng cũ chỉ trong danh sách hôm nay; câu giải thích P(vượt) < 50%; ghi chú riêng khi phát lại; tiêu đề "vượt/kém thị trường nhiều nhất"; "rê chuột hoặc chạm"; Escape không làm mất vị trí bàn phím, Space mở trang mã; chữ của hai màu nhạt đậm hơn; chữ trong ô ma trận theo độ sáng; tên mô hình đầy đủ trong câu kết luận; test từ cấm riêng cho mục #top.
 - Còn lại (QUESTIONS_v4): màu khi chưa qua phép thử (Q4), có bỏ `#dots` (Q5), dòng ma trận 24 px khi dùng chuột (Q7).
 - Test: 135 qua. Nhánh v4, không push.
+
+## v5 giai đoạn 0: kiểm kê, 15/12/2026
+
+- Nhánh `v5` từ main (737fc53, đã có v4b). `docs/PLAN_v5.md` chép nguyên văn prompt.
+- `python -m vnq.v5.inventory` → results/v5/inventory_coverage.csv, inventory_lag.csv, inventory_notes.csv; tài liệu docs/INVENTORY_v5.md.
+- Phát hiện: BCTC chỉ có 2018 Q1–2026 Q3. Doanh thu, giá vốn, LN gộp, SG&A 98–100%; vay ngắn hạn 87–91%, vay dài hạn 65–81%, CP lãi vay 87–90%. Thuyết minh chi phí theo yếu tố có trong từ điển chỉ tiêu Vietcap (NOTE `noc140`–`noc145`) nhưng chưa tải; không có doanh thu bộ phận; không có trạng thái ngoại tệ ròng (chỉ đại diện). Chỉ có ICB cấp 2.
+
+## v5 giai đoạn 1: bản đồ thất bại, 15/12/2026
+
+- `python -m vnq.v5.diag --no-log` (lần đầu chạy không có `--no-log` đã ghi 12 lần bỏ nhóm vào experiments.jsonl, stage `diag_v5_ablation`; tổng 76 cấu hình + 12 = 88 < 100). Kết quả: results/v5/diag_*.csv; tài liệu docs/DIAG_v5.md.
+- Đối chiếu: IC, t và dốc khớp Bối cảnh đến 4 chữ số. Phát hiện: mu_cal đảo thứ hạng fm-0.9 tầm tháng ở 10/35 kỳ đầu 2020 (dốc gộp âm), nên Q5−Q1 tầm tháng cũ (0,75%, t 0,5) thấp hơn thứ hạng thô mà trang dùng (2,46%, t bootstrap 2,4).
+- Nhận định theo quy tắc ghi trước: fm-0.9 có tín hiệu ở tháng và quý; năm chỉ có 2 kỳ độc lập; struct-1.0 chưa thấy khác biệt ở cả ba tầm.
+- 2022: nhóm cơ bản hết phần bù (BM, ROE đổi dấu) và nhóm thanh khoản, quy mô, beta đi ngược (IC nhóm −0,077 tháng, −0,192 quý) trong năm thị trường giảm, phân tán cao. Không phải do ngành.
+- DSR tầm tháng: 0,90 (22 lần thử) → 0,873 (88 lần thử).
+- Reviewer giai đoạn 1: không thấy rò rỉ. Đã sửa: phân rã sai số dùng phần ròng (event_net; phần quanh ngày công bố không tăng rõ năm 2022); câu chuyện 2022 viết lại theo IC đơn biến (giá trị, quy mô, beta, thanh khoản đi ngược; ROE, EP vẫn đúng chiều; quán tính do tiên nghiệm dấu w = 0,25); t của quy tắc = min(|t NW|, |t bootstrap|) nên fm-0.9 tầm quý thành Tín hiệu yếu; sai số chuẩn b_within Driscoll–Kraay; bỏ t của lát cắt ngắn; ghi 6 phép tính khối struct-1.0 (tổng 97 lần thử); JSON không còn NaN; diag_states.csv; docs/QUESTIONS_v5.md Q1–Q7. `python -m vnq.v5.diag --post-only` tính lại từ diag_ev_*.parquet.
+
+## v5 giai đoạn 2: trình bày lại trang, 15/12/2026
+
+- Dữ liệu: `vnq/publish_v5.py` ghi site/data/scoreboard.json, diag.json (`python -m vnq publish --v5-only`); bỏ tầm tuần khỏi top_bottom.json và VQ.HZ4.
+- Trang chủ: bảng "Tin được đến đâu?" dưới #top; #top mặc định ước lượng đã hiệu chỉnh (nút Thô), tỷ lệ vượt thực tế theo nhóm hạng thay P(vượt), nút mô hình chuyển xuống #compare; phần (2): sáu thẻ "Mô hình làm gì" (kèm waterfall mã hạng 1 tầm quý), bản đồ thất bại theo năm × nhóm và theo ngành, hiệu chỉnh mười nhóm, mục Bayes của struct-1.0; bỏ #dots và hình phân tán nhỏ ở màn mở đầu; #learn, #trust và bảng kỹ thuật v3 vào Phương pháp.
+- Chế độ so sánh (vnq_pin.js, ghim 4 mã hoặc 3 ngành qua hash, mọi trang); sector.html?s= (khung); câu nhận định đầu stock.html.
+- Kiểm: shots.py 1440/375, EN/VI, index, stock, sector: không lỗi console, không cuộn ngang. Test: 136 + 4 mới qua. JS lớn nhất vnq_top.js 37 KB.
+
+## v5 giai đoạn 3: dữ liệu cho khối D, 15/12/2026
+
+- docs/DATA_v5.md, docs/IO_MAP_v5.md (dự thảo đăng ký trước, chờ duyệt), QUESTIONS_v5 Q10–Q14, vnq/v5/fetch_note.py (NOTE Vietcap, 711 mã), results/v5/note_coverage_*.csv.
+- DỪNG chờ Thịnh: nguồn, bảng ánh xạ, cổng tầng 1, ngưỡng số lần thử.
+
+## v5 giai đoạn 4 và v6: tầng 1 và Stock atlas, 15/12/2026
+
+- Tầng 1 khối D: cổng không đạt (đúng chiều 50,7% < 55%); không làm giai đoạn 5. docs/TIER1_v5.md. DSR với 170 lần thử thật: tháng 0,927, quý 0,862, năm 0,887.
+- `vnq atlas-export` → trang cá nhân `data/stocks/`; trang https://buiducthinh4869.github.io/stocks.html (hero 3D, thanh ghim, Phần I–IV, Giới thiệu); site/ của vnquant thành trang chuyển hướng.
+- Kiểm: 152 test; qa_atlas 86/86 trên máy, 62/62 trực tiếp; một reviewer code + một reviewer ảnh, đã sửa các lỗi chính (docs/REPORT_v6.md).

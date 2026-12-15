@@ -1,7 +1,7 @@
 horizon_years,year,n,mae_baseline,n_ml,mae_ml,mae_baseline_same_rows,ml_lower,rule,chosen
-1,2020,564,0.037828519213833,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
-1,2021,850,0.038534379374814506,21,0.034338182859881376,0.032448591380156176,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
-1,2022,1329,0.04081018497860735,1278,0.039135911681262625,0.04110923407325866,True,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
+1,2020,437,0.037144173726287845,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
+1,2021,672,0.03740363576409378,18,0.03409019025737424,0.03277333311481939,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
+1,2022,855,0.04011136675132096,821,0.04139540448219166,0.04042498302640711,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
 2,2020,0,,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
-2,2021,455,0.05475928667169139,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
-2,2022,952,0.05308918097234829,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
+2,2021,330,0.0532178117431922,0,,,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline
+2,2022,553,0.05521588047585819,1,0.03201802126570689,0.10130011089236092,False,ML if median abs error (1y) lower in >= 2 of 2020-2022; else baseline,baseline

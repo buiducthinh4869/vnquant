@@ -28,7 +28,7 @@ def main(argv=None):
     t = sub.add_parser("timing", help="đo giờ price-history có phiên mới")
     t.add_argument("--symbols", default="HPG,FPT,VNM")
 
-    for name in ("features", "model", "publish", "cycle", "form-baskets", "rank-weekly", "score"):
+    for name in ("features", "model", "publish", "cycle", "form-baskets", "rank-weekly", "score", "atlas-export"):
         sub.add_parser(name, add_help=False)
 
     a, rest = p.parse_known_args(argv)
@@ -64,6 +64,9 @@ def main(argv=None):
         cli(a.rest)
     elif a.cmd == "cycle":
         from .cycle import cli
+        cli(a.rest)
+    elif a.cmd == "atlas-export":
+        from .atlas_export import cli
         cli(a.rest)
     elif a.cmd in ("form-baskets", "rank-weekly", "score"):
         from .ledger import cli

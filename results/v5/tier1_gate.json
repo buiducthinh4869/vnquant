@@ -1,0 +1,62 @@
+{
+ "rho_dgm": {
+  "mean": 0.20930949552687791,
+  "t": 5.036598803628136,
+  "df": 14,
+  "lo90": 0.13611348560846748,
+  "hi90": 0.28250550544528835,
+  "n_q": 15,
+  "null": 0.0
+ },
+ "hit_dgm": {
+  "mean": 0.5069014684163816,
+  "t": 0.28667269743660967,
+  "df": 14,
+  "lo90": 0.46449901299527846,
+  "hi90": 0.5493039238374847,
+  "n_q": 15,
+  "null": 0.5
+ },
+ "rho_gr": {
+  "mean": 0.1395694296576069,
+  "t": 4.111491750993934,
+  "df": 14,
+  "lo90": 0.07977968277538669,
+  "hi90": 0.19935917653982713,
+  "n_q": 15,
+  "null": 0.0
+ },
+ "n_sectors": 9,
+ "n_sectors_pos": 7,
+ "pass_rho": true,
+ "pass_hit": false,
+ "pass_sectors": true,
+ "pass": false,
+ "frozen": "2026-12-15",
+ "window": [
+  "2019Q1",
+  "2022Q3"
+ ],
+ "n_firms": 61,
+ "coverage": {
+  "steel_int": 1,
+  "steel_down": 3,
+  "fert_urea_fo": 1,
+  "fert_urea_gas": 1,
+  "fert_dap": 1,
+  "chem": 5,
+  "food_sugar": 4,
+  "food_beer": 4,
+  "food_feed": 2,
+  "food_cons": 1,
+  "tex_yarn": 1,
+  "tex_garm": 5,
+  "fish": 4,
+  "fish_shrimp": 3,
+  "plastic": 6,
+  "cement": 8,
+  "power_coal": 3,
+  "power_gas": 2,
+  "power_hydro": 7
+ }
+}

@@ -51,9 +51,14 @@ def test_detector_catches_v3_words():
 
 def test_v4_section_wording():
     """PLAN_v4: mục #top không dùng "tốt", "tăng mạnh", "giảm mạnh" (mô hình dự báo so với thị trường, không dự báo giá)."""
-    html = (SITE / "index.html").read_text(encoding="utf-8")
-    sec = html[html.index('id="top"'):html.index('id="icc"')]
-    texts = [sec, (SITE / "assets" / "vnq_top.js").read_text(encoding="utf-8")]
+    # v6: the page moved to the personal site (stocks.html); site/index.html is a redirect stub. Check the atlas
+    # page and its scripts when the worktree is on this machine, else the old top-section script only.
+    from pathlib import Path
+    texts = [(SITE / "assets" / "vnq_top.js").read_text(encoding="utf-8")]
+    atlas = next((p for p in (Path("D:/pa-stocks"), Path("D:/buiducthinh4869.github.io")) if (p / "stocks.html").exists()), None)
+    if atlas:
+        texts.append((atlas / "stocks.html").read_text(encoding="utf-8"))
+        texts += [f.read_text(encoding="utf-8") for f in sorted((atlas / "assets").glob("stocks_*.js"))]
     for t in texts:
         low = t.lower()
         assert not hits(t)

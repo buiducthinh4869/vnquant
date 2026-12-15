@@ -5,7 +5,7 @@ Chỉ đọc các file mà publish và publish_v3 vừa ghi (forecasts_v3.json, 
 lại riêng được: `python -m vnq publish --top-only`. Không có giá cổ phiếu, không có chuỗi giá (docs/legal.md).
 
 top_bottom.json
-  model, models, data_date, first_session, horizons [week, month, quarter, year], gate {model: [4 bool]}
+  model, models, data_date, first_session, horizons [month, quarter, year], gate {model: [3 bool]}
   stocks [{s, n_vi, n_en, sec_vi, sec_en, bd, cap (tỷ đồng), pe, pb, roe (%),
            m[4] (% vượt thị trường), p[4] (% P vượt), r[4] (hạng), lo[4], hi[4] (khoảng 80%, %),
            alt {mô hình khác: {m, p, r, lo, hi}}}]           theo mô hình mặc định; null khi mã không được xếp hạng
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .config import SITE_DATA
 
-HZS = ("week", "month", "quarter", "year")
+HZS = ("month", "quarter", "year")   # v5: bỏ tầm tuần khỏi trang (PLAN_v5, quyết định 1)
 BOARD = {"HSX": "HOSE", "HOSE": "HOSE", "HNX": "HNX", "UPCOM": "UPCoM"}
 MAX_PAST = 52
 
@@ -85,7 +85,7 @@ def top_bottom(data_dir: Path = SITE_DATA) -> dict:
              "sec_vi": sec.get("vi", ""), "sec_en": sec.get("en", ""), "bd": BOARD.get(str(p.get("board")).upper(), p.get("board")),
              "cap": None if p.get("cap") is None else round(p["cap"] / 1e9),
              "pe": _r(p.get("pe"), 1), "pb": _r(p.get("pb"), 2), "roe": None if p.get("roe") is None else _r(p["roe"] * 100, 1)}
-        e = _est(rows[default], s) or {k: [None] * 4 for k in ("m", "p", "r", "lo", "hi")}
+        e = _est(rows[default], s) or {k: [None] * len(HZS) for k in ("m", "p", "r", "lo", "hi")}
         o.update(e)
         o["alt"] = {m: _est(rows[m], s) for m in models[1:]}
         stocks.append(o)

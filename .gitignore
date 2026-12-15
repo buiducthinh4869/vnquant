@@ -1,5 +1,9 @@
 # du lieu va bi mat: khong bao gio commit
-/data/
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/v5/
+/data/raw/v5/*
 *.duckdb
 *.duckdb.wal
 .env
@@ -17,3 +21,4 @@ _attic_dnse/
 # mau du lieu tho tu luc tham do API: giu tren may, khong commit
 docs/vci_probe_output.txt
 site/_old/
+!data/raw/v5/SOURCES.md
