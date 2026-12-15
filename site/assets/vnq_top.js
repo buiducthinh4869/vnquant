@@ -35,6 +35,8 @@
   function est(o) { return S.model === D.model ? o : (o.alt || {})[S.model] || null; }
   function fac(k) { var c = SB && SB[S.cal ? "calib" : "raw"]; c = c && c[S.model]; return c && c[HZN[k]] != null ? c[HZN[k]] : 1; }
   function scl(a) { return a.map((v, k) => v == null ? null : v * fac(k)); }
+  /* the 80% range is the estimate plus residual quantiles: shift it with the estimate, do not scale its width */
+  function sft(b, m) { return b.map((v, k) => v == null || m[k] == null ? null : v + m[k] * (fac(k) - 1)); }
   function hasPast() { return !!(D.past && D.past.dates.length >= 4 && S.model === D.past.model); }
   function build() {
     rows = [];
@@ -42,12 +44,12 @@
       var P = D.past, k = S.pi;
       D.stocks.forEach(function (o, i) {
         var v = P.m[k][i];
-        if (v != null) rows.push({ s: o.s, o: o, m: [v * fac(0), null, null], r: [P.r[k][i], null, null], p: [null, null, null] });
+        if (v != null) rows.push({ s: o.s, o: o, m: [v, null, null], r: [P.r[k][i], null, null], p: [null, null, null] });
       });
     } else {
       D.stocks.forEach(function (o) {
         var e = est(o);
-        if (e && e.m[S.hz] != null && e.r[S.hz] != null) rows.push({ s: o.s, o: o, m: scl(e.m), r: e.r, p: e.p, lo: scl(e.lo), hi: scl(e.hi) });
+        if (e && e.m[S.hz] != null && e.r[S.hz] != null) rows.push({ s: o.s, o: o, m: scl(e.m), r: e.r, p: e.p, lo: sft(e.lo, e.m), hi: sft(e.hi, e.m) });
       });
     }
     var h = hzNow();
@@ -100,7 +102,7 @@
     var g2 = mk("div", "vq-tb-grp", null, bar);
     pill(g2, fill(t(sh ? "allS" : "all"), { n: VQ.num(rows.length) }), S.all, function () { S.all = !S.all; update(600); });
     if (!S.past) pill(g2, sh ? "80%" : t("cone"), S.wide, function () { S.wide = !S.wide; update(700); });
-    if (SB) pill(g2, t(S.cal ? "calOn" : "calOff"), S.cal, function () { S.cal = !S.cal; update(600); });
+    if (SB && !S.past) pill(g2, t("calOff"), !S.cal, function () { S.cal = !S.cal; update(600); });
     if (hasPast() && S.hz === 0) pill(g2, S.past ? t("now") : t(sh ? "pastS" : "past"), S.past, function () { setPast(!S.past); });
     if (S.model !== D.model && !S.past) {   /* v5: chọn mô hình ở mục so sánh; ở đây chỉ có nút quay về mô hình chính */
       var g3 = mk("div", "vq-tb-grp", null, bar);
@@ -478,7 +480,7 @@
     else el.take.textContent = fill(t(S.cal ? "takec" : "take"), { h: t("h" + (h + 1)), m: mName(S.model), a: a.s, b: b.s, x: pc(a.m[h], dp(h)), y: pc(b.m[h], dp(h)), g: VQ.num(a.m[h] - b.m[h], dp(h)) });
     var extra = [];
     if (!S.past && SB && SB.rows[S.model] && SB.rows[S.model][HZN[h]]) extra.push(t("v_" + SB.rows[S.model][HZN[h]].verdict));
-    if (!S.past && SB) extra.push(t(S.cal ? "calNote" : "rawNote"));
+    if (!S.past && SB) { var bw = (((SB.rows || {})[S.model] || {})[HZN[S.hz]] || {}).b_within; extra.push(t(S.cal ? "calNote" : bw > 1 ? "rawNoteN" : "rawNote")); }
     el.take2.textContent = extra.join(" ");
     var lg = d3.select(el.lg).html("");
     var part = function (label, arr) {
@@ -495,7 +497,7 @@
     el.capE.lastChild.textContent = "· " + t("heatn");
     el.capF.firstChild.textContent = t("sm") + " ";
     el.capF.lastChild.textContent = "· " + t("smn");
-    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, e => e[k] && e[k][0]) * fac(0); };
+    var o = D.stocks.map(est).filter(Boolean), md = function (k) { return d3.median(o, e => e[k] && e[k][0] != null && e.m[0] != null ? e[k][0] + e.m[0] * (fac(0) - 1) : null); };
     el.note.textContent = S.past ? t("notep") : fill(t("note"), { f: VQ.date(D.first_session), m: S.model, n: VQ.num(o.length), lo: pc(md("lo"), 0), hi: pc(md("hi"), 0) });
   }
   function paint() {

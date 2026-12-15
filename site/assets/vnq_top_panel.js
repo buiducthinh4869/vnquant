@@ -12,7 +12,7 @@
     if (!b || r == null || !n) return null;
     if (r <= 5 && b.top5 != null) return { p: b.top5, g: "top5" };
     if (r > n - 5 && b.bottom5 != null) return { p: b.bottom5, g: "bottom5" };
-    var d = 10 - Math.min(9, Math.floor((r - 1) / n * 10));
+    var d = Math.min(9, Math.floor((n - r + 1) / n * 10)) + 1;   /* = floor of the ascending percentile, as in diag */
     return b.dec && b.dec[d - 1] != null ? { p: b.dec[d - 1], g: "dec", d: d } : null;
   }
 
@@ -42,7 +42,8 @@
       if (lo != null) g.append("line").attr("x1", sc(lo)).attr("x2", sc(hi)).attr("y1", yc).attr("y2", yc).attr("stroke", c.OTHER).attr("stroke-width", 3).attr("stroke-linecap", "round");
       g.append("circle").attr("cx", sc(v)).attr("cy", yc).attr("r", k === h ? 5 : 4).attr("fill", col);
       g.append("text").attr("x", x2 + 10).attr("y", yc).attr("dominant-baseline", "middle").attr("font-size", 12).attr("fill", c.txc(col)).text(c.pc(v, c.dp(k)));
-      var bt = S.past ? null : beat(c.SB, S.model, c.HZN[k], r.r[k], rows.length);
+      var nk = D.stocks.filter(function (x) { var e = S.model === D.model ? x : (x.alt || {})[S.model]; return e && e.r && e.r[k] != null; }).length;
+      var bt = S.past ? null : beat(c.SB, S.model, c.HZN[k], r.r[k], nk);
       if (bt) g.append("text").attr("x", W - 2).attr("y", yc).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-size", 11).attr("fill", "#6b6f72").text(VQ.num(bt.p * 100, 0) + "%");
     });
     if (!S.past && c.SB) mk("div", "vq-tb-cm", t("ppn"), b);

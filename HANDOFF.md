@@ -1,16 +1,9 @@
 # HANDOFF (v5, 15/12/2026)
 
-Nhánh `v5`, chưa push. Dùng `.venv\Scripts\python.exe` (python hệ thống 3.14 lỗi khi đọc parquet). Không dùng `python -` trong Git Bash.
+Nhánh v5, chưa push. Đã xong giai đoạn 0–3 theo docs/PLAN_v5.md; DỪNG chờ Thịnh ("làm tiếp giai đoạn 4").
 
-## Đã xong
-- Giai đoạn 0 (a2dc382): INVENTORY_v5.md.
-- Giai đoạn 1 (24aa9bf): `python -m vnq.v5.diag --no-log` → results/v5/diag_*.csv, docs/DIAG_v5.md. Reviewer giai đoạn 1 đang chạy; sửa các lỗi nghiêm trọng nó nêu.
-
-## Đang làm: giai đoạn 2 (trang)
-- Đã có: vnq/publish_v5.py (scoreboard.json, diag.json), nối vào vnq/publish.py (`python -m vnq publish --v5-only`), publish_v4.HZS bỏ tuần, test_no_week_horizon_v5.
-- vnq_top.js đang chuyển sang 3 tầm (K3, HZN, hl(k) = "hz"+(k+1)); panel() chuyển sang VQ.TB.panel trong file mới site/assets/vnq_top_panel.js (bản cũ ở scratchpad old_panel.js). Cần thêm khóa TX: calOn, calOff, estc, takec, v_signal, v_weak, v_none, calNote, rawNote; sửa pbeat, play.
-- Còn: bảng "Tin được đến đâu?", thẻ mô hình làm gì, waterfall, bản đồ thất bại, hiệu chỉnh 10 nhóm, Bayes; bỏ #dots; dời #learn/#trust vào Phương pháp; so sánh (hash); sector.html; câu nhận định stock.html; shots.py; pytest; reviewer.
-
-## Giai đoạn 3
-- fetch_note chạy nền (log data/logs/v5_fetch_note.txt) → `python -m vnq.v5.fetch_note --coverage`.
-- Viết DATA_v5.md, IO_MAP_v5.md, QUESTIONS_v5.md, data/raw/v5/SOURCES.md. Rồi DỪNG, báo cáo.
+- Giai đoạn 1: chẩn đoán (docs/DIAG_v5.md, results/v5/diag_*). Chạy lại: `.venv\Scripts\python.exe -X utf8 -m vnq.v5.diag` (hoặc `--post-only`).
+- Giai đoạn 2: trang (index, stock, sector). Dữ liệu: `.venv\Scripts\python.exe -X utf8 -m vnq publish --v5-only`. Kiểm: `cd site; python -m http.server 8765`, rồi `python scripts/shots.py http://127.0.0.1:8765/index.html v5_index [--vi]` (Python hệ thống có playwright; venv không có). Test: `.venv\Scripts\python.exe -m pytest -q tests`.
+- Giai đoạn 3: docs/DATA_v5.md, docs/IO_MAP_v5.md (dự thảo đăng ký trước), QUESTIONS_v5 Q10–Q14. NOTE Vietcap: `python -m vnq.v5.fetch_note [--coverage]`. data/raw/v5/SOURCES.md không commit (/data/ bị gitignore).
+- Chờ Thịnh: Q1–Q14 trong docs/QUESTIONS_v5.md, nhất là Q10 (khối D chỉ có ~15 quý), Q11 (nguồn), Q12 (duyệt bảng ánh xạ), Q13 (cổng tầng 1), Q14 (số lần thử 97/100).
+- Lưu ý: Python 3.14 hệ thống lỗi khi đọc parquet; dùng venv. Không chạy `python -` trong Git Bash.

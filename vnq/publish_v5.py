@@ -65,8 +65,9 @@ def scoreboard() -> dict:
             bw = float(r.b_within)
             if m == "fm-0.9":
                 slope = (_json(f"forecasts_{hz}.json").get("calib") or {}).get("slope")
-                calib[m][hz] = _f(bw / slope, 4) if slope else None
-                raw[m][hz] = _f(1 / slope, 4) if slope else None   # trang hiện b_gộp·μ̂; thô = chia lại
+                ok = slope is not None and slope > 0   # hệ số gộp không dương: không hiệu chỉnh, trang ẩn nút
+                calib[m][hz] = _f(bw / slope, 4) if ok else None
+                raw[m][hz] = _f(1 / slope, 4) if ok else None   # trang hiện b_gộp·μ̂; thô = chia lại
             else:
                 calib[m][hz] = _f(bw, 4)
                 raw[m][hz] = 1.0
@@ -88,17 +89,25 @@ def _sector_names() -> dict:
 
 
 def waterfall() -> dict | None:
-    """Ví dụ xuyên suốt: mã hạng 1 của fm-0.9 tầm quý; đóng góp theo nhóm tín hiệu từ λ·z đến μ̂ và μ̂ đã hiệu chỉnh."""
+    """Ví dụ xuyên suốt: mã hạng 1 của fm-0.9 tầm quý; đóng góp theo nhóm tín hiệu từ λ·z đến μ̂ thô, rồi μ̂ đã hiệu chỉnh
+    b_within · μ̂ (cùng con số mặc định của hình mở đầu). forecasts_quarter.json lưu số đã nhân hệ số gộp: chia lại."""
     fq = _json("forecasts_quarter.json")
-    if not fq.get("all"):
+    slope = (fq.get("calib") or {}).get("slope")
+    if not fq.get("all") or not slope or slope <= 0:
         return None
+    sb = _read("diag_scoreboard.csv")
+    bw = sb[(sb.model == "fm-0.9") & (sb.horizon == "quarter")]["b_within"]
+    bw = float(bw.iloc[0]) if len(bw) else None
     r = max(fq["all"], key=lambda x: x["mu"])
     top = (fq.get("top") or [{}])[0]
+    raw = lambda v: None if v is None else _f(v / slope, 5)
+    mu = r["mu"] / slope
     return {"model": "fm-0.9", "hz": "quarter", "date": fq.get("forecast_date"), "s": r["s"],
             "n_vi": top.get("name_vi") if top.get("symbol") == r["s"] else None,
             "n_en": top.get("name_en") if top.get("symbol") == r["s"] else None,
-            "parts": [[k, _f(r["g"].get(k), 5)] for k in ("base", "trend", "liquidity", "flows", "fundamentals", "missing")],
-            "mu": _f(r["mu"], 5), "k": [[a, _f(b, 5)] for a, b in r.get("k", [])]}
+            "parts": [[k, raw(r["g"].get(k))] for k in ("base", "trend", "liquidity", "flows", "fundamentals", "missing")],
+            "mu": _f(mu, 5), "b_within": _f(bw, 3), "mu_cal": _f(bw * mu, 5) if bw is not None else None,
+            "k": [[a, raw(b)] for a, b in r.get("k", [])]}
 
 
 def posterior_steps() -> dict:

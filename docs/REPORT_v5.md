@@ -44,3 +44,28 @@
 - Điểm dừng theo PLAN_v5: khối D chỉ có khoảng 15 quý trước holdout (2019Q2–2022Q4), dưới 50% khoảng 2010–2026 (Q10). Số lần thử 97/100, giai đoạn 4–5 sẽ vượt ngưỡng (Q14).
 - Chưa nhìn lợi suất hay kết quả kinh doanh nào theo các chỉ báo khối D.
 - File: docs/DATA_v5.md, docs/IO_MAP_v5.md, docs/QUESTIONS_v5.md, vnq/v5/fetch_note.py, results/v5/note_coverage_{year,quarter,sector}.csv, data/raw/v5/SOURCES.md (không commit).
+
+## Giai đoạn 2, sau reviewer (15/12/2026)
+
+Reviewer: số trên trang khớp scoreboard.json, diag.json và results/v5; không chạm holdout; không có lần thử mới.
+
+Đã sửa hai lỗi nặng:
+- Khoảng 80% bị nhân với hệ số hiệu chỉnh: bản thô tầm năm có cận dưới dưới −100%. Nay khoảng được dời theo ước lượng, giữ nguyên độ rộng.
+- Thẻ 4 (thác nước) thiếu bước hiệu chỉnh. Nay đi từ λ·z đến μ̂ thô (+8,7%), rồi μ̂ đã hiệu chỉnh (+4,0%, ×0,47), khớp hình mở đầu.
+
+Đã sửa các lỗi vừa:
+- câu thẻ 2, thẻ 4 lấy nhóm và tín hiệu từ dữ liệu;
+- nút Ước lượng thô có trạng thái nhấn đúng;
+- lời ghi chú thô và cột "rộng hơn" theo dấu của b_within − 1;
+- chế độ hạng quá khứ không hiệu chỉnh lại;
+- liên kết ngành thành danh sách HTML (bàn phím, trình đọc màn hình, vùng chạm);
+- mục Bayes ghi đúng niềm tin ban đầu là 01/2015;
+- tham chiếu mục sau khi đánh số lại;
+- bỏ t và sai số chuẩn khỏi câu chính; công thức e5 ghi Driscoll–Kraay;
+- thanh ghim trên điện thoại chỉ hiện số mã đã ghim.
+
+Đã sửa các lỗi nhỏ: ranh giới nhóm mười phần trăm, n khi tính tỷ lệ vượt, hệ số gộp không dương thì không hiệu chỉnh.
+
+Còn để ngỏ:
+- publish.py dùng ceil cho cột d của forecasts, khác quy ước của diag (không dùng cho tỷ lệ vượt);
+- câu về lệch phải của lợi suất tầm năm chưa ghi vào DIAG.

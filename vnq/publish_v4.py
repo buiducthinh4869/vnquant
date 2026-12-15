@@ -85,7 +85,7 @@ def top_bottom(data_dir: Path = SITE_DATA) -> dict:
              "sec_vi": sec.get("vi", ""), "sec_en": sec.get("en", ""), "bd": BOARD.get(str(p.get("board")).upper(), p.get("board")),
              "cap": None if p.get("cap") is None else round(p["cap"] / 1e9),
              "pe": _r(p.get("pe"), 1), "pb": _r(p.get("pb"), 2), "roe": None if p.get("roe") is None else _r(p["roe"] * 100, 1)}
-        e = _est(rows[default], s) or {k: [None] * 4 for k in ("m", "p", "r", "lo", "hi")}
+        e = _est(rows[default], s) or {k: [None] * len(HZS) for k in ("m", "p", "r", "lo", "hi")}
         o.update(e)
         o["alt"] = {m: _est(rows[m], s) for m in models[1:]}
         stocks.append(o)

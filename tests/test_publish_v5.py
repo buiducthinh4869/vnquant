@@ -60,3 +60,13 @@ def test_diag_json_failmap_matches_slices():
     for y, ic, _, _ in dg["failmap"]["fm-0.9"]["quarter"]["rows"]:
         assert math.isclose(ic, yr.loc[str(y), "ic"], abs_tol=1e-4)
     assert max(dg["years"]) <= 2022   # không chạm holdout
+
+
+@need
+def test_waterfall_raw_then_calibrated():
+    dg = json.loads((DATA / "diag.json").read_text(encoding="utf-8"))
+    sb = json.loads((DATA / "scoreboard.json").read_text(encoding="utf-8"))
+    w = dg["waterfall"]
+    assert abs(sum(p[1] for p in w["parts"] if p[1] is not None) - w["mu"]) < 1e-3   # các nhóm cộng lại thành μ̂ thô
+    assert abs(w["mu_cal"] - w["b_within"] * w["mu"]) < 1e-4
+    assert abs(w["b_within"] - sb["rows"]["fm-0.9"]["quarter"]["b_within"]) < 1e-3

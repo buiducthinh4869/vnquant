@@ -71,6 +71,7 @@
   /* ---------------------------------------------------------------- data helpers */
   function fac(k) { var c = SB && SB.calib && SB.calib[TB.model]; return c && c[HZN[k]] != null ? c[HZN[k]] : 1; }
   function stockRow(s) { return TB ? TB.stocks.filter(function (o) { return o.s === s; })[0] || null : null; }
+  function nk(k) { return TB.stocks.filter(function (o) { return o.r && o.r[k] != null; }).length; }   /* ranked by the default model */
   function est(o, k) { return o && o.m && o.m[k] != null ? o.m[k] / 100 * fac(k) : null; }
   function secName(code) { return VQ.secName ? VQ.secName(code) : code; }
   function secRows(code) {
@@ -91,9 +92,13 @@
     bar.textContent = "";
     if (bar.hidden) return;
     var w = el("div", "wrap", null, bar);
-    el("span", "small", t("pinned") + ":", w);
-    p.forEach(function (s) { chip(w, s, "stock.html?s=" + encodeURIComponent(s), "pin"); });
-    q.forEach(function (c) { chip(w, secName(c), "sector.html?s=" + encodeURIComponent(c), "pins", c); });
+    /* on a phone the closed bar shows only a count, so it stays one row high */
+    var narrow = window.innerWidth < 600 && !open;
+    el("span", "small", t("pinned") + ":" + (narrow ? " " + (p.length + q.length) : ""), w);
+    if (!narrow) {
+      p.forEach(function (s) { chip(w, s, "stock.html?s=" + encodeURIComponent(s), "pin"); });
+      q.forEach(function (c) { chip(w, secName(c), "sector.html?s=" + encodeURIComponent(c), "pins", c); });
+    }
     var bc = el("button", "hs-pill", t(open ? "hide" : "cmp"), w); bc.type = "button"; bc.setAttribute("aria-expanded", String(open));
     bc.addEventListener("click", function () { open = !open; render(); });
     var bx = el("button", "hs-pill", t("clear"), w); bx.type = "button";
@@ -117,7 +122,7 @@
         var o = stockRow(s), r = body.insertRow(), th = el("th", null, s, r); th.scope = "row";
         r.insertCell().textContent = o ? (VQ.lang() === "vi" ? o.sec_vi : o.sec_en) : t("notr");
         [0, 1, 2].forEach(function (k) { var c = r.insertCell(); c.className = "num"; c.textContent = pc(est(o, k)); });
-        var c = r.insertCell(); c.className = "num"; c.textContent = o && o.r ? o.r[0] + "/" + TB.stocks.length : "–";
+        var c = r.insertCell(); c.className = "num"; c.textContent = o && o.r && o.r[0] != null ? o.r[0] + "/" + nk(0) : "–";
       });
       var sc = el("div", "vq-scroll", null, box); sc.appendChild(tb); sc.tabIndex = 0;
     }
@@ -142,7 +147,7 @@
     var s = VQ.st.s, head = document.querySelector(".at-head.at-top");
     if (!s || !head) return;
     var p = head.querySelector(".vq-st-verdict") || el("p", "hs-take vq-st-verdict", null, head);
-    var o = stockRow(s), k = Math.max(0, HZN.indexOf(VQ.st.h)), n = TB.stocks.length;
+    var o = stockRow(s), k = Math.max(0, HZN.indexOf(VQ.st.h)), n = nk(k);
     if (!o || !o.r || o.r[k] == null) p.textContent = fill(t("svn"), { s: s, n: VQ.num(n) });
     else {
       var bt = beat(o.r[k], n, HZN[k]), row = SB && SB.rows[TB.model] ? SB.rows[TB.model][HZN[k]] : null;

@@ -10,14 +10,14 @@
       g_A: "Value (A)", g_B: "Short-term (B)", ps: "pseudo", va: "validation",
       fmtake: "{m}, {h} horizon: IC was {a} in 2020–2021 and {b} in 2022. In 2022 the {g} group had the lowest IC ({c}).",
       fmnote: "Each cell: rank agreement (IC) between a group's part of the estimate and the outcome, mean over the formation dates of that year. Brown: higher estimates went with higher outcomes; slate: the reverse. 2015–2019 is pseudo out of sample: payoffs use only finished periods, but the settings were chosen on 2020–2022 and there are no financial statements before 2018 (empty cells). The 2022 year horizon is not complete before the holdout.",
-      sctake: "In 2020–2022 IC within sectors ranged from {lo} ({a}) to {hi} ({b}); {n} of {k} sectors were below zero in 2022.",
-      scnote: "Filled dot: IC within the sector, 2020–2022. Hollow dot: 2022 only. Few stocks per sector, so single values are noisy. A sector name opens its page.",
+      sctake: "In 2020–2022 IC within sectors ranged from {lo} ({a}) to {hi} ({b}).", sc22: " {n} of {k} sectors were below zero in 2022.", fmic: " Numbers in cells: IC × 100.", secl: "Sector pages:",
+      scnote: "Filled dot: IC within the sector, 2020–2022. Hollow dot: 2022 only. Few stocks per sector, so single values are noisy.",
       v22: "2022", vv: "2020–2022",
       dctake: "{m}, {h} horizon, 2020–2022: the lowest tenth of estimates came out {a} against the average of all tenths, the highest tenth {b}.",
       dcnote: "Across: stocks sorted into ten groups by estimate on each date (1 = lowest). Dash: mean estimate; dot and line: mean outcome over the market with 90% range, both relative to the mean of the ten groups. The vertical axis is ±5% unless a value falls outside it.",
-      bytake: "struct-1.0 begins the validation with κ at {k0} and ends 2022 at {k1} (month horizon); P(κ > 0) = {p}.",
+      bytake: "struct-1.0 starts in January 2015 with κ at {k0} and ends 2022 at {k1} (month horizon); P(κ > 0) = {p}.",
       bynote: "Model struct-1.0 only. Grey: belief before the validation (prior); colour: belief at the end of 2022 (posterior), each with its 90% interval; each row on its own scale, the vertical line is zero. κ: payoff to the value signal (ICC), β: payoff to the short-term signals. Not updated after 2022, because the holdout is still closed.",
-      kappa: "κ (value)", beta: "β (short-term)", prior: "prior", post: "end 2022", ppos: "P(>0) {p}",
+      kappa: "κ (value)", beta: "β (short-term)", prior: "Jan 2015", post: "end 2022", ppos: "P(>0) {p}",
       month: "Month", quarter: "Quarter", year: "Year"
     },
     vi: {
@@ -25,14 +25,14 @@
       g_A: "Giá trị (A)", g_B: "Ngắn hạn (B)", ps: "giả", va: "kiểm định",
       fmtake: "{m}, tầm {h}: IC là {a} trong 2020–2021 và {b} trong 2022. Năm 2022, nhóm {g} có IC thấp nhất ({c}).",
       fmnote: "Mỗi ô: mức khớp thứ tự (IC) giữa phần ước lượng của một nhóm và kết quả, trung bình theo các ngày lập trong năm. Nâu: ước lượng cao hơn đi kèm kết quả cao hơn; xám xanh: ngược lại. 2015–2019 là giả ngoài mẫu: phần bù chỉ dùng kỳ đã kết thúc, nhưng cấu hình chọn trên 2020–2022 và không có báo cáo tài chính trước 2018 (ô trống). Tầm năm của 2022 chưa đủ trước holdout.",
-      sctake: "Trong 2020–2022, IC trong từng ngành từ {lo} ({a}) đến {hi} ({b}); {n} trên {k} ngành dưới 0 trong năm 2022.",
-      scnote: "Chấm đặc: IC trong ngành, 2020–2022. Chấm rỗng: riêng 2022. Mỗi ngành ít mã, nên từng giá trị dao động nhiều. Bấm tên ngành để mở trang ngành.",
+      sctake: "Trong 2020–2022, IC trong từng ngành từ {lo} ({a}) đến {hi} ({b}).", sc22: " {n} trên {k} ngành dưới 0 trong năm 2022.", fmic: " Số trong ô: IC × 100.", secl: "Trang ngành:",
+      scnote: "Chấm đặc: IC trong ngành, 2020–2022. Chấm rỗng: riêng 2022. Mỗi ngành ít mã, nên từng giá trị dao động nhiều.",
       v22: "2022", vv: "2020–2022",
       dctake: "{m}, tầm {h}, 2020–2022: nhóm ước lượng thấp nhất có kết quả {a} so với trung bình mười nhóm, nhóm cao nhất {b}.",
       dcnote: "Trục ngang: các mã chia thành mười nhóm theo ước lượng trong từng ngày (1 = thấp nhất). Gạch: ước lượng trung bình; chấm và đoạn: kết quả vượt thị trường trung bình kèm khoảng 90%, cả hai so với trung bình mười nhóm. Trục đứng ±5%, trừ khi có giá trị nằm ngoài.",
-      bytake: "struct-1.0 bắt đầu đoạn kiểm định với κ ở {k0} và kết thúc 2022 ở {k1} (tầm tháng); P(κ > 0) = {p}.",
+      bytake: "struct-1.0 bắt đầu từ 01/2015 với κ ở {k0} và kết thúc 2022 ở {k1} (tầm tháng); P(κ > 0) = {p}.",
       bynote: "Chỉ mô hình struct-1.0. Xám: niềm tin trước đoạn kiểm định (tiên nghiệm); màu: niềm tin cuối 2022 (hậu nghiệm), kèm khoảng 90%; mỗi dòng một thang, vạch đứng là 0. κ: phần bù của tín hiệu giá trị (ICC), β: phần bù của các tín hiệu ngắn hạn. Chưa cập nhật sau 2022 vì holdout còn đóng.",
-      kappa: "κ (giá trị)", beta: "β (ngắn hạn)", prior: "tiên nghiệm", post: "cuối 2022", ppos: "P(>0) {p}",
+      kappa: "κ (giá trị)", beta: "β (ngắn hạn)", prior: "01/2015", post: "cuối 2022", ppos: "P(>0) {p}",
       month: "Tháng", quarter: "Quý", year: "Năm"
     }
   };
@@ -85,7 +85,7 @@
     if (g22) F.groups.forEach(function (g, j) { var v = g22[j + 1]; if (v != null && (worst == null || v < worst[1])) worst = [g, v]; });
     fF.querySelector(".hs-take").textContent = fill(t("fmtake"), { m: M, h: t(H.fail).toLowerCase(), a: num(a, 3), b: num(b, 3), g: worst ? t("g_" + worst[0]).toLowerCase() : "–", c: worst ? num(worst[1], 3) : "–" });
     s.attr("aria-label", fF.querySelector(".hs-take").textContent);
-    fF.querySelector(".hs-note").textContent = t("fmnote") + (VQ.lang() === "vi" ? " Số trong ô: IC × 100." : " Numbers in cells: IC × 100.");
+    fF.querySelector(".hs-note").textContent = t("fmnote") + t("fmic");
   }
   function drawSec() {
     if (!fS || !DG) return;
@@ -108,8 +108,15 @@
     });
     var v = R.filter(function (r) { return r[3] != null; }), lo = v[v.length - 1], hi = v[0], n22 = R.filter(function (r) { return r[4] != null; });
     fS.querySelector(".hs-take").textContent = fill(t("sctake"), { lo: num(lo[3], 3), a: vi ? lo[2] : lo[1], hi: num(hi[3], 3), b: vi ? hi[2] : hi[1],
-      n: n22.filter(function (r) { return r[4] < 0; }).length, k: n22.length });
-    s.attr("aria-label", fS.querySelector(".hs-take").textContent);
+      n: 0, k: 0 }) + (n22.length ? fill(t("sc22"), { n: n22.filter(function (r) { return r[4] < 0; }).length, k: n22.length }) : "");
+    s.attr("aria-hidden", "true").attr("role", null);
+    s.selectAll("a").attr("tabindex", -1);   /* keyboard and screen readers use the HTML links below */
+    var ln = document.createElement("p"); ln.className = "small vq-seclinks"; ln.textContent = t("secl") + " ";
+    R.forEach(function (r, i) {
+      var a = document.createElement("a"); a.href = "sector.html?s=" + encodeURIComponent(r[0]); a.textContent = vi ? r[2] : r[1];
+      ln.appendChild(a); if (i < R.length - 1) ln.appendChild(document.createTextNode(" · "));
+    });
+    plot.appendChild(ln);
     fS.querySelector(".hs-note").textContent = t("scnote");
   }
 

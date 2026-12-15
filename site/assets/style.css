@@ -658,3 +658,4 @@ details.vq-all > ul { max-width: 40rem; }
 @media (pointer: coarse) { .vq-card-e summary, .vq-pin-chip, .vq-pin-chip button { min-height: 44px; } }
 .vq-pin-sec { margin-left: 0.8rem; font-family: var(--sans); font-size: 0.875rem; display: inline-flex; align-items: center; min-height: 40px; }
 .vq-card-f svg text, [data-vq="failmap"] svg text, [data-vq="fsec"] svg text, [data-vq="dec10"] svg text, [data-vq="bayes"] svg text { font-family: var(--sans); }
+.vq-seclinks { line-height: 2.6; margin-top: 0.4rem; } .vq-seclinks a { padding: 0.5rem 0.1rem; }
