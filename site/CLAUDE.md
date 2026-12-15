@@ -1,5 +1,7 @@
 # vnquant website
 
+**Moved (v6, 2026-12-15).** The display now lives on Thinh's personal site as the Stock atlas, `https://buiducthinh4869.github.io/stocks.html` (repo `buiducthinh4869.github.io`, its CLAUDE.md section "Stock atlas"; data in its `data/stocks/`, written only by `python -m vnq atlas-export --dest <personal>/data/stocks`). Every HTML page in this folder is now a redirect stub (meta refresh plus a link): `index.html` → `/stocks.html`, `stock.html?s=X` → `/stocks.html#s=X`, `sector.html` → `/stocks.html#sa-p3`, `methods.html` → `/stocks.html#sa-about`, the other old pages → `/stocks.html`. Keep `.nojekyll`. `site/data/` is still written by `vnq publish` so the data history stays in this repo. The notes below describe the old pages (kept in git history and in `assets/`) and still hold for the data contract.
+
 Static site, served by GitHub Pages from the `site/` folder of `buiducthinh4869/vnquant` (target URL https://buiducthinh4869.github.io/vnquant/; Pages stays off until `docs/legal/` holds Vietcap's written permission, see `docs/legal.md`). Plain HTML, CSS and JavaScript. No build step, no framework. `.nojekyll` must stay. Relative paths only, so the site works under `/vnquant/` and from `python -m http.server` in `site/`.
 
 Design system: the one of Thinh's personal site (`buiducthinh4869.github.io`, its CLAUDE.md, sections Design rules, Bilingual rule, Housing atlas, Storm atlas). This file only records what is specific to vnquant; when the two disagree, the personal site wins, except where noted below.
