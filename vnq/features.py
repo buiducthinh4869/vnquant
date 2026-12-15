@@ -201,18 +201,49 @@ def fs_quarterly_table(fs: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def fs_pit_events(fs: pd.DataFrame) -> pd.DataFrame:
+    """Giá trị cơ bản đúng thời điểm (Q4, v6). Một dòng mỗi (mã, ngày biết số e): quý q* lớn nhất
+    có known_date <= e, và BM_book, ni_ttm, ROE, INV, ACC của q* tính chỉ từ các quý q*-4..q* đã
+    biết tại e (quý chưa biết coi như thiếu). Trước v6 các số TTM và trễ 4 quý lấy cả quý cũ có
+    known_date muộn hơn e (known_date là ngày cập nhật muộn nhất), tức dùng số chưa công bố.
+    Kết quả bằng đúng bản tính trên dữ liệu cắt ở mọi T (tests/test_timing_real.py)."""
+    q = fs[(fs["lengthReport"].between(1, 4))]
+    t = pd.DataFrame({"symbol": q["symbol"].values,
+                      "qid": (q["yearReport"].astype(int) * 4 + q["lengthReport"].astype(int) - 1).values,
+                      "kd": pd.to_datetime(q["known_date"]).astype("datetime64[ns]").values})
+    for k, c in FS_FIELDS.items():
+        t[k] = pd.to_numeric(q[c], errors="coerce").values if c in q else np.nan
+    t["ni"] = t["ni"].where(t["ni"].notna() & (t["ni"] != 0), t["ni_all"])
+    t = t.dropna(subset=["kd"]).drop_duplicates(["symbol", "qid"], keep="last")
+    t = t.sort_values(["symbol", "kd", "qid"]).reset_index(drop=True)
+    t["qs"] = t.groupby("symbol")["qid"].cummax()
+    ev = t.groupby(["symbol", "kd"], as_index=False)["qs"].max()
+    base = t[["symbol", "qid", "kd", "equity", "assets", "ni", "cfo"]]
+    lag = {}
+    for k in range(5):
+        m = ev.assign(qid=ev["qs"] - k).merge(base, on=["symbol", "qid"], how="left", suffixes=("", "_q"))
+        known = m["kd_q"] <= m["kd"]
+        lag[k] = m[["equity", "assets", "ni", "cfo"]].where(known, axis=0)
+        if k == 0:
+            ev["kd_star"] = m["kd_q"].values
+    ni_ttm = sum(lag[k]["ni"] for k in range(4))
+    cfo_ttm = sum(lag[k]["cfo"] for k in range(4))
+    eq0, eq4, a0, a4 = lag[0]["equity"], lag[4]["equity"], lag[0]["assets"], lag[4]["assets"]
+    ev["BM_book"] = eq0.values
+    ev["ni_ttm"] = ni_ttm.values
+    ev["ROE"] = (ni_ttm / ((eq0 + eq4) / 2).where(lambda s: s > 0)).values
+    ev["INV"] = (a0 / a4.where(a4 > 0) - 1).values
+    ev["ACC"] = ((ni_ttm - cfo_ttm) / ((a0 + a4) / 2).where(lambda s: s > 0)).values
+    return ev.rename(columns={"kd": "known_date"})
+
+
 def fundamental_features(pn: Panel, fs: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """As-of: tại ngày t lấy quý có known_date <= t mới nhất (theo quý báo cáo, không theo ngày)."""
-    tab = fs_quarterly_table(fs).dropna(subset=["known_date"])
-    tab["known_date"] = pd.to_datetime(tab["known_date"]).astype("datetime64[ns]")
-    tab = tab.sort_values(["symbol", "known_date", "qid"])
-    # tại mỗi known_date, giá trị hiện hành là của quý lớn nhất đã biết
-    tab["qmax"] = tab.groupby("symbol")["qid"].cummax()
-    tab = tab[tab["qid"] == tab["qmax"]].drop_duplicates(["symbol", "known_date"], keep="last")
-    # ngày báo cáo mới nhất đã biết của mỗi mã tại mỗi ngày, để bỏ số quá cũ (> 2 năm)
-    # đếm ngày dạng số để tránh lệch kiểu datetime giữa các nguồn
-    kd_num = pd.to_datetime(tab["known_date"]).values.astype("datetime64[D]").astype("int64").astype(float)
-    stamp = tab.assign(kd=kd_num).pivot(index="known_date", columns="symbol", values="kd")
+    """As-of: tại ngày t lấy quý có known_date <= t mới nhất (theo quý báo cáo, không theo ngày);
+    số TTM và trễ 4 quý chỉ từ các quý đã biết tại t (fs_pit_events)."""
+    tab = fs_pit_events(fs)
+    # ngày biết của quý q* (bỏ số quá cũ, > 2 năm), như trước
+    kd_num = tab["kd_star"].values.astype("datetime64[D]").astype("int64").astype(float)
+    stamp = tab.assign(kds=kd_num).pivot(index="known_date", columns="symbol", values="kds")
     stamp = stamp.reindex(columns=pn.syms)
     idx = pn.dates.union(stamp.index)
     stamp = stamp.reindex(idx).ffill().reindex(pn.dates)

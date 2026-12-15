@@ -56,6 +56,22 @@ def quarterly(fs: pd.DataFrame, sectors: pd.Series) -> pd.DataFrame:
     t["rev_ttm"] = g["rev"].transform(lambda s: s.rolling(4, min_periods=4).sum()).where(consec)
     lag = t[["symbol", "qid", "rev_ttm", "ni_ttm"]].assign(qid=lambda d: d["qid"] + 4)
     t = t.merge(lag, on=["symbol", "qid"], how="left", suffixes=("", "_l4"))
+    # Q4 (v6): mọi số lấy từ quý khác chỉ dùng khi quý đó đã biết tại known_date của dòng này
+    # (known_date là ngày cập nhật muộn nhất, quý cũ có thể biết muộn hơn quý mới). Thiếu thì NaN.
+    kdn = t[["symbol", "qid", "known_date"]]
+    def kd_max(lo: int, hi: int) -> pd.Series:
+        """known_date muộn nhất của các quý q-hi..q-lo (NaT nếu thiếu quý nào)."""
+        out = None
+        for k in range(lo, hi + 1):
+            v = t[["symbol", "qid"]].merge(kdn.assign(qid=kdn["qid"] + k), on=["symbol", "qid"], how="left")["known_date"]
+            out = v if out is None else out.where(out >= v, v).where(v.notna() & out.notna())
+        return out.set_axis(t.index)
+    own = t["known_date"]
+    late4 = ~(kd_max(0, 4) <= own)
+    t.loc[late4, ["ROE", "ni_ttm", "INV", "ACC", "rev_ttm", "equity_l4", "assets_l4"]] = np.nan
+    late8 = ~(kd_max(4, 7) <= own)
+    t.loc[late8, ["rev_ttm_l4", "ni_ttm_l4"]] = np.nan
+    t["_kde"] = kd_max(0, 4)
     t["B"] = t["equity"]
     t["nq"] = t.groupby("symbol").cumcount() + 1
     ok = (t["B"] > 0) & (t["equity_l4"] > 0) & t["ROE"].notna() & (t["nq"] >= 4)
@@ -65,10 +81,13 @@ def quarterly(fs: pd.DataFrame, sectors: pd.Series) -> pd.DataFrame:
     t["log_assets"] = np.log(t["assets"].where(t["assets"] > 0))
     t["sector"] = t["symbol"].map(sectors).fillna("other")
     # trễ ROE 1..7 quý (theo qid, không theo thứ tự dòng)
-    base = t[["symbol", "qid", "ROE"]]
+    base = t[["symbol", "qid", "ROE", "_kde"]]
     for k in range(1, 8):
-        t = t.merge(base.assign(qid=base["qid"] + k).rename(columns={"ROE": f"roe_l{k}"}), on=["symbol", "qid"], how="left")
-    return t.reset_index(drop=True)
+        t = t.merge(base.assign(qid=base["qid"] + k).rename(columns={"ROE": f"roe_l{k}", "_kde": "_kl"}),
+                    on=["symbol", "qid"], how="left")
+        t.loc[~(t["_kl"] <= t["known_date"]), f"roe_l{k}"] = np.nan
+        t = t.drop(columns="_kl")
+    return t.drop(columns="_kde").reset_index(drop=True)
 
 
 def winsor(s: pd.Series, by: pd.Series, lo=0.01, hi=0.99) -> pd.Series:
