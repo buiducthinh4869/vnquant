@@ -1,11 +1,13 @@
 """Giai đoạn 1 (PLAN_v5): bản đồ thất bại của fm-0.9 và struct-1.0.
 
-Chạy: python -m vnq.v5.diag [--hz month,quarter,year] [--skip-ablation]
-Đầu ra: results/v5/diag_*.csv, results/v5/diag_summary.json (dữ liệu cho trang ở giai đoạn 2).
+Chạy: python -m vnq.v5.diag [--hz month,quarter,year] [--skip-ablation] [--no-log]; python -m vnq.v5.diag --post-only
+(tính lại bảng điểm, lát cắt, kiểm tra từ results/v5/diag_ev_*.parquet, không chạy lại walk-forward).
+Đầu ra: results/v5/diag_*.csv, results/v5/diag_scoreboard.json.
 
 Mẫu: ngày lập 2015–2022 có lợi suất đã thực hiện với end_date <= 2022-12-31 (lock.check(False)).
 2020–2022 là đoạn kiểm định; 2015–2019 là giả ngoài mẫu (λ và hậu nghiệm chỉ dùng kỳ đã kết thúc trước ngày lập,
-nhưng cấu hình fm-0.9 được chọn trên 2020–2022 và mẫu trước 2022 có thiên lệch sống sót).
+nhưng cấu hình fm-0.9 (h, w) được chọn trên 2020–2022, tập tương tác chọn bằng t trên λ̂ 2010–2019 (nên 2015–2019
+không hoàn toàn trước), và mẫu trước 2022 có thiên lệch sống sót).
 
 Dự báo đánh giá ("pred"): fm-0.9 dùng mu (μ̂ thô, thứ tự xếp hạng), struct-1.0 dùng trung bình hậu nghiệm.
 compare_v3 tính IC trên mu nhưng Q5−Q1 và dốc hiệu chỉnh trên mu_cal = b_gộp,cuộn · mu. Tầm tháng, b gộp cuộn âm ở
@@ -143,7 +145,10 @@ def spread_frame(ev: pd.DataFrame, hz: str, col="pred") -> pd.DataFrame:
 
 
 def summ(x: pd.Series, hz: str) -> dict:
+    """Trung bình và t Newey–West; t để trống khi chuỗi ngắn hơn 2·(trễ + 1) kỳ (t vô nghĩa, reviewer M3)."""
     m, t, n = nw_tstat(x, LAGS[hz])
+    if n < 2 * (LAGS[hz] + 1):
+        t = float("nan")
     return {"mean": m, "t": t, "n": n}
 
 
@@ -154,7 +159,7 @@ def nonoverlap_sets(dates: list, hz: str, sessions: pd.DatetimeIndex) -> list[li
     H = round(H_SESS[hz] * (1 - OVERLAP_TOL))
     pos = {d: sessions.searchsorted(d) for d in dates}
     out = []
-    step = max(1, round(H / 21))
+    step = max(1, round(H_SESS[hz] / 21))
     for s0 in range(min(step, len(dates))):
         chosen, last_end = [], -1
         for d in dates[s0:]:
@@ -180,17 +185,21 @@ def block_boot(x: np.ndarray, L: int, n_boot=N_BOOT, seed=SEED) -> np.ndarray:
     return means
 
 
-def within_slope(ev: pd.DataFrame, col="pred") -> dict:
-    """b_within: hồi quy y lên dự báo có hiệu ứng cố định theo ngày (khử trung bình theo ngày), sai số chuẩn
-    phân cụm theo ngày; b gộp: hồi quy không có hiệu ứng cố định."""
+def within_slope(ev: pd.DataFrame, col="pred", lags: int = 0) -> dict:
+    """b_within: hồi quy y lên dự báo có hiệu ứng cố định theo ngày (khử trung bình theo ngày). Sai số chuẩn
+    Driscoll–Kraay: Newey–West với `lags` trễ trên tổng điểm theo ngày (các ngày lập có cửa sổ kết quả chồng nhau;
+    lags = 0 là phân cụm theo ngày). b gộp: hồi quy không có hiệu ứng cố định."""
     x = (ev[col] - ev.groupby("date")[col].transform("mean")).to_numpy(float)
     y = (ev["exc_fwd"] - ev.groupby("date")["exc_fwd"].transform("mean")).to_numpy(float)
     sxx = x @ x
     b = float(x @ y / sxx)
     e = y - b * x
-    sc = pd.Series(x * e).groupby(ev["date"].to_numpy()).sum().to_numpy()
+    sc = pd.Series(x * e).groupby(ev["date"].to_numpy()).sum().sort_index().to_numpy()
     G = len(sc)
-    se = float(math.sqrt((sc @ sc) / sxx**2 * G / max(G - 1, 1)))
+    S = float(sc @ sc)
+    for l in range(1, min(lags, G - 1) + 1):
+        S += 2 * (1 - l / (lags + 1)) * float(sc[l:] @ sc[:-l])
+    se = float(math.sqrt(max(S, 0.0)) / sxx * math.sqrt(G / max(G - 1, 1)))
     xp, yp = ev[col].to_numpy(float), ev["exc_fwd"].to_numpy(float)
     xc = xp - xp.mean()
     bp = float(xc @ (yp - yp.mean()) / (xc @ xc))
@@ -273,7 +282,11 @@ def decompose(ev: pd.DataFrame, hz: str, E: pd.DataFrame, sess: pd.DatetimeIndex
     for y, g in list(d.groupby("year")) + [("2020-2022", d[d["year"] >= 2020]), ("2015-2019", d[d["year"] < 2020])]:
         tot = (g["e"] ** 2).sum()
         rows.append({"year": str(y), **{c: float((g[c] ** 2).sum() / tot) for c in ("common", "sector", "event", "rest")},
-                     "cross_event_rest": float(2 * (g["event"] * g["rest"]).sum() / tot), "rms_e": float(np.sqrt((g["e"] ** 2).mean())),
+                     "cross_event_rest": float(2 * (g["event"] * g["rest"]).sum() / tot),
+                     # phần ròng (reviewer S1): event + nửa hiệp phương sai = Σ event·riêng / Σ e²; cộng với rest_net bằng phần riêng
+                     "event_net": float(((g["event"] ** 2).sum() + (g["event"] * g["rest"]).sum()) / tot),
+                     "rest_net": float(((g["rest"] ** 2).sum() + (g["event"] * g["rest"]).sum()) / tot),
+                     "rms_e": float(np.sqrt((g["e"] ** 2).mean())),
                      "n": len(g)})
     return pd.DataFrame(rows)
 
@@ -385,7 +398,7 @@ def scoreboard_row(ev: pd.DataFrame, hz: str, model: str, sessions: pd.DatetimeI
     sets = nonoverlap_sets(list(sp.index), hz, sessions)
     no_means = [float(sp.loc[s, "net"].mean()) for s in sets]
     n_ind = [len(s) for s in sets]
-    ws = within_slope(v)
+    ws = within_slope(v, lags=LAGS[hz])
     return {"model": model, "horizon": hz, "ic": m_ic, "ic_t": t_ic, "n_periods": n_ic,
             "q5q1_net": m_sp, "q5q1_net_t_nw": t_sp, "q5q1_net_lo90": float(np.quantile(bm, 0.05)),
             "q5q1_net_hi90": float(np.quantile(bm, 0.95)), "q5q1_net_se_boot": se_b,
@@ -413,11 +426,19 @@ def replication(ev: pd.DataFrame, hz: str, model: str) -> dict:
             "b_pooled": ws["b_pooled"], "b_within": ws["b_within"], "n_dates_rank_reversed": rev}
 
 
+def rule_t(t_nw: float, t_boot: float) -> float:
+    """t dùng cho quy tắc: t Newey–West hay t bootstrap khối, lấy số có trị tuyệt đối nhỏ hơn (thận trọng; QUESTIONS_v5 Q1)."""
+    ts = [x for x in (t_nw, t_boot) if x is not None and np.isfinite(x)]
+    return min(ts, key=abs) if ts else float("nan")
+
+
 def verdict(t: float, n_ind: int) -> str:
     """Quy tắc ghi trước (PLAN_v5 giai đoạn 2). t ≥ 2 nhưng dưới 10 kỳ độc lập: xếp Tín hiệu yếu.
-    t ≤ −1: chưa có trong PLAN_v5, xếp Chưa thấy khác biệt (QUESTIONS_v5)."""
-    if not np.isfinite(t) or abs(t) < 1 or n_ind < 5 or t < 0:
+    t ≤ −1 với đủ kỳ độc lập: "reverse" (ngược chiều); PLAN_v5 chưa nói, ghi QUESTIONS_v5 Q1."""
+    if not np.isfinite(t) or abs(t) < 1 or n_ind < 5:
         return "none"
+    if t <= -1:
+        return "reverse"
     if t >= 2 and n_ind >= 10:
         return "signal"
     return "weak"
@@ -454,12 +475,13 @@ def main(argv=None):
             slices.append(by_slices(ev, hz, model, states, sig_med))
             rep.append(replication(ev, hz, model))
             row = scoreboard_row(ev, hz, model, sessions)
-            row["verdict"] = verdict(row["q5q1_net_t_boot"], row["n_independent"])
+            row["t_rule"] = rule_t(row["q5q1_net_t_nw"], row["q5q1_net_t_boot"])
+            row["verdict"] = verdict(row["t_rule"], row["n_independent"])
             sb.append(row)
             for seg, sub in (("valid", ev[ev["segment"] == "valid"]), ("pseudo", ev[ev["segment"] == "pseudo"])):
                 decs.append(deciles(sub, hz).assign(model=model, horizon=hz, segment=seg))
                 rgs.append(rank_groups(sub).assign(model=model, horizon=hz, segment=seg))
-                ws = within_slope(sub)
+                ws = within_slope(sub, lags=LAGS[hz])
                 sb_ws = {"model": model, "horizon": hz, "segment": seg, **ws}
                 chk.append(sb_ws)
             decomp.append(decompose(ev, hz, E, sess).assign(model=model, horizon=hz))
@@ -512,7 +534,9 @@ def main(argv=None):
     pd.DataFrame(chk).to_csv(OUT / "diag_checks.csv", index=False)
     pd.DataFrame(rep).to_csv(OUT / "diag_replication.csv", index=False)
     print(pd.DataFrame(rep).round(4).to_string())
-    (OUT / "diag_scoreboard.json").write_text(json.dumps(sb, default=float, indent=1), encoding="utf-8")
+    write_scoreboard_json(sb)
+    if not a.no_log and not a.skip_ablation:
+        log_struct_ablation()
     print(sbd[["model", "horizon", "ic", "ic_t", "q5q1_net", "q5q1_net_t_nw", "q5q1_net_t_boot", "n_independent", "b_within", "b_pooled", "verdict"]].round(4).to_string())
 
 
@@ -546,7 +570,7 @@ def dsr_table():
     ex = [json.loads(l) for l in (RESULTS / "experiments.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     tr = [e["sr_period"] for e in ex if "sr_period" in e and e["sr_period"] == e["sr_period"]]
     n_cfg = sum(e.get("stage") == "valid" for e in ex)
-    n_abl = sum(e.get("stage") == "diag_v5_ablation" for e in ex)
+    n_abl = len(ex) - n_cfg   # quy tắc danh mục (valid_rules) và các lần bỏ nhóm v5: mọi dòng đều là một lần thử
     ch = chosen()
     rows = []
     for hz in HZS:
@@ -557,7 +581,7 @@ def dsr_table():
             continue
         b = b[-1]
         for N, note in ((len(tr), "trials with a portfolio Sharpe (as validation_report.md)"), (n_cfg, "all fm-0.9 configurations"),
-                        (n_cfg + n_abl, f"{n_cfg} configurations + {n_abl} v5 ablations")):
+                        (n_cfg + n_abl, f"all {n_cfg + n_abl} lines of experiments.jsonl ({n_cfg} configurations, {n_abl} rule tests and v5 ablations)")):
             d = deflated_sharpe(b["sr_period"], b["n_port"], b["skew"], b["kurt"], tr)
             g, v = 0.5772156649, float(np.var(tr, ddof=1))   # cùng phương sai giữa các lần thử, chỉ đổi N
             sr0 = math.sqrt(v) * ((1 - g) * st.norm.ppf(1 - 1 / N) + g * st.norm.ppf(1 - 1 / (N * math.e)))
@@ -570,7 +594,73 @@ def dsr_table():
     pd.DataFrame(rows).to_csv(OUT / "diag_dsr.csv", index=False)
 
 
+def _clean(o):
+    if isinstance(o, (float, np.floating)):
+        return float(o) if np.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if isinstance(o, np.integer):
+        return int(o)
+    return o
+
+
+def write_scoreboard_json(sb: list):
+    (OUT / "diag_scoreboard.json").write_text(json.dumps(_clean(sb), indent=1, allow_nan=False), encoding="utf-8")
+
+
+def log_struct_ablation():
+    """struct-1.0: IC của từng khối riêng trên đoạn kiểm định (diag_ablation.csv) là 6 biến thể thử; ghi một lần."""
+    ex = (RESULTS / "experiments.jsonl").read_text(encoding="utf-8")
+    if '"model": "struct-1.0", "stage": "diag_v5_ablation"' in ex:
+        return
+    ab = pd.read_csv(OUT / "diag_ablation.csv")
+    for r in ab[(ab.model == "struct-1.0") & (ab.dropped != "none")].itertuples():
+        log_trial({"model": "struct-1.0", "stage": "diag_v5_ablation", "horizon": r.horizon, "dropped_group": r.dropped,
+                   "ic_mean": r.ic_valid, "ic_t": r.t, "note": "chẩn đoán: IC của một khối riêng, không phải ứng viên chọn cấu hình"})
+
+
+def post():
+    """Tính lại bảng điểm, lát cắt, dốc trong ngày (Driscoll–Kraay), phân rã ròng và trạng thái thị trường từ các file
+    diag_ev_*.parquet đã lưu (sửa theo reviewer giai đoạn 1), không chạy lại walk-forward hay bỏ nhóm."""
+    states = pd.read_parquet(PARQUET / "state.parquet")
+    states.index = pd.to_datetime(states.index)
+    sig_med = float(states.loc[states.index <= lock.TRAIN_END, "sigma_z"].median())
+    sessions = pd.DatetimeIndex(pd.read_parquet(PARQUET / "calendar.parquet")["date"]).sort_values()
+    old_chk = pd.read_csv(OUT / "diag_checks.csv")
+    sb, slices, chk = [], [], [old_chk[old_chk["max_abs_diff_mu"].notna()]]
+    for hz in HZS:
+        for model in ("fm-0.9", "struct-1.0"):
+            ev = pd.read_parquet(OUT / f"diag_ev_{model}_{hz}.parquet")
+            slices.append(by_slices(ev, hz, model, states, sig_med))
+            row = scoreboard_row(ev, hz, model, sessions)
+            row["t_rule"] = rule_t(row["q5q1_net_t_nw"], row["q5q1_net_t_boot"])
+            row["verdict"] = verdict(row["t_rule"], row["n_independent"])
+            sb.append(row)
+            for seg in ("valid", "pseudo"):
+                chk.append(pd.DataFrame([{"model": model, "horizon": hz, "segment": seg, **within_slope(ev[ev["segment"] == seg], lags=LAGS[hz])}]))
+    pd.concat(slices).to_csv(OUT / "diag_slices.csv", index=False)
+    sbd = pd.DataFrame(sb)
+    sbd.drop(columns=["q5q1_net_nonoverlap_by_start"]).to_csv(OUT / "diag_scoreboard.csv", index=False)
+    write_scoreboard_json(sb)
+    pd.concat(chk).to_csv(OUT / "diag_checks.csv", index=False)
+    de = pd.read_csv(OUT / "diag_decomp.csv", dtype={"year": str})
+    de["event_net"] = de["event"] + de["cross_event_rest"] / 2
+    de["rest_net"] = de["rest"] + de["cross_event_rest"] / 2
+    de.to_csv(OUT / "diag_decomp.csv", index=False)
+    s = states.loc["2015":"2022"]
+    s.groupby(s.index.year)[["sigma_m", "sigma_z", "trend"]].mean().round(4).rename_axis("year").to_csv(OUT / "diag_states.csv")
+    log_struct_ablation()
+    print(sbd[["model", "horizon", "ic", "q5q1_net", "q5q1_net_t_nw", "q5q1_net_t_boot", "t_rule", "n_independent", "b_within", "b_within_se", "verdict"]].round(3).to_string())
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--post-only" in sys.argv:
+        post()
+    else:
+        main()
+        post()
     group_year()
     dsr_table()

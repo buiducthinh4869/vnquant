@@ -1,4 +1,4 @@
 horizon,N_port,M_port,sr_period,n_trials,dsr,sr0,note
 month,10,20,0.2906,22,0.896,0.073,trials with a portfolio Sharpe (as validation_report.md)
 month,10,20,0.2906,76,0.875,0.091,all fm-0.9 configurations
-month,10,20,0.2906,88,0.873,0.093,76 configurations + 12 v5 ablations
+month,10,20,0.2906,97,0.872,0.095,"all 97 lines of experiments.jsonl (76 configurations, 21 rule tests and v5 ablations)"
