@@ -1,0 +1,22 @@
+[
+  {
+    "tầm": "month",
+    "IC hiện tại": 0.0184,
+    "IC bỏ ba nhóm": 0.0594,
+    "chênh": 0.041,
+    "t NW": 5.01,
+    "kỳ": 46,
+    "p một phía": 0.0,
+    "kết luận": "ủng hộ H1"
+  },
+  {
+    "tầm": "quarter",
+    "IC hiện tại": 0.0356,
+    "IC bỏ ba nhóm": 0.1044,
+    "chênh": 0.0688,
+    "t NW": 6.61,
+    "kỳ": 44,
+    "p một phía": 0.0,
+    "kết luận": "ủng hộ H1"
+  }
+]
