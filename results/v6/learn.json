@@ -1,0 +1,493 @@
+{
+  "note": "Phân tích sau khi mở holdout; mô tả, không đổi cấu hình.",
+  "models": {
+    "fm-0.9": {
+      "month": {
+        "summary": {
+          "valid": {
+            "ic": {
+              "mean": 0.0548,
+              "t": 2.38,
+              "n": 36
+            },
+            "ic_pos_share": 0.583,
+            "q5_q1": {
+              "mean": 0.0285,
+              "t": 2.58,
+              "n": 36
+            },
+            "quintiles": [
+              -0.0001,
+              0.0131,
+              0.011,
+              0.0189,
+              0.0284
+            ],
+            "calib_slope": 0.733,
+            "top5_beat": 0.567,
+            "bot5_trail": 0.589,
+            "n_dates": 36
+          },
+          "holdout": {
+            "ic": {
+              "mean": 0.0184,
+              "t": 1.85,
+              "n": 46
+            },
+            "ic_pos_share": 0.587,
+            "q5_q1": {
+              "mean": 0.0035,
+              "t": 1.0,
+              "n": 46
+            },
+            "quintiles": [
+              -0.0073,
+              -0.0062,
+              -0.0081,
+              -0.0052,
+              -0.0037
+            ],
+            "calib_slope": 0.207,
+            "top5_beat": 0.404,
+            "bot5_trail": 0.591,
+            "n_dates": 46
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": -0.0133,
+            "t": -1.02,
+            "n": 27
+          },
+          "market_down": {
+            "mean": 0.0635,
+            "t": 6.24,
+            "n": 19
+          }
+        },
+        "groups": {
+          "trend": {
+            "valid": {
+              "mean": -0.0045,
+              "t": -0.31,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.0322,
+              "t": 1.67,
+              "n": 46
+            }
+          },
+          "liquidity": {
+            "valid": {
+              "mean": 0.0118,
+              "t": 0.28,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.0838,
+              "t": -3.6,
+              "n": 46
+            }
+          },
+          "flows": {
+            "valid": {
+              "mean": -0.0076,
+              "t": -0.68,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.0177,
+              "t": -2.07,
+              "n": 46
+            }
+          },
+          "fundamentals": {
+            "valid": {
+              "mean": 0.0733,
+              "t": 3.46,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.0305,
+              "t": 3.57,
+              "n": 46
+            }
+          }
+        }
+      },
+      "quarter": {
+        "summary": {
+          "valid": {
+            "ic": {
+              "mean": 0.0531,
+              "t": 1.53,
+              "n": 36
+            },
+            "ic_pos_share": 0.722,
+            "q5_q1": {
+              "mean": 0.0542,
+              "t": 2.05,
+              "n": 36
+            },
+            "quintiles": [
+              0.0038,
+              0.0317,
+              0.0354,
+              0.0466,
+              0.058
+            ],
+            "calib_slope": 0.381,
+            "top5_beat": 0.522,
+            "bot5_trail": 0.6,
+            "n_dates": 36
+          },
+          "holdout": {
+            "ic": {
+              "mean": 0.0356,
+              "t": 4.65,
+              "n": 44
+            },
+            "ic_pos_share": 0.591,
+            "q5_q1": {
+              "mean": 0.0048,
+              "t": 0.95,
+              "n": 44
+            },
+            "quintiles": [
+              -0.0263,
+              -0.0302,
+              -0.0261,
+              -0.0254,
+              -0.0214
+            ],
+            "calib_slope": 0.138,
+            "top5_beat": 0.373,
+            "bot5_trail": 0.645,
+            "n_dates": 44
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": 0.0391,
+            "t": 3.43,
+            "n": 31
+          },
+          "market_down": {
+            "mean": 0.027,
+            "t": 2.26,
+            "n": 13
+          }
+        },
+        "groups": {
+          "trend": {
+            "valid": {
+              "mean": -0.0269,
+              "t": -1.4,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.038,
+              "t": 1.13,
+              "n": 44
+            }
+          },
+          "liquidity": {
+            "valid": {
+              "mean": -0.0029,
+              "t": -0.04,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.1326,
+              "t": -3.71,
+              "n": 44
+            }
+          },
+          "flows": {
+            "valid": {
+              "mean": -0.0327,
+              "t": -1.57,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.0438,
+              "t": -6.02,
+              "n": 44
+            }
+          },
+          "fundamentals": {
+            "valid": {
+              "mean": 0.1175,
+              "t": 3.91,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.0709,
+              "t": 4.79,
+              "n": 44
+            }
+          }
+        }
+      },
+      "year": {
+        "summary": {
+          "valid": {
+            "ic": {
+              "mean": 0.0546,
+              "t": 2.4,
+              "n": 36
+            },
+            "ic_pos_share": 0.667,
+            "q5_q1": {
+              "mean": 0.1275,
+              "t": 2.13,
+              "n": 36
+            },
+            "quintiles": [
+              0.0921,
+              0.2022,
+              0.2083,
+              0.2248,
+              0.2196
+            ],
+            "calib_slope": -0.126,
+            "top5_beat": 0.589,
+            "bot5_trail": 0.622,
+            "n_dates": 36
+          },
+          "holdout": {
+            "ic": {
+              "mean": -0.0007,
+              "t": -0.04,
+              "n": 34
+            },
+            "ic_pos_share": 0.471,
+            "q5_q1": {
+              "mean": -0.0411,
+              "t": -2.15,
+              "n": 34
+            },
+            "quintiles": [
+              -0.117,
+              -0.1519,
+              -0.1438,
+              -0.1451,
+              -0.1581
+            ],
+            "calib_slope": -0.051,
+            "top5_beat": 0.312,
+            "bot5_trail": 0.771,
+            "n_dates": 34
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": -0.0009,
+            "t": -0.05,
+            "n": 33
+          },
+          "market_down": {
+            "mean": null,
+            "t": null,
+            "n": 1
+          }
+        },
+        "groups": {
+          "trend": {
+            "valid": {
+              "mean": -0.0791,
+              "t": -5.49,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.0221,
+              "t": 0.92,
+              "n": 34
+            }
+          },
+          "liquidity": {
+            "valid": {
+              "mean": 0.016,
+              "t": 0.16,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.2369,
+              "t": -8.59,
+              "n": 34
+            }
+          },
+          "flows": {
+            "valid": {
+              "mean": -0.0566,
+              "t": -2.63,
+              "n": 36
+            },
+            "holdout": {
+              "mean": -0.0855,
+              "t": -10.64,
+              "n": 34
+            }
+          },
+          "fundamentals": {
+            "valid": {
+              "mean": 0.1905,
+              "t": 5.34,
+              "n": 36
+            },
+            "holdout": {
+              "mean": 0.111,
+              "t": 4.23,
+              "n": 34
+            }
+          }
+        }
+      }
+    },
+    "struct-1.0": {
+      "month": {
+        "summary": {
+          "holdout": {
+            "ic": {
+              "mean": -0.0216,
+              "t": -1.2,
+              "n": 46
+            },
+            "ic_pos_share": 0.5,
+            "q5_q1": {
+              "mean": -0.0031,
+              "t": -0.72,
+              "n": 46
+            },
+            "quintiles": [
+              -0.0041,
+              -0.0054,
+              -0.0069,
+              -0.0069,
+              -0.0072
+            ],
+            "calib_slope": -0.028,
+            "top5_beat": 0.378,
+            "bot5_trail": 0.552,
+            "n_dates": 46
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": -0.0138,
+            "t": -0.52,
+            "n": 27
+          },
+          "market_down": {
+            "mean": -0.0327,
+            "t": -1.71,
+            "n": 19
+          }
+        }
+      },
+      "quarter": {
+        "summary": {
+          "holdout": {
+            "ic": {
+              "mean": -0.04,
+              "t": -2.68,
+              "n": 44
+            },
+            "ic_pos_share": 0.25,
+            "q5_q1": {
+              "mean": -0.0106,
+              "t": -1.25,
+              "n": 44
+            },
+            "quintiles": [
+              -0.0224,
+              -0.023,
+              -0.0194,
+              -0.0317,
+              -0.033
+            ],
+            "calib_slope": 0.062,
+            "top5_beat": 0.336,
+            "bot5_trail": 0.623,
+            "n_dates": 44
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": -0.0352,
+            "t": -1.76,
+            "n": 31
+          },
+          "market_down": {
+            "mean": -0.0515,
+            "t": -3.37,
+            "n": 13
+          }
+        }
+      },
+      "year": {
+        "summary": {
+          "holdout": {
+            "ic": {
+              "mean": -0.0876,
+              "t": -2.97,
+              "n": 34
+            },
+            "ic_pos_share": 0.206,
+            "q5_q1": {
+              "mean": -0.0593,
+              "t": -2.14,
+              "n": 34
+            },
+            "quintiles": [
+              -0.1168,
+              -0.1242,
+              -0.1368,
+              -0.1618,
+              -0.1761
+            ],
+            "calib_slope": -0.197,
+            "top5_beat": 0.182,
+            "bot5_trail": 0.706,
+            "n_dates": 34
+          }
+        },
+        "regime": {
+          "market_up": {
+            "mean": -0.0867,
+            "t": -2.96,
+            "n": 33
+          },
+          "market_down": {
+            "mean": null,
+            "t": null,
+            "n": 1
+          }
+        }
+      }
+    }
+  },
+  "h1": [
+    {
+      "tầm": "month",
+      "IC hiện tại": 0.0184,
+      "IC bỏ ba nhóm": 0.0594,
+      "chênh": 0.041,
+      "t NW": 5.01,
+      "kỳ": 46,
+      "p một phía": 0.0,
+      "kết luận": "ủng hộ H1"
+    },
+    {
+      "tầm": "quarter",
+      "IC hiện tại": 0.0356,
+      "IC bỏ ba nhóm": 0.1044,
+      "chênh": 0.0688,
+      "t NW": 6.61,
+      "kỳ": 44,
+      "p một phía": 0.0,
+      "kết luận": "ủng hộ H1"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+feature,group,prior_sign,ic_valid,t_valid,lam_valid,ic_holdout,t_holdout,lam_holdout,flipped
+MOM,trend,1,-0.019,-0.95,0.00492,0.0227,0.75,0.00885,False
+REV,trend,-1,0.0201,0.97,0.0115,0.0041,0.22,0.0263,False
+ILLIQ,liquidity,1,-0.0125,-0.61,0.01641,-0.0661,-4.55,0.01865,False
+SIZE,liquidity,-1,0.0017,0.05,0.0037,-0.0753,-4.67,0.02831,True
+BETA,liquidity,0,0.0267,0.65,0.01991,-0.0111,-0.33,0.00589,True
+MAX,trend,-1,0.0456,2.32,-0.0286,0.0816,4.02,-0.02068,False
+LIMIT,trend,0,-0.0552,-4.0,0.00096,-0.0624,-4.36,-0.00755,False
+FFLOW,flows,1,-0.0067,-0.55,-0.00171,-0.0004,-0.04,-0.00153,False
+ROOM,flows,0,-0.0167,-0.97,0.00426,-0.0128,-0.85,0.00733,False
+ROOMFULL,flows,0,0.0087,0.55,0.00024,-0.0177,-2.1,-0.00036,True
+PROP,flows,1,0.0133,1.61,0.01013,0.008,1.03,0.003,False
+BM,fundamentals,1,0.0764,2.01,0.05642,-0.0244,-1.0,0.00835,True
+EP,fundamentals,1,0.0569,2.47,-0.01436,0.0558,4.49,0.01155,False
+ROE,fundamentals,1,0.0046,0.17,0.01912,0.0528,2.76,-0.00796,False
+INV,fundamentals,-1,0.0048,0.59,-3e-05,-0.0407,-3.31,0.00775,True
+ACC,fundamentals,-1,0.0319,2.81,-0.01386,0.0161,1.63,-0.00392,False
