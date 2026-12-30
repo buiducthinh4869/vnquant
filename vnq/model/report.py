@@ -259,6 +259,31 @@ def decompose(panel: pd.DataFrame, oos: pd.DataFrame, port: pd.DataFrame, N: int
     return out
 
 
+H1_DROP = ("ILLIQ", "SIZE", "BETA")
+H1_HZ = ("month", "quarter")
+
+
+def h1_test(hz: str, cfg: LambdaConfig, panel: pd.DataFrame, oos_base: pd.DataFrame, states) -> dict:
+    """H1 đăng ký trước: IC của fm-0.9 bỏ ILLIQ, SIZE, BETA cao hơn cấu hình hiện tại trên holdout (một phía, 5%)."""
+    from scipy import stats as sst
+    from .cli import HCFG
+    from .fm import walk_forward
+    lags = HCFG[hz][1]
+    f1 = [f for f in FEATURES if f not in H1_DROP]
+    lam1 = fama_macbeth(panel.dropna(subset=["exc_fwd"]), f1)
+    wf = walk_forward(panel, lam1, cfg, f1, states)
+    oos1 = wf.merge(panel[["date", "symbol", "exc_fwd"]], on=["date", "symbol"], how="left")
+    oos1.to_parquet(RESULTS / f"holdout_oos_h1_{hz}.parquet")
+    win = lambda o: o[(o["date"] >= lock.HOLDOUT_START) & (o["date"] <= lock.HOLDOUT_END)].dropna(subset=["exc_fwd"])
+    ic0, ic1 = ic_series(win(oos_base)), ic_series(win(oos1))
+    d = (ic1 - ic0).dropna()
+    m, t, n = nw_tstat(d, lags)
+    p = float(1 - sst.t.cdf(t, max(n - 1, 1))) if np.isfinite(t) else float("nan")
+    return {"tầm": hz, "IC hiện tại": round(float(ic0.mean()), 4), "IC bỏ ba nhóm": round(float(ic1.mean()), 4),
+            "chênh": round(float(m), 4), "t NW": round(float(t), 2), "kỳ": int(n), "p một phía": round(p, 3),
+            "kết luận": "ủng hộ H1" if np.isfinite(p) and p < 0.05 else "không ủng hộ H1"}
+
+
 def holdout(open_holdout: bool):
     from .cli import HCFG, evaluate, load_inputs, load_panel, prep
     if not open_holdout:
@@ -274,7 +299,7 @@ def holdout(open_holdout: bool):
     bt = BTConfig(cfg["N"], cfg["M"])
     lines = [f"# Holdout 01/2023–11/2026 ({now_vn():%d/%m/%Y})", "",
              f"Mở một lần. Cấu hình: results/final_config.json (ghi {cfg['written_at']}). Kết quả ghi nguyên.", ""]
-    rows, decomp = [], {}
+    rows, decomp, h1 = [], {}, []
     for hz in HZ:
         panel = load_panel(hz)
         lam = fama_macbeth(panel.dropna(subset=["exc_fwd"]), FEATURES)
@@ -282,6 +307,9 @@ def holdout(open_holdout: bool):
         res, oos = evaluate(hz, _cfg(hz, cfg[hz]), bt, panel, lam, pn, st,
                             eval_from=lock.HOLDOUT_START, eval_to=lock.HOLDOUT_END)
         d = dsr_for(res)
+        oos.to_parquet(RESULTS / f"holdout_oos_{hz}.parquet")
+        if hz in H1_HZ:
+            h1.append(h1_test(hz, _cfg(hz, cfg[hz]), panel, oos, st))
         rows.append({"tầm": hz, "rank IC": _fmt(res["ic_mean"], 4), "t IC": _fmt(res["ic_t"], 2), "kỳ": res["n_periods"],
                      "Q5−Q1": _fmt(res["q5_q1"], 4), "t Q5−Q1": _fmt(res["q5_q1_t"], 2), "p đơn điệu": _fmt(res["pt_p"], 3),
                      "dốc hiệu chỉnh": _fmt(res["calib_slope"], 2), "vượt/năm sau phí": _fmt(res.get("port_exc_ann")),
@@ -299,6 +327,10 @@ def holdout(open_holdout: bool):
             dc.to_csv(RESULTS / "holdout_decomposition_month.csv")
             decomp[hz] = dc
     lines += [_md(pd.DataFrame(rows)), ""]
+    lines += ["## H1 (PREREG_v5 mục 1): bỏ ILLIQ, SIZE, BETA khỏi fm-0.9", "",
+              "IC theo kỳ của hai cấu hình trên holdout, khác biệt ghép cặp theo ngày lập, t Newey–West (số trễ như tầm), một phía, mức 5%.", "",
+              _md(pd.DataFrame(h1)), ""]
+    (RESULTS / "holdout_h1.json").write_text(json.dumps(h1, ensure_ascii=False, indent=2, default=float) + "\n", encoding="utf-8")
     if "month" in decomp:
         dc = decomp["month"]
         tot = dc.drop(columns="check").mean()

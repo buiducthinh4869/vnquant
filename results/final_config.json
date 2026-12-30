@@ -1,0 +1,66 @@
+{
+  "written_at": "2026-12-30T15:08:29+07:00",
+  "code_commit_before": "ae2f92c622bcdd36ab35aa3400aa9daf3e582191",
+  "selection_rule": "h, w, λ¹: rank IC đoạn kiểm định từng tầm; N, M: Sharpe sau phí tầm tháng",
+  "n_trials": 173,
+  "N": 10,
+  "M": 20,
+  "week": {
+    "h": 260,
+    "w": 0.75,
+    "interact": {
+      "ILLIQ": [
+        "sigma_z"
+      ],
+      "INV": [
+        "sigma_z"
+      ],
+      "PROP": [
+        "sigma_z"
+      ],
+      "REV": [
+        "sigma_z"
+      ]
+    }
+  },
+  "month": {
+    "h": 60,
+    "w": 0.25,
+    "interact": {}
+  },
+  "quarter": {
+    "h": 60,
+    "w": 0.25,
+    "interact": {
+      "LIMIT": [
+        "trend"
+      ],
+      "MAX": [
+        "trend"
+      ],
+      "MOM": [
+        "trend"
+      ],
+      "REV": [
+        "trend"
+      ]
+    }
+  },
+  "year": {
+    "h": 36,
+    "w": 0.25,
+    "interact": {}
+  },
+  "split": {
+    "train_end": "2019-12-31",
+    "valid": [
+      "2020-01-01",
+      "2022-12-31"
+    ],
+    "holdout": [
+      "2023-01-01",
+      "2026-11-30"
+    ],
+    "live_from": "2026-12-01"
+  }
+}

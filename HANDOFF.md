@@ -22,3 +22,8 @@ Ghi chú kỹ thuật (đã khảo sát):
 ## Cập nhật 30/12/2026
 - Hero: một phiên khác đã làm tiếp sau 272fc66e (Market city v3 rồi v4 ngày 15/12: thành phố kính trên bản đồ phố tối, mỗi ngành một màu, phát lại các tháng cũ, nhãn nổi, đèn hiệu mã ghim; khung như atlas thương mại). Đặc tả "Hero v2" ở trên đã lỗi thời; xem mục Stock atlas trong CLAUDE.md của trang cá nhân.
 - Dữ liệu trang: data_date 03/12/2026 (parquet tải 04/12). Làm mới khi có số cuối tháng 12: `vnq daily` (hoặc backfill tăng thêm), `vnq db`, `vnq features --freq month`, dự báo, `vnq publish`, `vnq atlas-export --dest D:\pa-stocks\data\stocks` (worktree phải ở origin/main), `scripts/qa_atlas.py`, push. Holdout vẫn đóng.
+
+## Mở holdout (30/12/2026, Thịnh chọn "mở một lần")
+- Trước khi mở: cài H1 trong vnq/model/report.py (h1_test; chạy thử trên 2020–2022: IC 0,0515 → 0,0752, t 1,72), commit results/final_config.json (fm-0.9, quy tắc chọn sẵn) và results/v3/final_config_v3.json (struct-1.0, confirmed).
+- Lệnh: `python -m vnq model holdout --open-holdout` (ghi results/holdout_report.md, holdout_h1.json, holdout_oos_*.parquet, holdout_decomposition_month.csv, experiments.jsonl stage holdout) rồi `python -m vnq model holdout-v3 --open-holdout` (results/v3/holdout_v3.md). KHÔNG chạy lại lần hai: lock ghi results/holdout_opened.jsonl.
+- Sau đó: phân tích sai số (năm, ngành, nhóm tín hiệu, hiệu chỉnh) → docs/HOLDOUT_v6.md; đưa lên atlas (atlas-export: holdout opened, chỉ số gộp, không lợi suất từng mã); cập nhật dữ liệu `vnq daily` cho bảng xếp hạng mới.
