@@ -309,6 +309,11 @@ def build(tmp: Path) -> dict:
         "repo": "https://github.com/buiducthinh4869/vnquant",
         "changelog": CHANGELOG,
     }
+    from .model import live
+    lc = live.cfg()
+    if lc:
+        meta["live"] = {"model": lc["model_id"], "from": lc["live_from"], "drop": lc["drop"], "calib_months": lc["calib_months"],
+                        "retired": lc.get("retired", []), "benchmarks": lc.get("benchmarks", [])}
     hj = holdout_json()
     if hj:
         _w(tmp / "holdout.json", hj)
