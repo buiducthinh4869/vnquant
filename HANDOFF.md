@@ -37,3 +37,7 @@ Ghi chú kỹ thuật (đã khảo sát):
 ## Triển khai 5 đề xuất (Thịnh đồng ý 30/12/2026) — đang làm
 - Kế hoạch: results/live_config.json (fm-1.0: bỏ ILLIQ/SIZE/BETA, cửa sổ hiệu chỉnh 36 tháng, mốc bình quân đều, struct-1.0 nghỉ) + vnq/model/live.py; publish.horizon và ledger dùng live; ledger MODELS = (fm-1.0,); Windows Task Scheduler chạy `vnq cycle` + rank-weekly + atlas-export tối thứ Sáu.
 - Không chỉnh siêu tham số trên holdout: h, w lấy nguyên từ final_config.json.
+- XONG 30/12/2026 16:45: fm-1.0 sống (results/live_config.json, vnq/model/live.py), dự báo 29/12 đóng băng (results/frozen/*/2026-12-29.fm-1.0.json), bảng tuần đóng băng, sổ ghi dòng chính = fm-1.0, mốc bình quân đều (basket ew/exc_ew; track_record cột 6). Atlas cập nhật dữ liệu 29/12, QA live 0 FAIL.
+- Rổ tháng đúng lịch đầu tiên của fm-1.0: thứ Sáu cuối tháng 1/2027 (29/01/2027).
+- CÒN: đăng ký Task Scheduler "vnquant-weekly" (thứ Sáu 18:30, StartWhenAvailable) chạy `bash -lc /d/vnquant/scripts/weekly.sh` — bị chặn tự động, cần Thịnh duyệt. Lệnh PowerShell: Register-ScheduledTask -TaskName vnquant-weekly (xem lịch sử phiên 30/12). Chưa có thì chạy tay `bash scripts/weekly.sh` mỗi tối thứ Sáu.
+- Lưu ý: trang atlas vẫn dùng khóa "fm-0.9" cho các hình kiểm định (đúng: kiểm định là của fm-0.9); xếp hạng hiện tại là fm-1.0, có ghi chú ở #sa-top và About.
