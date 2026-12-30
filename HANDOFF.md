@@ -27,3 +27,9 @@ Ghi chú kỹ thuật (đã khảo sát):
 - Trước khi mở: cài H1 trong vnq/model/report.py (h1_test; chạy thử trên 2020–2022: IC 0,0515 → 0,0752, t 1,72), commit results/final_config.json (fm-0.9, quy tắc chọn sẵn) và results/v3/final_config_v3.json (struct-1.0, confirmed).
 - Lệnh: `python -m vnq model holdout --open-holdout` (ghi results/holdout_report.md, holdout_h1.json, holdout_oos_*.parquet, holdout_decomposition_month.csv, experiments.jsonl stage holdout) rồi `python -m vnq model holdout-v3 --open-holdout` (results/v3/holdout_v3.md). KHÔNG chạy lại lần hai: lock ghi results/holdout_opened.jsonl.
 - Sau đó: phân tích sai số (năm, ngành, nhóm tín hiệu, hiệu chỉnh) → docs/HOLDOUT_v6.md; đưa lên atlas (atlas-export: holdout opened, chỉ số gộp, không lợi suất từng mã); cập nhật dữ liệu `vnq daily` cho bảng xếp hạng mới.
+
+## Atlas: bài kiểm tra cuối (30/12/2026, sau khi mở holdout)
+- Xong: `atlas_export.holdout_json()` ghi `data/stocks/holdout.json` (chỉ số gộp, không mã nào; test kiểm). meta.holdout = {from, to 2026-11-30, opened, opened_at}.
+- Trang: mục `#sa-test` (assets/stocks_test.js) sau "Tin được ước lượng đến đâu"; đoạn About/primer đã sửa "holdout đã mở một lần". Đã push personal site 618dca16.
+- Còn: khi `vnq cycle --force month` (đang tải dữ liệu Vietcap) xong: `.venv/Scripts/python.exe -X utf8 -m vnq atlas-export --dest D:/pa-stocks/data/stocks`, rồi commit data/stocks trong D:/pa-stocks, push HEAD:main, QA live.
+- Đề xuất chờ Thịnh: fm-1.0 bỏ ILLIQ/SIZE/BETA; hiệu chỉnh lại theo cửa sổ lăn; báo cáo so cả thị trường lẫn bình quân đều; dừng struct-1.0; chạy lại sổ ghi tuần (xem docs/HOLDOUT_v6.md).
