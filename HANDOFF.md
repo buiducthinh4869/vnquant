@@ -33,3 +33,7 @@ Ghi chú kỹ thuật (đã khảo sát):
 - Trang: mục `#sa-test` (assets/stocks_test.js) sau "Tin được ước lượng đến đâu"; đoạn About/primer đã sửa "holdout đã mở một lần". Đã push personal site 618dca16.
 - Còn: khi `vnq cycle --force month` (đang tải dữ liệu Vietcap) xong: `.venv/Scripts/python.exe -X utf8 -m vnq atlas-export --dest D:/pa-stocks/data/stocks`, rồi commit data/stocks trong D:/pa-stocks, push HEAD:main, QA live.
 - Đề xuất chờ Thịnh: fm-1.0 bỏ ILLIQ/SIZE/BETA; hiệu chỉnh lại theo cửa sổ lăn; báo cáo so cả thị trường lẫn bình quân đều; dừng struct-1.0; chạy lại sổ ghi tuần (xem docs/HOLDOUT_v6.md).
+
+## Triển khai 5 đề xuất (Thịnh đồng ý 30/12/2026) — đang làm
+- Kế hoạch: results/live_config.json (fm-1.0: bỏ ILLIQ/SIZE/BETA, cửa sổ hiệu chỉnh 36 tháng, mốc bình quân đều, struct-1.0 nghỉ) + vnq/model/live.py; publish.horizon và ledger dùng live; ledger MODELS = (fm-1.0,); Windows Task Scheduler chạy `vnq cycle` + rank-weekly + atlas-export tối thứ Sáu.
+- Không chỉnh siêu tham số trên holdout: h, w lấy nguyên từ final_config.json.

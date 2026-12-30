@@ -1,0 +1,13 @@
+{
+  "model_id": "fm-1.0",
+  "version": "1.0",
+  "live_from": "2026-12-30",
+  "approved": "Thịnh, 30/12/2026 (đồng ý năm đề xuất của docs/HOLDOUT_v6.md)",
+  "basis": "H1 đăng ký trước (PREREG_v5 mục 1), ủng hộ trên holdout 2023-01 đến 2026-11: results/holdout_h1.json",
+  "base": "results/final_config.json (fm-0.9, khóa trước holdout): h, w, tương tác, N, M giữ nguyên",
+  "drop": ["ILLIQ", "SIZE", "BETA"],
+  "calib_months": 36,
+  "benchmarks": ["market_cap", "equal_weight"],
+  "retired": ["struct-1.0"],
+  "note": "calib_months = 36 đặt trước, không chọn trên dữ liệu: ba năm, cùng cửa sổ 36 tháng mà trang từng mã đã dùng cho lịch sử."
+}

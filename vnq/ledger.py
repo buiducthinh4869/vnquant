@@ -47,7 +47,13 @@ FEE, SELL_TAX = 0.0015, 0.001
 MAX_WAIT = 20  # phiên chờ bán khi mã ở giá sàn
 TRIAL_NOTE = "Bản thử trước ra mắt, không tính vào kết quả"
 LAUNCH = pd.Timestamp("2026-12-25")      # rổ đúng lịch từ ngày này phải là phiên bản chính thức (fm-0.9)
-MODELS = ("fm-0.9", "struct-1.0")        # v3: sổ ghi đóng băng cả hai mô hình, cùng quy tắc 20/40
+MODELS = ("fm-0.9", "struct-1.0", "fm-1.0")  # mọi mô hình từng có trong sổ (chấm và lũy kế)
+
+
+def live_models() -> tuple:
+    """Mô hình đóng băng rổ và bảng tuần từ nay: fm-1.0 khi có results/live_config.json (struct-1.0 đã nghỉ)."""
+    from .model import live
+    return (live.model_id(),) if live.cfg() else ("fm-0.9", "struct-1.0")
 OPEN_CUTOFF = (9, 0)                     # không đóng băng từ 09:00 giờ Việt Nam của ngày làm việc sau ngày dữ liệu
 SIGNS = {"ICC": +1, "B": +1}             # dấu tiên nghiệm của hai khối (struct-1.0), dùng cho tiêu chí H4
 
@@ -239,10 +245,12 @@ def basket_score(px: Prices, t: pd.Timestamp, H: int, members: list[str], sector
     endv = px.v_open.loc[x_target] if due else px.v_close.loc[last]
     Rm = (endv / px.v_open.loc[s1] - 1).reindex(w.index)
     mkt = float((w * Rm.fillna(0)).sum())
+    ew = float(Rm.mean())   # mốc thứ hai (từ 30/12/2026): bình quân đều cùng universe, cùng cửa sổ
     st = stock_scores(px, t, H, members, sector)
     status = "settling" if (due and unsettled) else ("due" if due else "tracking")
     return {"status": status, "unsettled": unsettled, "first_session": f"{s1:%Y-%m-%d}",
             "as_of": f"{(x_target if due else last):%Y-%m-%d}", "net": net, "mkt": mkt, "exc": net - mkt,
+            "ew": ew, "exc_ew": net - ew,
             "exc_sec": float(st["exc_sec"].mean()) if st["exc_sec"].notna().any() else None,
             "blocked_buys": blocked, "waited_sells": waited, "delisted": delisted,
             "slot_exc": {k: v - mkt for k, v in per.items()}}
@@ -363,7 +371,10 @@ def _git(*args) -> str:
 def model_version() -> str:
     """Phiên bản mô hình: results/final_config.json có "version" (1.0 khi chốt và đã mở holdout); trước đó 0.x-dev."""
     from .model import lock
+    from .model import live
     fc = RESULTS / "final_config.json"
+    if live.cfg() and lock.holdout_opened():
+        return str(live.cfg().get("version", "1.0"))
     if fc.exists() and lock.holdout_opened():
         return str(json.loads(fc.read_text(encoding="utf-8")).get("version", "1.0"))
     return "0.9-dev"
@@ -403,14 +414,14 @@ def current_estimates() -> dict:
     stt, cfg = P.status()
     nm = P.names()
     st = pd.read_parquet(PARQUET / "state.parquet")
-    out = {"status": stt, "version": model_version(), "horizons": {}}
+    from .model import live
+    out = {"status": stt, "version": model_version(), "model_id": live.model_id(), "horizons": {}}
     for hz in HZ_SESSIONS:
         h = P.horizon(hz, cfg, nm, st)
-        c = cfg[hz]
-        lam = pd.read_parquet(RESULTS / f"lambdas_{hz}.parquet")
+        c = dict(cfg[hz], features=live.features(), calib_months=live.cfg().get("calib_months"))
+        lam, lc = h["lam"], h["lc"]
         extra = [x for x in lam.columns if x.startswith("miss_")]
-        lc = LambdaConfig(h=c["h"], w=c["w"], interact=c["interact"], min_periods=24)
-        lu = lambdas_at(h["T"], lam, lc, FEATURES, st, extra) or {}
+        lu = lambdas_at(h["T"], lam, lc, live.features(), st, extra) or {}
         out["horizons"][hz] = {"forecast_date": f"{h['T']:%Y-%m-%d}", "slope": _r(h["cal"].slope, 4),
                                "grade": h["grade"]["grade"], "config": c,
                                "lambda_used": {k: _r(v, 8) for k, v in lu.items()},
@@ -589,8 +600,9 @@ def _basket_path(root: Path, bid: str, mid: str) -> Path:
     return root / "frozen" / "baskets" / (f"{bid}.json" if mid == "fm-0.9" else f"{bid}.{mid}.json")
 
 
+
 def form_baskets(force: bool = False, commit: bool = True, root: Path = LEDGER, today=None, now=None,
-                 models=MODELS) -> list[Path]:
+                 models=None) -> list[Path]:
     """Rổ đỉnh và rổ đáy của từng mô hình, ngày hình thành đúng lịch (thứ Sáu cuối tháng, hoặc phiên trước đó nếu nghỉ).
     --force: lập rổ thử ngoài lịch (mã có hậu tố -t<ngày>)."""
     p = pd.read_parquet(PARQUET / "prices_daily.parquet", columns=["date"])
@@ -602,6 +614,7 @@ def form_baskets(force: bool = False, commit: bool = True, root: Path = LEDGER, 
         return []
     check_freeze_window(T, now)
     bid = f"{T:%Y-%m}" if sched else f"{T:%Y-%m}-t{T:%d}"
+    models = models or live_models()
     done = []
     for mid in models:
         path = _basket_path(root, bid, mid)
@@ -610,17 +623,17 @@ def form_baskets(force: bool = False, commit: bool = True, root: Path = LEDGER, 
             continue
         mine = [b for _, b in _baskets(root) if b.get("model_id", "fm-0.9") == mid and not b.get("missing")]
         prev = ([b for b in mine if "-t" not in b["id"]] or [None])[-1]
-        est = current_estimates() if mid == "fm-0.9" else struct_estimates(T)
+        est = current_estimates() if mid.startswith("fm-") else struct_estimates(T)
         if est is None:
             print(f"{mid}: chưa có dự báo cho {T:%Y-%m-%d}, bỏ qua")
             continue
-        if sched and T >= LAUNCH and mid == "fm-0.9" and not is_official(est["version"]):
+        if sched and T >= LAUNCH and mid.startswith("fm-") and not is_official(est["version"]):
             raise RuntimeError(f"Rổ đúng lịch {bid} sau ngày ra mắt nhưng phiên bản {est['version']} chưa chính thức")
         if not sched and "dev" not in est["version"]:
             est["version"] += "-offcycle"
         body = build_basket(est, T, T, prev, bid)
         body["model_id"] = mid
-        if mid != "fm-0.9":
+        if mid == "struct-1.0":
             body["omega_sha256"] = est.get("omega_sha256")
         h = freeze(path, body, root / "manifest.jsonl")
         print(f"đóng băng {path.name}: {h}")
@@ -641,7 +654,7 @@ def rank_weekly(commit: bool = True, root: Path = LEDGER) -> list[Path]:
     path = root / "frozen" / "weekly" / f"{T:%Y-%m-%d}.json"
     if not path.exists():
         v = model_version()
-        body = {"kind": "weekly", "id": f"W-{T:%Y-%m-%d}", "model_id": "fm-0.9", "formed_on": f"{T:%Y-%m-%d}",
+        body = {"kind": "weekly", "id": f"W-{T:%Y-%m-%d}", "model_id": h["model_id"], "formed_on": f"{T:%Y-%m-%d}",
                 "data_date": f"{T:%Y-%m-%d}", "model_version": v,
                 "status": "official" if (is_official(v) and T.weekday() == 4) else "trial", "horizon": "month",
                 "slope": _r(h["cal"].slope, 4), "grade": h["grade"]["grade"],
@@ -649,7 +662,7 @@ def rank_weekly(commit: bool = True, root: Path = LEDGER) -> list[Path]:
                          for r in h["cur"].itertuples()]}
         print(f"đóng băng {path.name}: {freeze(path, body, root / 'manifest.jsonl')}")
         done.append(path)
-    se = struct_estimates(T, ("week", "month"))
+    se = struct_estimates(T, ("week", "month")) if "struct-1.0" in live_models() else None
     for hz in (("week", "month") if se else ()):
         if hz not in se["horizons"]:
             continue

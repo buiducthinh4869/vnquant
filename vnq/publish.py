@@ -146,15 +146,15 @@ def groups_of(row: pd.Series, slope: float, rnd=None) -> dict:
 
 def horizon(hz: str, cfg: dict, nm: pd.DataFrame, st: pd.DataFrame):
     freq, lags, ppy = HZ[hz]
+    from .model import live
     panel = pd.read_parquet(PARQUET / f"panel_{hz}.parquet")
-    lam = pd.read_parquet(RESULTS / f"lambdas_{hz}.parquet")
-    c = cfg[hz]
-    lc = LambdaConfig(h=c["h"], w=c["w"], interact=c["interact"], min_periods=104 if hz == "week" else 24)
-    oos = walk_forward(panel, lam, lc, FEATURES, st)
+    lam = live.lambdas(hz, panel)
+    lc = live.lambda_config(hz, cfg)
+    oos = walk_forward(panel, lam, lc, live.features(), st)
     oos = oos.merge(panel[["date", "symbol", "exc_fwd", "end_date"]], on=["date", "symbol"], how="left")
     T = oos["date"].max()
     hist = oos[oos["end_date"] <= seen_until(T)].dropna(subset=["exc_fwd"])
-    cal = Calibrator(hist)
+    cal = Calibrator(live.calib_window(hist, T))
     cur = cal.apply(oos[oos["date"] == T])
     ic = ic_series(hist)
     recent = ic[ic.index >= ic.index.max() - pd.DateOffset(months=24)] if len(ic) else ic
@@ -162,7 +162,7 @@ def horizon(hz: str, cfg: dict, nm: pd.DataFrame, st: pd.DataFrame):
     cur = cur.sort_values("mu_cal", ascending=False).reset_index(drop=True)
     cur["rank"] = np.arange(1, len(cur) + 1)
     return {"panel": panel, "oos": oos, "T": T, "cal": cal, "cur": cur, "ic": ic, "grade": g, "lags": lags, "ppy": ppy,
-            "hist": hist}
+            "hist": hist, "model_id": live.model_id(), "lam": lam, "lc": lc}
 
 
 def feat_contrib(r: pd.Series, slope: float) -> dict:
@@ -199,7 +199,8 @@ def past_rows(hz: str, h: dict) -> dict:
     syms = h["cur"]["symbol"].tolist()
     mu = []
     for d in dates:
-        hh = hist[hist["end_date"] <= min(pd.Timestamp(d), seen_until(h["T"]))]
+        from .model import live
+        hh = live.calib_window(hist[hist["end_date"] <= min(pd.Timestamp(d), seen_until(h["T"]))], d)
         slope = Calibrator(hh).slope if len(hh) > 30 else 1.0
         g = oos[oos["date"] == d].set_index("symbol")["mu"].reindex(syms) * slope
         mu.append([r6(v) for v in g])
@@ -243,13 +244,13 @@ def row_out(r: pd.Series, nm: pd.DataFrame, slope: float) -> dict:
             "lo80": r4(r["lo80"]), "hi80": r4(r["hi80"]), "p_beat": r4(r["p_beat"]), "groups": groups_of(r, slope)}
 
 
-def freeze(hz: str, T: pd.Timestamp, cur: pd.DataFrame) -> str | None:
+def freeze(hz: str, T: pd.Timestamp, cur: pd.DataFrame, mid: str = "fm-0.9") -> str | None:
     d = RESULTS / "frozen" / hz
     d.mkdir(parents=True, exist_ok=True)
-    p = d / f"{T:%Y-%m-%d}.json"
+    p = d / (f"{T:%Y-%m-%d}.json" if mid == "fm-0.9" else f"{T:%Y-%m-%d}.{mid}.json")
     if p.exists():
         return hashlib.sha256(p.read_bytes()).hexdigest()
-    body = {"horizon": hz, "forecast_date": f"{T:%Y-%m-%d}", "frozen_at": now_vn().isoformat(timespec="seconds"),
+    body = {"horizon": hz, "model_id": mid, "forecast_date": f"{T:%Y-%m-%d}", "frozen_at": now_vn().isoformat(timespec="seconds"),
             "rows": [{"symbol": r.symbol, "mu": r4(r.mu_cal), "lo80": r4(r.lo80), "hi80": r4(r.hi80), "p_beat": r4(r.p_beat)}
                      for r in cur.itertuples()]}
     b = (json.dumps(body, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
@@ -284,7 +285,12 @@ def track(H: dict, pn: Panel, cfg: dict) -> dict:
             port = bt_run(pn, fc, BTConfig(cfg["N"], cfg["M"]))
             port = port[[d <= h["T"] and segment(d) in ("valid", "holdout") and (segment(d) != "holdout" or lock.holdout_opened())
                          for d in port.index]]
-            rec["portfolio"] = [[f"{d:%Y-%m-%d}", r4(r.ret_net), r4(r.mkt), r4(r.exc), segment(d)] for d, r in port.iterrows()]
+            # cột 6 (từ 30/12/2026): lợi nhuận sau phí trừ bình quân đều của universe cùng ngày lập, cùng tầm tháng
+            pm = h["panel"]
+            ew = pm[pm["liquid"] == 1].groupby("date")["ret_fwd"].mean() if "liquid" in pm else pm.groupby("date")["ret_fwd"].mean()
+            rec["portfolio"] = [[f"{d:%Y-%m-%d}", r4(r.ret_net), r4(r.mkt), r4(r.exc), segment(d),
+                                 r4(r.ret_net - ew.get(d, np.nan)) if d in ew.index else None] for d, r in port.iterrows()]
+            rec["benchmarks"] = {"mkt": "cap-weighted liquid universe", "ew": "equal-weighted liquid universe"}
             rec["dsr"] = dsr_valid(port)
         rec["ic_year"] = [[int(y), r4(g.mean()), int(len(g)), segment(g.index[0])]
                           for y, g in ic[ic.index > lock.TRAIN_END].groupby(ic[ic.index > lock.TRAIN_END].index.year)]
@@ -450,9 +456,9 @@ def publish():
     H = {hz: horizon(hz, cfg, nm, st) for hz in HZ}
     for hz, h in H.items():
         cur, slope = h["cur"], h["cal"].slope
-        sha = freeze(hz, h["T"], cur) if stt == "live" else None
+        sha = freeze(hz, h["T"], cur, h["model_id"]) if stt == "live" else None
         write(SITE_DATA / f"forecasts_{hz}.json", {
-            "horizon": hz, "status": stt, "forecast_date": f"{h['T']:%Y-%m-%d}", "data_date": f"{data_date:%Y-%m-%d}",
+            "horizon": hz, "model_id": h["model_id"], "status": stt, "forecast_date": f"{h['T']:%Y-%m-%d}", "data_date": f"{data_date:%Y-%m-%d}",
             "grade": {k: (r4(v) if isinstance(v, float) else v) for k, v in h["grade"].items()},
             "calib": {"slope": r4(slope), "n": h["cal"].n}, "universe": len(cur), "sha256": sha,
             "top": [row_out(r, nm, slope) for _, r in cur.head(30).iterrows()],

@@ -31,3 +31,6 @@ Thịnh: mục 7 và 9 do anh quyết; các mục kỹ thuật còn lại Claude
 11. **Nền Sharpe**: không chạy lại 22 lần thử. Phương sai Sharpe giữa các lần thử là đầu vào bậc hai của DSR; DSR cả ba tầm đều trên 0,85 với ba mức số lần thử (22, 76, 170), nên chạy lại không đổi nhận định mà tốn thời gian tính.
 12. **Quy ước số 0**: kết quả v5 giữ "không đạt". Từ lần kiểm định sau (đăng ký trước trong PREREG): dự báo bằng 0 không phải dự báo chiều, nên **loại khỏi tỷ lệ đúng chiều và báo cáo riêng số lượng**; nếu quá 10% dự báo bằng 0 thì báo cáo thêm bản tính nửa đúng.
 13. **Sai lệch so với PREREG**: chấp nhận, đã ghi trong TIER1_v5. Dấu nhiên liệu bằng 0 cho điện than, khí (IO_MAP mục 8) phải được cài trong mã trước bất kỳ lần chạy nào trên holdout.
+
+## Quyết định 30/12/2026 (sau holdout)
+Thịnh đồng ý cả năm đề xuất của docs/HOLDOUT_v6.md: (1) fm-1.0 = fm-0.9 bỏ ILLIQ, SIZE, BETA, giữ nguyên siêu tham số đã khóa; (2) hiệu chỉnh độ tự tin theo cửa sổ lăn; (3) báo kết quả so với cả thị trường theo vốn hóa và bình quân đều; (4) dừng struct-1.0 cho xếp hạng; (5) chạy lại sổ ghi dự báo hằng tuần.
