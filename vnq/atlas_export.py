@@ -309,8 +309,68 @@ def build(tmp: Path) -> dict:
         "repo": "https://github.com/buiducthinh4869/vnquant",
         "changelog": CHANGELOG,
     }
+    hj = holdout_json()
+    if hj:
+        _w(tmp / "holdout.json", hj)
+        meta["holdout"] = {"from": HOLD, "to": HOLD_END, "opened": True, "opened_at": hj["opened_at"]}
     _w(tmp / "meta.json", meta)
     return meta
+
+
+# ------------------------------------------------------------------ holdout (mở một lần 30/12/2026): chỉ số gộp, không mã nào
+HOLD_END = "2026-11-30"
+
+
+def holdout_json() -> dict | None:
+    from .model import lock
+    from .model.report import dsr_for
+    if not lock.holdout_opened():
+        return None
+    op = [json.loads(l) for l in (RESULTS / "holdout_opened.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    opened_at = next(o["at"] for o in op if o.get("kind", "open") == "open")
+    ex = [json.loads(l) for l in (RESULTS / "experiments.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    ho = {e["horizon"]: e for e in ex if e.get("stage") == "holdout"}
+    L = json.loads((RESULTS / "v6" / "learn.json").read_text(encoding="utf-8"))
+    fmL, stL = L["models"]["fm-0.9"], L["models"].get("struct-1.0", {})
+    sv = pd.read_csv(RESULTS / "v3" / "holdout_v3.csv").set_index("horizon")
+    fm, st = {}, {}
+    for h in HZS:
+        e = ho[h]
+        vs = fmL[h]["summary"]["valid"]
+        fm[h] = {"ic": _r(e["ic_mean"], 4), "t": _r(e["ic_t"], 2), "n": int(e["n_periods"]), "q5q1": _r(e["q5_q1"], 4),
+                 "q5q1_t": _r(e["q5_q1_t"], 2), "slope": _r(e["calib_slope"], 2), "sharpe": _r(e.get("port_sharpe"), 2),
+                 "dsr": _r(dsr_for(e)["dsr"], 2), "ic_valid": vs["ic"]["mean"], "t_valid": vs["ic"]["t"], "slope_valid": vs["calib_slope"],
+                 "top5": fmL[h]["summary"]["holdout"]["top5_beat"], "bot5": fmL[h]["summary"]["holdout"]["bot5_trail"],
+                 "quint": fmL[h]["summary"]["holdout"]["quintiles"],
+                 "groups": {g: [x["valid"]["mean"], x["holdout"]["mean"], x["holdout"]["t"]] for g, x in fmL[h]["groups"].items()},
+                 "regime": {k: [v["mean"], v["t"], v["n"]] for k, v in fmL[h]["regime"].items()}}
+        if h in sv.index:
+            r = sv.loc[h]
+            st[h] = {"ic": _r(r["ic_mean"], 4), "t": _r(r["ic_t"], 2), "n": int(r["n_periods"]), "cover80": _r(r["cover80"], 3),
+                     "q5q1": _r(r["q5_q1_net"], 4)}
+    year = {}
+    for mid, tag in (("fm-0.9", "fm-09"), ("struct-1.0", "struct-10")):
+        year[mid] = {}
+        for h in HZS:
+            f = RESULTS / "v6" / f"learn_year_{tag}_{h}.csv"
+            if f.exists():
+                d = pd.read_csv(f)
+                year[mid][h] = [[int(a), _r(b, 4)] for a, b in zip(d["date"], d["ic"]) if a >= 2016]
+    feats = {}
+    for h in ("month", "quarter"):
+        d = pd.read_csv(RESULTS / "v6" / f"learn_signals_fm-09_{h}.csv")
+        feats[h] = [[r.feature, r.group, _r(r.ic_valid, 4), _r(r.ic_holdout, 4), _r(r.t_holdout, 2)] for r in d.itertuples()]
+    sec = pd.read_csv(RESULTS / "v6" / "learn_sector_fm-09_quarter.csv")
+    sec = sec[sec["n_holdout"] >= 30]
+    sectors = [[str(int(c)).zfill(4), _r(a, 4), _r(b, 4)] for c, a, b in zip(sec["sec"], sec["ic_valid"], sec["ic_holdout"])]
+    dc = pd.read_csv(RESULTS / "holdout_decomposition_month.csv", index_col=0).drop(columns="check").mean()
+    pm = pd.read_parquet(PARQUET / "panel_month.parquet", columns=["date", "exc_fwd"])
+    pm = pm[(pm["date"] >= HOLD) & (pm["date"] <= HOLD_END)]
+    uni = pm.groupby("date")["exc_fwd"].mean()
+    return {"window": [HOLD, HOLD_END], "opened_at": opened_at, "fm": fm, "struct": st, "year": year, "features": feats,
+            "sectors": sectors, "decomp": [[k, _r(v, 4)] for k, v in dc.items()],
+            "h1": json.loads((RESULTS / "holdout_h1.json").read_text(encoding="utf-8")),
+            "universe": {"all": _r(uni.mean(), 4), "by_year": [[int(y), _r(v, 4)] for y, v in uni.groupby(uni.index.year).mean().items()]}}
 
 
 def run(dest: Path, skip_publish: bool = False) -> int:

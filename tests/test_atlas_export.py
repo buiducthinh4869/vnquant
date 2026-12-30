@@ -18,10 +18,21 @@ def test_no_prices_or_ratings():
     assert ax.check_forbidden(DATA) == []
 
 
-def test_holdout_closed():
+def test_holdout_rules():
+    """Per-stock outcomes stay out after 2022; the opened holdout appears only as aggregates without stock codes."""
     assert ax.check_holdout(DATA) == []
     meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
-    assert meta["holdout"]["from"] == ax.HOLD and meta["holdout"]["opened"] is False
+    assert meta["holdout"]["from"] == ax.HOLD
+    if meta["holdout"]["opened"]:
+        assert meta["holdout"]["to"] == ax.HOLD_END
+        h = json.loads((DATA / "holdout.json").read_text(encoding="utf-8"))
+        feats = {r[0] for v in h["features"].values() for r in v}
+        codes = {f.stem for f in (DATA / "stock").glob("*.json")} - feats
+        txt = json.dumps(h)
+        assert not [c for c in codes if f'"{c}"' in txt]
+        assert h["window"] == [ax.HOLD, ax.HOLD_END]
+    else:
+        assert not (DATA / "holdout.json").exists()
 
 
 def test_hero_outcomes_before_holdout():
