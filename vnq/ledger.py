@@ -930,7 +930,9 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True, commit: bool = 
                     "cumulative": [[f"{r.date:%Y-%m-%d}", round(r.top, 4), round(r.bottom, 4), round(r.spread, 4), round(r.market, 4)]
                                    for r in ch.itertuples()],
                     "counts": counts, "criteria": [{k: _num(v) if not isinstance(v, list) else v for k, v in c.items()} for c in crit]}
-    out["official"], out["trial"] = out["models"]["fm-0.9"]["official"], out["models"]["fm-0.9"]["trial"]
+    main = live_models()[0] if live_models()[0] in out["models"] else "fm-0.9"   # dòng chính: mô hình đang sống
+    out["main_model"] = main
+    out["official"], out["trial"] = out["models"][main]["official"], out["models"][main]["trial"]
     # bảng so hai mô hình (mục Bước 4 của v3): rổ đã đến hạn của nhóm chính thức, và nhóm thử
     cmp = []
     for mid, mo in out["models"].items():
@@ -986,7 +988,7 @@ def score(root: Path = LEDGER, pn=None, write_site: bool = True, commit: bool = 
                                  "n_out80": x.get("n_out80"), "sha256": r["sha256"], "commit": r["commit"]})
     pd.DataFrame(rows).to_csv(root / "ledger.csv", index=False, encoding="utf-8")
     nb = sum(len(mo[g]["baskets"]) for mo in out["models"].values() for g in ("official", "trial"))
-    print(f"sổ ghi: {nb} rổ ({len(out['official']['baskets'])} chính thức của fm-0.9), "
+    print(f"sổ ghi: {nb} rổ ({len(out['official']['baskets'])} chính thức của {out['main_model']}), "
           f"{len(wk)} bảng tuần, file bị sửa: {bad or 'không'}, file mất: {[m['id'] for m in missing_files] or 'không'}")
     fin_new = sorted(p for p in fin_dir.glob("*.json") if p.name not in fin_before) if fin_dir.exists() else []
     if commit and root == LEDGER and fin_new:
